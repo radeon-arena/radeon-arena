@@ -9,10 +9,10 @@ import { lp, t, type Lang } from "@/lib/i18n";
 // The installer is uploaded next to the static site under /downloads/. Update
 // these three values together with the file.
 export const HELPER_INSTALLER = {
-  version: "0.1.0",
-  file: "RadeonLocalHelper-Setup-0.1.0.exe",
+  version: "0.2.0",
+  file: "RadeonLocalHelper-Setup-0.2.0.exe",
   sizeMB: "4.4",
-  sha256: "b77442f4808b3f644d239f5cec863846155010eab5359db6d569bee8a6ba6062",
+  sha256: "12c0853e9d63e5ce0815da72954a66e84e265342928412121ab3bdb302494fba",
 };
 
 export function localHelperMetadata(lang: Lang): Metadata {
@@ -32,54 +32,70 @@ function features(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         {
-          title: "推荐，但由你决定",
-          body: "先推荐框架（Lemonade 推荐，也有 llama.cpp、Ollama、LM Studio 等），再按本机配置推荐模型。推荐之外的框架和模型也可以直接说，助手会分析后给出结论。",
+          title: "要推荐，直接给推荐",
+          body: "说“推荐几个写代码的模型”，直接给出至少 3 个：模型、量化、大小、本机实测速度和适合的框架。Windows 上框架优先推荐 AMD Lemonade。",
+        },
+        {
+          title: "要部署，按面板一步步选",
+          body: "没说框架和模型时，先选框架（至少 3 个，Lemonade 排第一），再选模型（至少 3 个）。也可以直接说别的框架或模型，助手查过后给结论。",
         },
         {
           title: "每条命令先给你看",
-          body: "方案列出全部步骤和命令，确认后才在本机执行；需要你本人操作的步骤（如更新驱动）会停下来等你。",
+          body: "方案按目标分 3–5 步，每步一行，点开看命令和预期；确认后才在本机执行。方案给出后可以继续提问，只回答问题，不会重出方案。",
         },
         {
-          title: "出错时给修复办法",
-          body: "某一步失败，报错自动交给 Radeon Arena 支持助手分析，给出修复命令；可以执行修复、重试或跳过。",
+          title: "执行进度像待办一样打勾",
+          body: "开始执行后，输入框上方显示待办，逐项打勾。需要你本人操作的步骤会停下来等你；某步失败，报错交给 Radeon Arena 分析，可执行修复、重试或跳过。",
         },
         {
           title: "部署完直接能用",
-          body: "最后给出本机 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复，填进常用的聊天客户端就能用。",
+          body: "最后给出本机 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复。服务登记在“本地服务”页，可查看状态、复制地址或停止。",
         },
         {
-          title: "管理本地服务",
-          body: "部署出来的服务登记在“本地服务”页，可以查看是否在运行、复制地址，或停止。",
+          title: "问速度给数字，来源放最后",
+          body: "问速度一定给出数字：有实测用实测，没有就按显存带宽估算并说明依据。回复简短分条，只写查到的内容，来源统一列在每一轮最下面。",
         },
         {
-          title: "中文和英文，可用自己的模型",
-          body: "界面和助手回复可选中文或英文。驱动对话的模型默认用 Radeon Arena 在线模型，也可以填自己的 OpenAI 兼容地址和 Key。",
+          title: "历史对话，可重试可分支",
+          body: "对话保存在本机，可随时打开继续。每条回复可停止、重试、复制、从这里分支或恢复到此前的检查点。",
+        },
+        {
+          title: "中英文、主题，可用自己的模型",
+          body: "界面和回复可选中文或英文，6 套主题可切换。驱动对话的模型默认用 Radeon Arena 在线模型，也可以填自己的 OpenAI 兼容地址和 Key。",
         },
       ]
     : [
         {
-          title: "Recommendations, your choice",
-          body: "It recommends a framework first (Lemonade, with llama.cpp, Ollama, LM Studio and others also offered), then models that fit your PC. You can name anything else; the agent looks into it and tells you what it found.",
+          title: "Ask for a recommendation, get one",
+          body: "Say “recommend some coding models” and it names at least three, with quantization, size, measured speed on your PC and the framework that fits. On Windows it puts AMD Lemonade first.",
+        },
+        {
+          title: "Ask to deploy, pick from a panel",
+          body: "If you have not named a framework or model, pick a framework first (at least three, Lemonade first), then a model (at least three). You can also name anything else; the agent looks into it and tells you what it found.",
         },
         {
           title: "You see every command first",
-          body: "The plan lists every step and command, and nothing runs until you confirm. Steps only you can do, such as updating the driver, pause until you say they are done.",
+          body: "The plan has 3–5 steps, one line each; expand a step to see its command and expected result. Nothing runs until you confirm. Questions after the plan get answers, not a new plan.",
         },
         {
-          title: "Fixes when a step fails",
-          body: "If a step fails, the error goes to the Radeon Arena support agent, which suggests a fix. Run the fix, retry, or skip.",
+          title: "Progress checks off like a to-do list",
+          body: "While it runs, a to-do list above the input box checks off each step. Steps only you can do pause until you are done. If a step fails, Radeon Arena looks at the error; run the fix, retry, or skip.",
         },
         {
           title: "Ready to use at the end",
-          body: "You get a local OpenAI-compatible URL, model name and API key, checked with a test request, ready to paste into your chat client.",
+          body: "You get a local OpenAI-compatible URL, model name and API key, checked with a test request. Services are listed on the Local services page, where you can see their status, copy the URL, or stop them.",
         },
         {
-          title: "Manage local services",
-          body: "Services it deploys are listed on the Local services page, where you can see whether they run, copy the URL, or stop them.",
+          title: "Speed questions get numbers",
+          body: "Ask about speed and you get a number: measured when available, otherwise estimated from memory bandwidth with the basis stated. Replies are short and only state what was found; sources go at the end of each turn.",
         },
         {
-          title: "English or Chinese, bring your own model",
-          body: "The app and the agent's replies are in English or Chinese. The chat runs on a Radeon Arena online model by default; you can use your own OpenAI-compatible URL and key instead.",
+          title: "History, retry and branches",
+          body: "Conversations are saved on your PC and can be reopened. Each reply can be stopped, retried, copied, branched from, or restored to an earlier checkpoint.",
+        },
+        {
+          title: "English or Chinese, themes, your own model",
+          body: "The app and replies are in English or Chinese, with six themes. The chat runs on a Radeon Arena online model by default; you can use your own OpenAI-compatible URL and key instead.",
         },
       ];
 }
