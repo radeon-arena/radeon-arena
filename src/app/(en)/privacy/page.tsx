@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Conversations are not kept</h2>
           <p className="mt-2 text-zinc-400">
-            Conversation history lives in the local client on your own computer. The server does not keep conversations: an ongoing conversation stays on the server temporarily so it can go back and forth (common API tokens, authorization headers, key and password assignments, IP addresses and home-directory usernames are masked before it is stored). It is deleted once it has finished and been turned into a case; an unfinished one is deleted at the latest 24 hours after its last activity. GitHub access tokens, OAuth codes, Web session tokens, device tokens, cookies and API keys are never written into a conversation.
+            Conversation history lives in the local client on your own computer. The server does not keep conversations: an ongoing conversation stays on the server temporarily so it can go back and forth (common API tokens, authorization headers, key and password assignments, IP addresses and home-directory usernames are masked before it is stored). Finished or not, it is deleted 24 hours after its last activity, after being turned into a case. GitHub access tokens, OAuth codes, Web session tokens, device tokens, cookies and API keys are never written into a conversation.
           </p>
         </section>
         <section>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             Questions, machine profiles, plans and diagnoses are sent to the language-model service provided by our partner AMD RadeonCloud. To answer, the model queries the knowledge base and the experience base on the Radeon Arena server (what it finds is passed to the model), and may send search queries to DuckDuckGo and GitHub and fetch public web pages. After writing a plan, the model also reviews every command to be run and marks its risk. Do not include credentials or unrelated personal data.
           </p>
           <p className="mt-2 text-zinc-400">
-            When a conversation has finished, it is redacted once more (also removing e-mail addresses, MAC addresses, internal host names and account or device identifiers) and the model above turns it into a case: hardware and software versions and models, the setup method, the problems met and how they were solved, the outcome and the speed. Cases contain no user information; they improve later answers, are read only by the support agent and are not opened to anyone outside.
+            When a case is written, the conversation is redacted once more (also removing e-mail addresses, MAC addresses, internal host names and account or device identifiers) and the model above turns it into a case: hardware and software versions and models, the setup method, the problems met and how they were solved, the outcome and the speed. Cases contain no user information; they improve later answers, are read only by the support agent and are not opened to anyone outside.
           </p>
         </section>
         <section>
