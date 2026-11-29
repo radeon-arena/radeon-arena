@@ -279,7 +279,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C>（<C>off_topic</C>）、<C>message</C></span>],
               ]}
             />
-            <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 是 <C>{"{"}level, reasons{"}"}</C>：<C>high</C> 表示可能删数据、改磁盘、改启动或内核参数、装卸显卡驱动、直接执行网络脚本、关安全防护或重启；<C>medium</C> 表示需要管理员、装系统软件包、改注册表、开机自启或服务、改防火墙、监听所有网卡、改用户或全局环境变量。由固定规则检查命令得出，与模型无关。客户端应在用户授权整个方案之前就展示这些风险，执行时不中途停下。</p>
+            <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 是 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置和前后步骤逐条分析得出：看命令实际动到什么（本方案刚建的文件夹，还是用户已有数据、系统目录、驱动、启动项、磁盘），能否撤销，变量或路径为空时会怎样，是否需要管理员、改系统设置、对外暴露端口、执行网络下载的代码、下载量是否超过剩余空间。<C>high</C> 表示可能丢数据、无法开机或没有显示、让机器暴露给他人、写满系统盘；<C>medium</C> 表示会改动部署目录以外的系统设置或需要管理员，但属预期且可撤销。<C>reasons</C> 写明具体影响对象。固定的命令规则只作为提示交给模型核对，模型给不出完整结果时才用它兜底。客户端应在用户授权整个方案之前就展示这些风险，执行时不中途停下。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -362,6 +362,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型结合上下文逐条分析（例如删除本方案刚下载的安装包不算风险，下载量超过剩余空间算高风险），固定规则只作提示和兜底。</span>],
                 [<C key="1">0.2.42</C>, <span key="2">方案和修复的每一步加 <C>risk</C>（<C>high</C>／<C>medium</C> 及原因），文字回复在方案开头列出有风险的步骤，便于用户一次性授权。</span>],
                 [<C key="1">0.2.41</C>, <span key="2">删除知识库直接查询动作 <C>search_knowledge</C>（现返回 <C>unknown_action</C>）和回复类型 <C>radeonrun.knowledge/v1</C>：知识库不对外开放，回答、方案和修复里照常带出处。</span>],
                 [<C key="1">0.2.38</C>, <span key="2">大模型完全没有回复时，各环节一律返回 <C>model_unavailable</C>；排障不再按已知问题的报错特征自动兜底，大模型有回复但诊断不可用时返回 <C>diagnosis_unavailable</C>。</span>],
