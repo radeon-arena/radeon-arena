@@ -53,7 +53,7 @@ export default function PrivacyPage() {
             profile, the question or requested task, follow-up messages, replies, generated plans, redacted
             troubleshooting events, the reply language, and any outcome you explicitly report. This supports
             multi-step tasks, your history, and troubleshooting. Questions, machine profiles, plans and diagnoses are sent to the
-            language-model service provided by AMD RadeonCloud. To answer, the model queries the knowledge base and the
+            language-model service provided by our partner AMD RadeonCloud. To answer, the model queries the knowledge base and the
             experience base on the Radeon Arena server (what it finds is passed to the model), and may send search queries
             to DuckDuckGo and GitHub and fetch public web pages. After writing a plan, the model also reviews every command
             to be run and marks its risk. Do not include credentials or unrelated personal data.
