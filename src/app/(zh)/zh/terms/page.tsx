@@ -19,28 +19,22 @@ export default function TermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">运营方与适用范围</h2>
           <p className="mt-2 text-zinc-400">
-            Radeon Arena 由 RadeonArena 运营，包括本网站、跑分数据、支持助手（A2A／MCP）、模型接口和本地客户端 Radeon Local Helper。支持助手的大模型服务由合作方 AMD RadeonCloud 提供。
+            Radeon Arena 由 RadeonArena 运营，包括本网站、跑分数据、支持助手（A2A／MCP）和模型接口。支持助手的大模型服务由合作方 AMD RadeonCloud 提供。本地客户端 Radeon Local Helper 另有<Link href="/zh/local-helper/terms/" className="text-radeon-400 hover:underline">使用条款</Link>。
           </p>
           <p className="mt-2 text-zinc-400">
             使用任一服务即表示接受本条款和隐私政策；不接受请勿使用。
           </p>
         </section>
         <section>
-          <h2 className="text-lg font-semibold text-zinc-100">本地客户端</h2>
-          <p className="mt-2 text-zinc-400">
-            Radeon Local Helper 按方案在你的电脑上下载软件和模型、执行命令、修改配置，必要时以管理员身份运行。执行前列出全部步骤和风险，你授权一次后自动执行到底。请先阅读步骤并备份重要数据；风险标记仅供参考。你对授权执行的操作负责。
-          </p>
-        </section>
-        <section>
           <h2 className="text-lg font-semibold text-zinc-100">AI 生成内容</h2>
           <p className="mt-2 text-zinc-400">
-            回答、方案、风险标记和修复建议由大模型生成，可能有误或不适用，请以引用来源和自己的判断为准，不代表 AMD 官方意见。
+            回答、方案、风险标记和修复建议由大模型生成，可能有误或不适用，请以引用来源和自己的判断为准，不代表本网站官方意见。
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">第三方内容</h2>
           <p className="mt-2 text-zinc-400">
-            方案下载的模型和软件受其各自许可约束，由你自行遵守；下载可能经过第三方镜像。
+            方案中的模型和软件受其各自许可约束，由你自行遵守。
           </p>
         </section>
         <section>

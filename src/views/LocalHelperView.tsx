@@ -245,9 +245,17 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
           </div>
         </dl>
         <p className="mt-6 text-sm text-zinc-500">
+          <Link href={lp(lang, "/local-helper/terms")} className="text-radeon-600 hover:underline">
+            {t(lang, "Terms of use", "使用条款")}
+          </Link>
+          {t(lang, " · ", " · ")}
           <Link href={lp(lang, "/privacy")} className="text-radeon-600 hover:underline">
             {t(lang, "Privacy policy", "隐私政策")}
           </Link>
+          {t(lang, " · ", " · ")}
+          <a href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-600 hover:underline">
+            {t(lang, "Source code", "源代码")}
+          </a>
           {t(lang, ". Calling the support agent from your own code? See the ", "。想在自己的程序里直接调用支持助手？看 ")}
           <Link href={lp(lang, "/docs")} className="text-radeon-600 hover:underline">
             {t(lang, "API docs", "API 文档")}
