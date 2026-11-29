@@ -280,6 +280,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 是 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置和前后步骤逐条分析得出：看命令实际动到什么（本方案刚建的文件夹，还是用户已有数据、系统目录、驱动、启动项、磁盘），能否撤销，变量或路径为空时会怎样，是否需要管理员、改系统设置、对外暴露端口、执行网络下载的代码、下载量是否超过剩余空间。<C>high</C> 表示可能丢数据、无法开机或没有显示、让机器暴露给他人、写满系统盘；<C>medium</C> 表示会改动部署目录以外的系统设置或需要管理员，但属预期且可撤销。<C>reasons</C> 写明具体影响对象。固定的命令规则只作为提示交给模型核对，模型给不出完整结果时才用它兜底。客户端应在用户授权整个方案之前就展示这些风险，执行时不中途停下。</p>
+            <p>会话内的每次回复还带 <C>resume_state</C>（会话状态：状态、机器配置、需求、偏好、进度、方案、配方）。服务器只保留对话 24 小时（从最后一次活动算起）。客户端应在本地保存最新的一份；过期后再发请求时，沿用同一个 <C>contextId</C>、不带 <C>taskId</C>，并在数据里附上 <C>resume_state</C>，A2A 会按它在新任务里接着回答。不带它会得到 <C>session_not_found</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -362,6 +363,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.47</C>, <span key="2">回复带 <C>resume_state</C>；服务器上的对话过期（最后一次活动 24 小时后删除）后，客户端带上本地保存的这份状态即可在新任务里接着聊。</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型结合上下文逐条分析（例如删除本方案刚下载的安装包不算风险，下载量超过剩余空间算高风险），固定规则只作提示和兜底。</span>],
                 [<C key="1">0.2.42</C>, <span key="2">方案和修复的每一步加 <C>risk</C>（<C>high</C>／<C>medium</C> 及原因），文字回复在方案开头列出有风险的步骤，便于用户一次性授权。</span>],
                 [<C key="1">0.2.41</C>, <span key="2">删除知识库直接查询动作 <C>search_knowledge</C>（现返回 <C>unknown_action</C>）和回复类型 <C>radeonrun.knowledge/v1</C>：知识库不对外开放，回答、方案和修复里照常带出处。</span>],

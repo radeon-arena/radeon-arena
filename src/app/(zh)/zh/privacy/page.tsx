@@ -34,7 +34,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">对话不保存</h2>
           <p className="mt-2 text-zinc-400">
-            对话记录保存在你自己电脑上的本地客户端里。服务器不保存对话：进行中的对话为了能多轮往来，会临时留在服务器上（保存前已对常见的 API 令牌、Authorization 头、key 和 password 赋值、IP 地址和用户目录中的用户名打码）。无论是否结束，都在最后一次活动 24 小时后删除，在此之前会整理成案例。GitHub 访问令牌、OAuth 授权码、网页会话令牌、设备令牌、Cookie 和 API Key 都不会写入对话。
+            对话记录保存在你自己电脑上的本地客户端里。服务器不保存对话：进行中的对话为了能多轮往来，会临时留在服务器上（保存前已对常见的 API 令牌、Authorization 头、key 和 password 赋值、IP 地址和用户目录中的用户名打码）。无论是否结束，都在最后一次活动 24 小时后删除，在此之前会整理成案例。之后再接着聊，客户端会带上本地保存的会话状态继续。GitHub 访问令牌、OAuth 授权码、网页会话令牌、设备令牌、Cookie 和 API Key 都不会写入对话。
           </p>
         </section>
         <section>
