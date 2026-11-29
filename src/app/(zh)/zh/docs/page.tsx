@@ -279,8 +279,8 @@ export default function ApiDocsPageZh() {
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C>（<C>off_topic</C>）、<C>message</C></span>],
               ]}
             />
-            <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 是 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置和前后步骤逐条分析得出：看命令实际动到什么（本方案刚建的文件夹，还是用户已有数据、系统目录、驱动、启动项、磁盘），能否撤销，变量或路径为空时会怎样，是否需要管理员、改系统设置、对外暴露端口、执行网络下载的代码、下载量是否超过剩余空间。<C>high</C> 表示可能丢数据、无法开机或没有显示、让机器暴露给他人、写满系统盘；<C>medium</C> 表示会改动部署目录以外的系统设置或需要管理员，但属预期且可撤销。<C>reasons</C> 写明具体影响对象。固定的命令规则只作为提示交给模型核对，模型给不出完整结果时才用它兜底。客户端应在用户授权整个方案之前就展示这些风险，执行时不中途停下。</p>
-            <p>A2A 只保留对话 24 小时（从最后一次活动算起），完整对话由客户端自己保存。要接着一段 A2A 已经删掉的对话，客户端在下一个请求里沿用同一个 <C>contextId</C>、不带 <C>taskId</C>，并附上 <C>current_state</C>，用 JSON 描述对话进行到哪了：<C>kind</C>（deploy／ask／troubleshoot）、<C>need</C>、分步选择的 <C>stage</C> 和 <C>choices</C>、最近收到的 <C>plan</C>、各步进度 <C>steps</C>、<C>failed_step</C> 和 <C>error_text</C>、最近的 <C>last_fix</C>、问答的 <C>question</C> 和 <C>answer</C>。A2A 按它在新任务里接着回答，不需要上传历史。不带它会得到 <C>session_not_found</C>。</p>
+            <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可撤销。客户端应在用户一次性授权前展示风险。</p>
+            <p>A2A 保留对话 24 小时（自最后一次活动起）。之后要继续，用同一 <C>contextId</C>、不带 <C>taskId</C>，附上 <C>current_state</C>（描述对话当前状态的 JSON，字段见请求 Schema），否则返回 <C>session_not_found</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -363,13 +363,12 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
-                [<C key="1">0.2.50</C>, <span key="2">Agent Card、MCP 工具说明和 radeon-mcp README 写明对话保留 24 小时和 <C>current_state</C>；MCP 的 <C>arena_status</C> 查询已过期的对话时，显示本机保存的对话描述。</span>],
-                [<C key="1">0.2.49</C>, <span key="2">A2A 上的对话过期（最后一次活动 24 小时后删除）后，客户端用 <C>current_state</C> 描述对话进行到哪了，即可在新任务里接着聊，不上传历史。</span>],
-                [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型结合上下文逐条分析（例如删除本方案刚下载的安装包不算风险，下载量超过剩余空间算高风险），固定规则只作提示和兜底。</span>],
-                [<C key="1">0.2.42</C>, <span key="2">方案和修复的每一步加 <C>risk</C>（<C>high</C>／<C>medium</C> 及原因），文字回复在方案开头列出有风险的步骤，便于用户一次性授权。</span>],
-                [<C key="1">0.2.41</C>, <span key="2">删除知识库直接查询动作 <C>search_knowledge</C>（现返回 <C>unknown_action</C>）和回复类型 <C>radeonrun.knowledge/v1</C>：知识库不对外开放，回答、方案和修复里照常带出处。</span>],
-                [<C key="1">0.2.38</C>, <span key="2">大模型完全没有回复时，各环节一律返回 <C>model_unavailable</C>；排障不再按已知问题的报错特征自动兜底，大模型有回复但诊断不可用时返回 <C>diagnosis_unavailable</C>。</span>],
-                [<C key="1">0.2.37</C>, <span key="2">助手自己查知识库和网络后作答；<C>radeonrun.answer/v1</C> 去掉 <C>fallback</C>，写不出回答时返回错误，不再列知识条目。</span>],
+                [<C key="1">0.2.49</C>, <span key="2">新增请求字段 <C>current_state</C>，用于继续 A2A 已删除的对话。</span>],
+                [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型逐条判断，固定规则只作兜底。</span>],
+                [<C key="1">0.2.42</C>, <span key="2">方案和修复的步骤加 <C>risk</C>；文字回复开头列出有风险的步骤。</span>],
+                [<C key="1">0.2.41</C>, <span key="2">删除 <C>search_knowledge</C> 和 <C>radeonrun.knowledge/v1</C>，知识库不对外开放。</span>],
+                [<C key="1">0.2.38</C>, <span key="2">大模型无回复时返回 <C>model_unavailable</C>；诊断不可用时返回 <C>diagnosis_unavailable</C>。</span>],
+                [<C key="1">0.2.37</C>, <span key="2"><C>radeonrun.answer/v1</C> 去掉 <C>fallback</C>，答不出时返回错误。</span>],
                 [<C key="1">0.2.12</C>, "分步部署那一步改为只带实测摘要、不带完整启动参数；回复不是合法 JSON 时让模型改写一次。"],
                 [<C key="1">0.2.11</C>, <span key="2">分步部署：<C>start</C> 加 <C>guided: true</C>，先后用 <C>radeonrun.options/v1</C> 推荐框架和模型，新动作 <C>choose</C>。选择是自由文本，从不限于推荐项。</span>],
                 [<C key="1">0.2.10</C>, "账户页和登录邮件按网站语言显示中文。"],
