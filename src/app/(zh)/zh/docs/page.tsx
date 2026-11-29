@@ -48,8 +48,6 @@ const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx
  "profile": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
  "language": "zh"}
 
-{"action": "search_knowledge", "query": "gfx1151 GTT 内存", "language": "zh"}
-
 {"action": "report_issue", "step_id": "s2",
  "error_text": "docker: permission denied while trying to connect to the docker daemon socket"}
 
@@ -226,7 +224,6 @@ export default function ApiDocsPageZh() {
                 [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>profile</C></span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "新任务", <span key="3"><C>profile</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
-                [<C key="1">search_knowledge</C>, "单独的新任务", <span key="3"><C>query</C>（必填，最多 16,000）</span>, <span key="4"><C>radeonrun.knowledge/v1</C>。不调用模型，任务随即结束。</span>],
                 [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）</span>, "同类型的下一条回复"],
                 [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
                 [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
@@ -256,7 +253,7 @@ export default function ApiDocsPageZh() {
               rows={[
                 [<span key="1"><C>TASK_STATE_SUBMITTED</C>、<C>TASK_STATE_WORKING</C></span>, "还在处理，继续轮询。"],
                 [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, "回复已就绪，可以在同一任务里继续追问。"],
-                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">已结束（<C>search_knowledge</C>、<C>report_result</C>）。</span>],
+                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">已结束（<C>report_result</C>）。</span>],
                 [<C key="1">TASK_STATE_REJECTED</C>, "被拒绝或请求无效，请新开任务。"],
               ]}
             />
@@ -272,12 +269,11 @@ export default function ApiDocsPageZh() {
             <Table
               head={["schema", "字段"]}
               rows={[
-                [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C>（Markdown）、<C>confidence</C>（<C>high</C>、<C>medium</C>、<C>low</C> 或 null）、<C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>]、<C>sources</C> [<C>url</C>, <C>note</C>]、<C>fallback</C>（写不出回答、改为列出最接近的知识条目时为 true）</span>],
+                [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C>（Markdown）、<C>confidence</C>（<C>high</C>、<C>medium</C>、<C>low</C> 或 null）、<C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>]、<C>sources</C> [<C>url</C>, <C>note</C>]</span>],
                 [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>、<C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>]、<C>verified</C>（已知问题时为 true）、<C>issue_id</C>、<C>confidence</C>、<C>sources</C>、<C>also_matched</C>、<C>step_id</C>；同一方案步骤失败三次后另有 <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>]</span>],
                 [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C></span>],
                 [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>、<C>step_id</C>。在同一任务里用 <C>answer</C> 回答。</span>],
                 [<C key="1">radeonrun.options/v1</C>, <span key="2">分步部署的一步：<C>stage</C>、<C>question</C>、<C>options</C>（名称、说明、是否推荐、理由）、对上一次回答的 <C>analysis</C>、理解到的框架 <C>accepted</C>、<C>sources</C>。选项只是建议：用 <C>choose</C> 回答，可以说任何框架或模型。</span>],
-                [<C key="1">radeonrun.knowledge/v1</C>, <span key="2"><C>status</C>（<C>matched</C>、<C>no_match</C>、<C>not_configured</C>、<C>unavailable</C>）、<C>matches</C> [<C>id</C>, <C>title</C>, <C>excerpt</C>, <C>truncated</C>, <C>source</C>]、<C>guidance</C></span>],
                 [<C key="1">radeonrun.result/v1</C>, <C key="2">recorded</C>],
                 [<C key="1">radeonrun.error/v1</C>, <span key="2"><C>error</C>；限额类错误另有 <C>retry_after</C>、<C>limit</C> 和 <C>next_action</C></span>],
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C>（<C>off_topic</C>）、<C>message</C></span>],
@@ -318,14 +314,14 @@ export default function ApiDocsPageZh() {
                 [<C key="1">server_busy</C>, <span key="2">助手繁忙，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> 没有带问题</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
-                [<C key="1">invalid_knowledge_query</C>, "查询为空或超过 16,000 字符"],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2"><C>profile</C> 不是对象，或超过 16 块 GPU</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> 不在上面的列表里</span>],
-                [<C key="1">new_knowledge_task_required</C>, <span key="2"><C>search_knowledge</C> 发到了已有任务里</span>],
                 [<C key="1">session_already_started</C>, <span key="2">向已开始的任务发送了新任务类动作；请用 <C>answer</C> 继续</span>],
                 [<C key="1">session_not_found</C>, "任务不存在，或属于其他安装实例"],
                 [<span key="1"><C>plan_unavailable</C>、<C>answer_unavailable</C>、<C>options_unavailable</C></span>, "没能生成方案、回答或推荐，请稍后重试。"],
+                [<C key="1">diagnosis_unavailable</C>, "大模型有回复，但没能给出可用的诊断，请稍后重试。"],
+                [<C key="1">model_unavailable</C>, "大模型暂时不可用（没有任何回复），请稍后重试。各个环节都可能返回。"],
                 [<span key="1"><C>not_guided</C>、<C>invalid_stage</C>、<C>invalid_choice</C></span>, <span key="2">对不是用 <C>guided</C> 开始的任务发了 <C>choose</C>，或者 stage 不是 framework、model，或者没有填 choice</span>],
               ]}
             />
@@ -366,6 +362,9 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.41</C>, <span key="2">删除知识库直接查询动作 <C>search_knowledge</C>（现返回 <C>unknown_action</C>）和回复类型 <C>radeonrun.knowledge/v1</C>：知识库不对外开放，回答、方案和修复里照常带出处。</span>],
+                [<C key="1">0.2.38</C>, <span key="2">大模型完全没有回复时，各环节一律返回 <C>model_unavailable</C>；排障不再按已知问题的报错特征自动兜底，大模型有回复但诊断不可用时返回 <C>diagnosis_unavailable</C>。</span>],
+                [<C key="1">0.2.37</C>, <span key="2">助手自己查知识库和网络后作答；<C>radeonrun.answer/v1</C> 去掉 <C>fallback</C>，写不出回答时返回错误，不再列知识条目。</span>],
                 [<C key="1">0.2.12</C>, "分步部署那一步改为只带实测摘要、不带完整启动参数；回复不是合法 JSON 时让模型改写一次。"],
                 [<C key="1">0.2.11</C>, <span key="2">分步部署：<C>start</C> 加 <C>guided: true</C>，先后用 <C>radeonrun.options/v1</C> 推荐框架和模型，新动作 <C>choose</C>。选择是自由文本，从不限于推荐项。</span>],
                 [<C key="1">0.2.10</C>, "账户页和登录邮件按网站语言显示中文。"],

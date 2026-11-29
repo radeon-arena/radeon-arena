@@ -156,8 +156,6 @@ export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release suppo
  "profile": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
  "language": "en"}
 
-{"action": "search_knowledge", "query": "gfx1151 GTT memory", "language": "en"}
-
 {"action": "report_issue", "step_id": "s2",
  "error_text": "docker: permission denied while trying to connect to the docker daemon socket"}
 
