@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Conversations are not kept</h2>
           <p className="mt-2 text-zinc-400">
-            Conversation history lives in the local client on your own computer. The server does not keep conversations: an ongoing conversation stays on the server temporarily so it can go back and forth (common API tokens, authorization headers, key and password assignments, IP addresses and home-directory usernames are masked before it is stored). Finished or not, it is deleted 24 hours after its last activity, after being turned into a case. To continue later, the client sends the session state it kept locally. GitHub access tokens, OAuth codes, Web session tokens, device tokens, cookies and API keys are never written into a conversation.
+            Conversation history lives in the local client on your own computer. The server does not keep conversations: an ongoing conversation stays on the server temporarily so it can go back and forth (common API tokens, authorization headers, key and password assignments, IP addresses and home-directory usernames are masked before it is stored). Finished or not, it is deleted 24 hours after its last activity, after being turned into a case. To continue later, the client only describes where the conversation stands (for example the current plan and which step it reached); no history is uploaded. GitHub access tokens, OAuth codes, Web session tokens, device tokens, cookies and API keys are never written into a conversation.
           </p>
         </section>
         <section>
