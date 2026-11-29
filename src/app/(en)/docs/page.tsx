@@ -346,6 +346,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.50</C>, <span key="2">The Agent Card, the MCP tool instructions and the radeon-mcp README describe the 24-hour retention and <C>current_state</C>; MCP <C>arena_status</C> on an expired conversation shows the description kept locally.</span>],
                 [<C key="1">0.2.49</C>, <span key="2">After the agent&apos;s copy of a conversation expires (deleted 24 hours after the last activity), a client continues it in a new task by describing where it stands in <C>current_state</C>; no history is uploaded.</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> is now analyzed by the A2A model in context (deleting the installer this plan just downloaded is not a risk; a download larger than the free disk is high); fixed patterns are only hints and the fallback.</span>],
                 [<C key="1">0.2.42</C>, <span key="2">Every plan and fix step can carry <C>risk</C> (<C>high</C> or <C>medium</C> with reasons); the text reply lists the risky steps at the top of the plan, so the user can authorize it once.</span>],

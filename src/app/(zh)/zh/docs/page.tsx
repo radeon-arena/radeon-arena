@@ -363,6 +363,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.50</C>, <span key="2">Agent Card、MCP 工具说明和 radeon-mcp README 写明对话保留 24 小时和 <C>current_state</C>；MCP 的 <C>arena_status</C> 查询已过期的对话时，显示本机保存的对话描述。</span>],
                 [<C key="1">0.2.49</C>, <span key="2">A2A 上的对话过期（最后一次活动 24 小时后删除）后，客户端用 <C>current_state</C> 描述对话进行到哪了，即可在新任务里接着聊，不上传历史。</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型结合上下文逐条分析（例如删除本方案刚下载的安装包不算风险，下载量超过剩余空间算高风险），固定规则只作提示和兜底。</span>],
                 [<C key="1">0.2.42</C>, <span key="2">方案和修复的每一步加 <C>risk</C>（<C>high</C>／<C>medium</C> 及原因），文字回复在方案开头列出有风险的步骤，便于用户一次性授权。</span>],
