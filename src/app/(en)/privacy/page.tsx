@@ -19,101 +19,61 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Accounts and sign-in</h2>
           <p className="mt-2 text-zinc-400">
-            Signing in is optional. GitHub sign-in, when configured, uses Radeon Arena&apos;s own OAuth
-            application with state and PKCE. The GitHub access token is used only to fetch your identity
-            and your public or verified primary email, then discarded. Every account needs a verified email
-            address; if GitHub provides none, we ask you for one and confirm it with a code. We do not
-            collect phone numbers. Email codes are single-use and expire after 10 minutes.
-            We store a display name, stable provider identifier, verified email, avatar URL,
-            role, account status, and login timestamps.
+            Browsing this site needs no account; the support agent and the model endpoint require signing in. GitHub sign-in uses Radeon Arena&apos;s own OAuth app with state and PKCE. The GitHub access token is used only to read your identity and your public or verified primary e-mail, and is discarded afterwards. Every account needs a verified e-mail; when GitHub does not provide one, we ask you to enter one and confirm it with a code. We do not collect phone numbers. E-mail codes are single-use and expire after 10 minutes. We store the display name, the provider&apos;s stable identifier, the verified e-mail, the avatar URL, the role, the account status and sign-in times.
           </p>
         </section>
-
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Sessions, devices, and deployment history</h2>
           <p className="mt-2 text-zinc-400">
-            Web session and device tokens are random values stored only as hashes. Web sessions use a
-            Secure, HttpOnly, SameSite=Lax cookie. Device records contain an install identifier, label,
-            creation and last-use times, and revocation state. When you authorize a device, you can link
-            that install&apos;s Radeon Arena deployment sessions, machine profile, requested task, generated
-            plan, result status, and troubleshooting events to your account. IP addresses are reduced to
-            an IPv4 /24 or IPv6 /48 prefix for abuse prevention.
+            Web session tokens and device tokens are random values; only their hashes are stored. Web sessions use Secure, HttpOnly, SameSite=Lax cookies. A device record holds the install id, name, creation and last-use time and revocation status. To prevent abuse, IP addresses are kept only as IPv4 /24 or IPv6 /48 prefixes.
           </p>
           <p className="mt-2 text-zinc-400">
-            The Account page lets you export your account data, revoke devices, and delete your account.
-            Deleting an account removes its linked deployment sessions and device credentials and returns
-            the local install to anonymous use.
+            For each deployment, question or troubleshooting task, your account keeps one record only: the time, the outcome status, the recipe used, and the machine&apos;s hardware and software versions and models (GPU, memory, operating system, ROCm, Docker and so on). On the account page you can view these records, export your account data, revoke devices and delete the account; deleting the account also deletes these records and the device credentials.
           </p>
         </section>
-
+        <section>
+          <h2 className="text-lg font-semibold text-zinc-100">Conversations are not kept</h2>
+          <p className="mt-2 text-zinc-400">
+            Conversation history lives in the local client on your own computer. The server does not keep conversations: an ongoing conversation stays on the server temporarily so it can go back and forth (common API tokens, authorization headers, key and password assignments, IP addresses and home-directory usernames are masked before it is stored). It is deleted once it has finished and been turned into a case; an unfinished one is deleted at the latest 24 hours after its last activity. GitHub access tokens, OAuth codes, Web session tokens, device tokens, cookies and API keys are never written into a conversation.
+          </p>
+        </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Support agent and model processing</h2>
           <p className="mt-2 text-zinc-400">
-            A support agent task (deployment plan, question or troubleshooting) stores the structured machine
-            profile, the question or requested task, follow-up messages, replies, generated plans, redacted
-            troubleshooting events, the reply language, and any outcome you explicitly report. This supports
-            multi-step tasks, your history, and troubleshooting. Questions, machine profiles, plans and diagnoses are sent to the
-            language-model service provided by our partner AMD RadeonCloud. To answer, the model queries the knowledge base and the
-            experience base on the Radeon Arena server (what it finds is passed to the model), and may send search queries
-            to DuckDuckGo and GitHub and fetch public web pages. After writing a plan, the model also reviews every command
-            to be run and marks its risk. Do not include credentials or unrelated personal data.
+            Questions, machine profiles, plans and diagnoses are sent to the language-model service provided by our partner AMD RadeonCloud. To answer, the model queries the knowledge base and the experience base on the Radeon Arena server (what it finds is passed to the model), and may send search queries to DuckDuckGo and GitHub and fetch public web pages. After writing a plan, the model also reviews every command to be run and marks its risk. Do not include credentials or unrelated personal data.
           </p>
           <p className="mt-2 text-zinc-400">
-            Before storing questions, error text and follow-ups, the service masks common API tokens, authorization
-            headers, key and password assignments, IPv4 addresses, and home-directory usernames. The MCP client also
-            redacts reported errors. GitHub access tokens, OAuth codes, Web session tokens, device tokens,
-            cookies, and API keys are not stored in session records. Logged-in users can export or delete their
-            account and linked sessions. Anonymous-session automatic retention is not yet implemented.
-          </p>
-          <p className="mt-2 text-zinc-400">
-            Experience base: when a support conversation (other than a refused off-topic request) has finished or been
-            quiet for 30 minutes, the service redacts the transcript again (also removing e-mail addresses, MAC addresses,
-            internal host names and account or device identifiers) and has the model above write a case summary: the
-            platform, the framework and model used, the problems met and how they were solved, the outcome and the speed.
-            The summary is redacted once more and kept on the Radeon Arena server to improve later answers to other users.
-            A case holds no account, device, e-mail or IP, only a one-way hash of the conversation id; the experience base
-            is not opened to anyone outside and is read only by the support agent.
+            When a conversation has finished, it is redacted once more (also removing e-mail addresses, MAC addresses, internal host names and account or device identifiers) and the model above turns it into a case: hardware and software versions and models, the setup method, the problems met and how they were solved, the outcome and the speed. Cases contain no user information; they improve later answers, are read only by the support agent and are not opened to anyone outside.
           </p>
         </section>
-
+        <section>
+          <h2 className="text-lg font-semibold text-zinc-100">Model endpoint</h2>
+          <p className="mt-2 text-zinc-400">
+            Signed-in users can call language models through the Radeon Arena model endpoint; requests are forwarded to the language-model service provided by our partner AMD RadeonCloud. We record only request counts and usage per account and day; prompts and replies are not stored.
+          </p>
+        </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Static hosting and third-party requests</h2>
           <p className="mt-2 text-zinc-400">
-            The site is served as a static website through Cloudflare and an nginx origin. Your browser
-            loads static benchmark data from this site&apos;s <code>/data/bundle.json</code>, which is
-            generated from the public radeonrun repository. External links, including GitHub, Hugging
-            Face, ROCm, and other community resources, are governed by those services&apos; own policies.
+            This is a static site served through Cloudflare and an nginx origin. Your browser reads benchmark data from /data/bundle.json on this site, generated from the public radeonrun repository. External links and community resources such as GitHub, Hugging Face and ROCm are subject to their own policies.
           </p>
         </section>
-
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">GitHub contributions</h2>
           <p className="mt-2 text-zinc-400">
-            Submitting recipes or benchmark results happens on GitHub through pull requests and issues.
-            GitHub account information, commit metadata, comments, and review activity are processed by
-            GitHub and are public according to GitHub&apos;s platform behavior and policies.
+            Recipes and benchmark results are submitted through GitHub pull requests and issues. GitHub account information, commit metadata, comments and reviews are processed by GitHub and published under GitHub&apos;s platform rules and policies.
           </p>
         </section>
-
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Analytics</h2>
           <p className="mt-2 text-zinc-400">
-            The site runs its own analytics script; no third-party analytics service is used. It sends
-            page views, clicks (link text and address), the referring page, time zone, browser language,
-            window size, whether the browser reports automation, time on page and scroll depth to this
-            site&apos;s <code>/event</code> endpoint, keyed by random visitor and session IDs kept in your
-            browser&apos;s local storage. A <code>ra_lang</code> cookie remembers whether you last read
-            the site in English or Chinese, so the account pages can use the same language. Hosting and DNS providers may retain standard operational logs,
-            such as request metadata needed for security, reliability, and abuse prevention.
+            This site uses its own analytics script and no third-party analytics service. The script sends page views, clicks (link text and address), the referring page, time zone, browser language, window size, whether the browser reports itself as automated, time on page and scroll depth to this site&apos;s /event endpoint, linked by random visitor and session ids kept in the browser&apos;s local storage. A ra_lang cookie remembers whether you last used Chinese or English, so the account page shows the same language. Hosting and DNS providers may keep ordinary operational logs, such as request metadata needed for security, stability and abuse prevention.
           </p>
         </section>
-
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Retention and changes</h2>
           <p className="mt-2 text-zinc-400">
-            Web sessions expire after 30 days of inactivity and device credentials after 90 days without
-            use. Operational and audit records are retained only as needed for security and support. We
-            will update this notice before or alongside material changes to account data collection.
+            Web sessions expire after 30 days without activity; device credentials lapse after 90 days without use. Operational and audit records are kept only as far as security and support require. If data collection changes materially, we update this notice before or at the same time. Contact: admin@radeon-arena.com.
           </p>
         </section>
       </div>
