@@ -61,7 +61,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Open source</h2>
           <p className="mt-2 text-zinc-400">
-            Data, recipes and tools are open source on GitHub, under each repository&apos;s license.
+            Data, recipes and tools are open source on GitHub under the MIT License.
           </p>
         </section>
         <section>

@@ -55,7 +55,7 @@ export default function LocalHelperTermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">开源</h2>
           <p className="mt-2 text-zinc-400">
-            源代码公开在 GitHub：<Link href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-400 hover:underline">radeon-arena/radeon-local-helper</Link>。你可以审阅本软件会执行的全部操作。
+            本软件以 MIT 许可证开源，源代码在 GitHub：<Link href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-400 hover:underline">radeon-arena/radeon-local-helper</Link>。你可以审阅本软件会执行的全部操作。
           </p>
         </section>
         <section>

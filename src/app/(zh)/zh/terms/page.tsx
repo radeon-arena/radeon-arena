@@ -61,7 +61,7 @@ export default function TermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">开源</h2>
           <p className="mt-2 text-zinc-400">
-            数据、配方和工具在 GitHub 开源，按各仓库许可使用。
+            数据、配方和工具在 GitHub 以 MIT 许可证开源。
           </p>
         </section>
         <section>

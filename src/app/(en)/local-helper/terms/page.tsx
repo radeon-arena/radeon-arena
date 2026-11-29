@@ -55,7 +55,7 @@ export default function LocalHelperTermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Open source</h2>
           <p className="mt-2 text-zinc-400">
-            The source code is public on GitHub: <Link href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-400 hover:underline">radeon-arena/radeon-local-helper</Link>. You can review everything the software does.
+            The software is open source under the MIT License; the source code is on GitHub: <Link href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-400 hover:underline">radeon-arena/radeon-local-helper</Link>. You can review everything the software does.
           </p>
         </section>
         <section>
