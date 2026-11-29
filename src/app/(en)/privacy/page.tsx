@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/" className="text-sm text-radeon-400 hover:text-radeon-300">← Back to home</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Privacy</h1>
-      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-11-26</p>
+      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-11-29</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -52,10 +52,11 @@ export default function PrivacyPage() {
             A support agent task (deployment plan, question or troubleshooting) stores the structured machine
             profile, the question or requested task, follow-up messages, replies, generated plans, redacted
             troubleshooting events, the reply language, and any outcome you explicitly report. This supports
-            multi-step tasks, your history, and troubleshooting. Questions, plans and diagnoses are sent to the
-            language-model service provided by AMD RadeonCloud. To answer, the agent may send search queries to DuckDuckGo
-            and GitHub and fetch public web pages. Knowledge-base searches run on the Radeon Arena server without a
-            language model. Do not include credentials or unrelated personal data.
+            multi-step tasks, your history, and troubleshooting. Questions, machine profiles, plans and diagnoses are sent to the
+            language-model service provided by AMD RadeonCloud. To answer, the model queries the knowledge base and the
+            experience base on the Radeon Arena server (what it finds is passed to the model), and may send search queries
+            to DuckDuckGo and GitHub and fetch public web pages. After writing a plan, the model also reviews every command
+            to be run and marks its risk. Do not include credentials or unrelated personal data.
           </p>
           <p className="mt-2 text-zinc-400">
             Before storing questions, error text and follow-ups, the service masks common API tokens, authorization
@@ -63,6 +64,15 @@ export default function PrivacyPage() {
             redacts reported errors. GitHub access tokens, OAuth codes, Web session tokens, device tokens,
             cookies, and API keys are not stored in session records. Logged-in users can export or delete their
             account and linked sessions. Anonymous-session automatic retention is not yet implemented.
+          </p>
+          <p className="mt-2 text-zinc-400">
+            Experience base: when a support conversation (other than a refused off-topic request) has finished or been
+            quiet for 30 minutes, the service redacts the transcript again (also removing e-mail addresses, MAC addresses,
+            internal host names and account or device identifiers) and has the model above write a case summary: the
+            platform, the framework and model used, the problems met and how they were solved, the outcome and the speed.
+            The summary is redacted once more and kept on the Radeon Arena server to improve later answers to other users.
+            A case holds no account, device, e-mail or IP, only a one-way hash of the conversation id; the experience base
+            is not opened to anyone outside and is read only by the support agent.
           </p>
         </section>
 

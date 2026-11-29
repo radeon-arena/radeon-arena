@@ -13,7 +13,7 @@ export default function PrivacyPageZh() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/zh/" className="text-sm text-radeon-400 hover:text-radeon-300">← 返回首页</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">隐私政策</h1>
-      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-11-26。</p>
+      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-11-29。</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -42,13 +42,17 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">支持助手与模型处理</h2>
           <p className="mt-2 text-zinc-400">
-            支持助手的任务（部署方案、问答或排障）会保存以下内容：结构化的机器配置、问题或请求的任务、追问、回复、生成的方案、打码后的排障记录、回复语言，以及你明确上报的结果。这些数据用于多轮任务、你的历史记录和排障。问题、方案和诊断会发送给 AMD RadeonCloud 提供的大模型服务。为了作答，助手可能向
-            DuckDuckGo 和 GitHub 发送搜索词，并抓取公开网页。知识库检索在 Radeon Arena 服务器上完成，不经过大模型。请不要附带凭据或无关的个人信息。
+            支持助手的任务（部署方案、问答或排障）会保存以下内容：结构化的机器配置、问题或请求的任务、追问、回复、生成的方案、打码后的排障记录、回复语言，以及你明确上报的结果。这些数据用于多轮任务、你的历史记录和排障。问题、机器配置、方案和诊断会发送给 AMD RadeonCloud 提供的大模型服务。为了作答，大模型会查询 Radeon Arena
+            服务器上的知识库和经验库（查到的内容会交给大模型），也可能向 DuckDuckGo 和 GitHub 发送搜索词并抓取公开网页。生成方案后，大模型还会逐条检查要执行的命令并标出风险。请不要附带凭据或无关的个人信息。
           </p>
           <p className="mt-2 text-zinc-400">
             保存问题、报错和追问之前，服务会把常见的 API 令牌、Authorization 头、key 和 password 赋值、IPv4
             地址以及用户目录中的用户名打码。MCP 客户端也会对上报的报错打码。GitHub 访问令牌、OAuth
             授权码、网页会话令牌、设备令牌、Cookie 和 API Key 都不会存入会话记录。登录用户可以导出或删除自己的账户和关联会话。匿名会话目前还没有自动删除期限。
+          </p>
+          <p className="mt-2 text-zinc-400">
+            经验库：每段支持对话（被拒绝的无关请求除外）结束或停止 30 分钟后，服务会把对话记录再打码一遍（另外去掉邮箱、网卡地址、内网主机名、各类账户和设备编号），交给上面的大模型写成一份案例摘要：平台配置、使用的框架和模型、遇到的问题与解决办法、结果和速度。摘要写好后再打码一次，保存在
+            Radeon Arena 服务器上，用来改进以后对其他用户的回答。案例不含账户、设备、邮箱或 IP，只用会话编号的单向哈希标识；经验库不对外开放，只由支持助手读取。
           </p>
         </section>
 
