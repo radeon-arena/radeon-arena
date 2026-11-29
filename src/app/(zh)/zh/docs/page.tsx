@@ -271,7 +271,7 @@ export default function ApiDocsPageZh() {
               rows={[
                 [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C>（Markdown）、<C>confidence</C>（<C>high</C>、<C>medium</C>、<C>low</C> 或 null）、<C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>]、<C>sources</C> [<C>url</C>, <C>note</C>]</span>],
                 [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>、<C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>]、<C>verified</C>（已知问题时为 true）、<C>issue_id</C>、<C>confidence</C>、<C>sources</C>、<C>also_matched</C>、<C>step_id</C>；同一方案步骤失败三次后另有 <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>]</span>],
-                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C></span>],
+                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>, <C>risk</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C></span>],
                 [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>、<C>step_id</C>。在同一任务里用 <C>answer</C> 回答。</span>],
                 [<C key="1">radeonrun.options/v1</C>, <span key="2">分步部署的一步：<C>stage</C>、<C>question</C>、<C>options</C>（名称、说明、是否推荐、理由）、对上一次回答的 <C>analysis</C>、理解到的框架 <C>accepted</C>、<C>sources</C>。选项只是建议：用 <C>choose</C> 回答，可以说任何框架或模型。</span>],
                 [<C key="1">radeonrun.result/v1</C>, <C key="2">recorded</C>],
@@ -279,7 +279,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C>（<C>off_topic</C>）、<C>message</C></span>],
               ]}
             />
-            <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）和 <C>needs_admin</C>。</p>
+            <p>步骤都有 <C>title</C>，适用时还有 <C>run</C>（要执行的命令）、<C>expect</C>（成功时应看到什么）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 是 <C>{"{"}level, reasons{"}"}</C>：<C>high</C> 表示可能删数据、改磁盘、改启动或内核参数、装卸显卡驱动、直接执行网络脚本、关安全防护或重启；<C>medium</C> 表示需要管理员、装系统软件包、改注册表、开机自启或服务、改防火墙、监听所有网卡、改用户或全局环境变量。由固定规则检查命令得出，与模型无关。客户端应在用户授权整个方案之前就展示这些风险，执行时不中途停下。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -362,6 +362,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.42</C>, <span key="2">方案和修复的每一步加 <C>risk</C>（<C>high</C>／<C>medium</C> 及原因），文字回复在方案开头列出有风险的步骤，便于用户一次性授权。</span>],
                 [<C key="1">0.2.41</C>, <span key="2">删除知识库直接查询动作 <C>search_knowledge</C>（现返回 <C>unknown_action</C>）和回复类型 <C>radeonrun.knowledge/v1</C>：知识库不对外开放，回答、方案和修复里照常带出处。</span>],
                 [<C key="1">0.2.38</C>, <span key="2">大模型完全没有回复时，各环节一律返回 <C>model_unavailable</C>；排障不再按已知问题的报错特征自动兜底，大模型有回复但诊断不可用时返回 <C>diagnosis_unavailable</C>。</span>],
                 [<C key="1">0.2.37</C>, <span key="2">助手自己查知识库和网络后作答；<C>radeonrun.answer/v1</C> 去掉 <C>fallback</C>，写不出回答时返回错误，不再列知识条目。</span>],

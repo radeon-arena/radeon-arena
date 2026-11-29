@@ -250,7 +250,7 @@ export default function ApiDocsPage() {
               rows={[
                 [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C> (Markdown), <C>confidence</C> (<C>high</C>, <C>medium</C>, <C>low</C> or null), <C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>], <C>sources</C> [<C>url</C>, <C>note</C>]</span>],
                 [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>, <C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>], <C>verified</C> (true for a known issue), <C>issue_id</C>, <C>confidence</C>, <C>sources</C>, <C>also_matched</C>, <C>step_id</C>, <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>] after a plan step fails three times</span>],
-                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>, <C>summary</C>, <C>engine</C>, <C>model</C>, <C>quantization</C>, <C>method</C>, <C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>], <C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>], <C>notes</C>, <C>based_on</C> (Radeon Arena recipe ids), <C>sources</C></span>],
+                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>, <C>summary</C>, <C>engine</C>, <C>model</C>, <C>quantization</C>, <C>method</C>, <C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>, <C>risk</C>], <C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>], <C>notes</C>, <C>based_on</C> (Radeon Arena recipe ids), <C>sources</C></span>],
                 [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>, <C>step_id</C>. Answer in the same task with <C>answer</C>.</span>],
                 [<C key="1">radeonrun.options/v1</C>, <span key="2">A guided deployment step: <C>stage</C>, <C>question</C>, <C>options</C> (name, description, recommended, reason), <C>analysis</C> of the previous answer, <C>accepted</C> (the framework understood from it), <C>sources</C>. The options are suggestions only: answer with <C>choose</C>, naming any framework or model.</span>],
                 [<C key="1">radeonrun.result/v1</C>, <C key="2">recorded</C>],
@@ -258,7 +258,7 @@ export default function ApiDocsPage() {
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C> (<C>off_topic</C>), <C>message</C></span>],
               ]}
             />
-            <p>Steps carry <C>title</C> and, when they apply, <C>run</C> (the command), <C>expect</C> (what success looks like) and <C>needs_admin</C>.</p>
+            <p>Steps carry <C>title</C> and, when they apply, <C>run</C> (the command), <C>expect</C> (what success looks like), <C>needs_admin</C> and <C>risk</C>. <C>risk</C> is <C>{"{"}level, reasons{"}"}</C>: <C>high</C> means it can delete data, change disks, change boot or kernel parameters, install or remove GPU drivers, run a downloaded script, turn off a security protection or restart; <C>medium</C> means administrator rights, system packages, the registry, autostart or services, firewall rules, listening on all interfaces, users or system-wide environment variables. It comes from fixed rules on the command, not from the model. Clients should show these risks before the user authorizes the whole plan, and not pause midway.</p>
           </Section>
 
           <Section id="schemas" title="JSON Schemas">
@@ -345,6 +345,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.42</C>, <span key="2">Every plan and fix step can carry <C>risk</C> (<C>high</C> or <C>medium</C> with reasons); the text reply lists the risky steps at the top of the plan, so the user can authorize it once.</span>],
                 [<C key="1">0.2.41</C>, <span key="2">Removed the direct knowledge query <C>search_knowledge</C> (now <C>unknown_action</C>) and the <C>radeonrun.knowledge/v1</C> reply: the knowledge base is not open to clients; answers, plans and fixes still cite their sources.</span>],
                 [<C key="1">0.2.38</C>, <span key="2">When the model gives no reply at all, every step returns <C>model_unavailable</C>. Troubleshooting no longer falls back to known-issue error patterns; a reply without a usable diagnosis returns <C>diagnosis_unavailable</C>.</span>],
                 [<C key="1">0.2.37</C>, <span key="2">The assistant reads the knowledge base and the web itself; <C>radeonrun.answer/v1</C> drops <C>fallback</C>, and an answer that cannot be written is an error instead of a list of knowledge records.</span>],
