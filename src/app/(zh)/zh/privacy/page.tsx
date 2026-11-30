@@ -25,19 +25,19 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">会话、设备与部署记录</h2>
           <p className="mt-2 text-zinc-400">
-            网页会话令牌和设备令牌只存哈希，网页会话使用 Secure、HttpOnly Cookie。IP 只保留 IPv4 /24 或 IPv6 /48 前缀。每次部署、问答或排障，账户下只留时间、结果、所用配方和软硬件版本型号。在账户页可导出数据、吊销设备、删除账户（同时删除这些记录）。
+            网页会话令牌和设备令牌只存哈希，网页会话使用 Secure、HttpOnly Cookie。登录记录中的 IP 只保留 IPv4 /24 或 IPv6 /48 前缀。每次部署、问答或排障，账户下只留时间、结果、所用配方和软硬件版本型号。在账户页可导出数据、吊销设备、删除账户（同时删除这些记录）。
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">对话</h2>
           <p className="mt-2 text-zinc-400">
-            完整对话保存在你电脑上的客户端里。服务器只临时保存打码后的进行中对话，最后一次活动 24 小时后删除；之后继续时客户端只发送对话当前状态，不上传历史。令牌、Cookie 和 API Key 不会写入对话。
+            完整对话保存在你电脑上的客户端里。服务器只临时保存进行中的对话，最后一次活动 24 小时后删除；之后继续时客户端只发送对话当前状态，不上传历史。
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">大模型与经验库</h2>
           <p className="mt-2 text-zinc-400">
-            问题、机器配置、方案和报错会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能通过 DuckDuckGo、GitHub 搜索公开网页。对话删除前会再次打码并整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
+            问题、机器配置、方案和报错会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能联网搜索和抓取公开网页。对话删除前会整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
           </p>
         </section>
         <section>
@@ -61,7 +61,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">保留期限与变更</h2>
           <p className="mt-2 text-zinc-400">
-            网页会话 30 天无活动过期，设备凭据 90 天未用失效。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
+            网页会话 30 天无活动过期，设备授权登录的凭据 90 天未用失效；所有登录设备都可在账户页吊销。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
           </p>
         </section>
       </div>

@@ -51,7 +51,7 @@ export default function ApiDocsPage() {
             <p className="mt-4 text-lg leading-8 text-zinc-400">
               Use the Radeon Arena API to reach the AMD GPU Support Agent from your application or AI agent. It
               answers questions about AI on AMD GPUs, Ryzen AI and ROCm, diagnoses errors, writes local LLM
-              deployment plans and searches the support knowledge base. Answers cite the official AMD ROCm
+              deployment plans. Answers cite the official AMD ROCm
               community support FAQ and AMD&apos;s public documentation, which the knowledge base picks up daily.
             </p>
             <nav aria-label="On this page" className="mt-6 lg:hidden">
@@ -198,10 +198,10 @@ export default function ApiDocsPage() {
                 [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>profile</C></span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "New", <span key="3"><C>profile</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks</span>],
-                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000)</span>, "The next reply of the same kind"],
-                [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question)</span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
-                [<C key="1">report_issue</C>, "Same task", <span key="3"><C>error_text</C> (required), <C>step_id</C> (plan step such as <C>s2</C>), <C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean), <C>note</C> (up to 1,000)</span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
+                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>current_state</C></span>, "The next reply of the same kind"],
+                [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question), <C>current_state</C></span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
+                [<C key="1">report_issue</C>, "Same task", <span key="3"><C>error_text</C> (required), <C>step_id</C> (plan step such as <C>s2</C>), <C>profile</C>, <C>current_state</C></span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean), <C>note</C> (up to 1,000), <C>current_state</C></span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
               ]}
             />
             <p>Fields not marked required are optional. In an existing task, a message with only a text part is treated as a follow-up.</p>
@@ -319,10 +319,9 @@ export default function ApiDocsPage() {
 
           <Section id="data-handling" title="Data handling">
             <p>
-              The agent stores each task&apos;s questions, follow-ups, replies and reported outcomes with your account. In
-              questions, error text and follow-ups, it masks common API tokens, Authorization headers, key and password
-              assignments, IPv4 addresses and <C>/home</C> user names before storing them. Do not send other secrets or
-              personal data. You can export or delete your data on the{" "}
+              Conversations are kept for 24 hours after the last activity and turned into experience cases with no user
+              information; your account keeps only the time, outcome, recipe used and hardware and software versions. Do not
+              send secrets or personal data. You can export or delete your data on the{" "}
               <a href="/me" className="text-radeon-500 hover:text-radeon-600">Account</a> page. See{" "}
               <Link href="/privacy" className="text-radeon-500 hover:text-radeon-600">Privacy</Link> and{" "}
               <Link href="/data-policy" className="text-radeon-500 hover:text-radeon-600">Data Policy</Link>.

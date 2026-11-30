@@ -25,19 +25,19 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Sessions, devices and deployment history</h2>
           <p className="mt-2 text-zinc-400">
-            Web session and device tokens are stored only as hashes; web sessions use Secure, HttpOnly cookies. IP addresses are kept only as IPv4 /24 or IPv6 /48 prefixes. For each deployment, question or troubleshooting task, your account keeps only the time, outcome, recipe used and hardware and software versions. On the account page you can export your data, revoke devices and delete the account (with these records).
+            Web session and device tokens are stored only as hashes; web sessions use Secure, HttpOnly cookies. Sign-in records keep IP addresses only as IPv4 /24 or IPv6 /48 prefixes. For each deployment, question or troubleshooting task, your account keeps only the time, outcome, recipe used and hardware and software versions. On the account page you can export your data, revoke devices and delete the account (with these records).
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Conversations</h2>
           <p className="mt-2 text-zinc-400">
-            The full conversation stays in the client on your computer. The server keeps an ongoing conversation, redacted, only until 24 hours after its last activity; to continue later the client sends only where the conversation stands, not its history. Tokens, cookies and API keys are never written into a conversation.
+            The full conversation stays in the client on your computer. The server keeps an ongoing conversation only until 24 hours after its last activity; to continue later the client sends only where the conversation stands, not its history.
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Language model and experience base</h2>
           <p className="mt-2 text-zinc-400">
-            Questions, machine profiles, plans and errors are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search public web pages via DuckDuckGo and GitHub. Before deletion, a conversation is redacted again and turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
+            Questions, machine profiles, plans and errors are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search and fetch public web pages. Before deletion, a conversation is turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
           </p>
         </section>
         <section>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Retention and changes</h2>
           <p className="mt-2 text-zinc-400">
-            Web sessions expire after 30 days without activity; device credentials lapse after 90 days unused. We update this page if data collection changes materially. Contact: admin@radeon-arena.com.
+            Web sessions expire after 30 days without activity; credentials from device sign-in lapse after 90 days unused; every signed-in device can be revoked on the account page. We update this page if data collection changes materially. Contact: admin@radeon-arena.com.
           </p>
         </section>
       </div>

@@ -103,12 +103,12 @@ function features(lang: Lang): Item[] {
 function steps(lang: Lang): Item[] {
   return lang === "zh"
     ? [
-        { title: "下载并安装", body: "安装时只问安装位置，按当前用户安装，不需要管理员权限。" },
+        { title: "下载并安装", body: "安装时先同意使用条款，再选安装位置；按当前用户安装，不需要管理员权限。" },
         { title: "用 GitHub 登录 Radeon Arena", body: "登录在程序弹出的窗口里完成，不用另开浏览器。" },
         { title: "在 Assistant 里说出需求", body: "比如“想在这台电脑上跑一个写代码的模型”，然后按推荐一步步选。" },
       ]
     : [
-        { title: "Download and install", body: "The installer only asks where to install. It installs for the current user, without administrator rights." },
+        { title: "Download and install", body: "The installer shows the terms of use, then asks where to install. It installs for the current user, without administrator rights." },
         { title: "Sign in to Radeon Arena with GitHub", body: "Sign-in happens in a window the app opens; no separate browser needed." },
         { title: "Tell the Assistant what you want", body: "For example, “I want to run a coding model on this PC”, then follow the recommendations." },
       ];

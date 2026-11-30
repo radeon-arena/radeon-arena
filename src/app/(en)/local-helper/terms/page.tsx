@@ -31,7 +31,7 @@ export default function LocalHelperTermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Authorization before running</h2>
           <p className="mt-2 text-zinc-400">
-            Before running, the software lists every step and its risk. Once you authorize, it runs to the end. Read the steps and back up important data first. Risk marks are for reference only; a step without one is not guaranteed safe. You can also decline, read the plan and run it yourself.
+            Before running, the software lists every step and its risk. Once you authorize, it runs the steps in order; on a failure it stops, offers fixes and asks you. Read the steps and back up important data first. Risk marks are for reference only; a step without one is not guaranteed safe. You can also decline, read the plan and run it yourself.
           </p>
         </section>
         <section>
@@ -46,7 +46,7 @@ export default function LocalHelperTermsPage() {
             Full conversations, run records, ratings, settings and downloaded models and engines stay on your computer in %LOCALAPPDATA%\RadeonLocalHelper; sign-in credentials in %USERPROFILE%\.config\radeon-arena. Uninstalling asks whether to delete them.
           </p>
           <p className="mt-2 text-zinc-400">
-            Sent to Radeon Arena: your request, your PC&apos;s hardware and software profile, step results and errors (redacted first); the default assistant model is also called through the Radeon Arena model endpoint. If you set your own model service in Settings, conversations go to that service under its policy.
+            Sent to Radeon Arena: your request, your PC&apos;s hardware and software profile (including which download sites it can reach), step results and errors; the default assistant model is also called through the Radeon Arena model endpoint. If you set your own model service in Settings, assistant conversations go to that service under its policy; your requests still go to Radeon Arena for plans.
           </p>
           <p className="mt-2 text-zinc-400">
             The software has no usage analytics or telemetry; its local service listens only on 127.0.0.1.

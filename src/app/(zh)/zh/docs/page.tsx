@@ -78,7 +78,7 @@ export default function ApiDocsPageZh() {
             <h1 className="mt-2 text-4xl font-bold tracking-tight text-zinc-50">API 文档</h1>
             <p className="mt-4 text-lg leading-8 text-zinc-400">
               通过 Radeon Arena API，你的应用或 AI 智能体可以调用 AMD GPU 支持助手。它回答在 AMD 显卡、Ryzen AI 和
-              ROCm 上做 AI 的问题，诊断报错，编写本地大模型部署方案；你也可以直接检索它的支持知识库。回答引用 AMD 官方 ROCm
+              ROCm 上做 AI 的问题，诊断报错，编写本地大模型部署方案。回答引用 AMD 官方 ROCm
               社区支持 FAQ 和 AMD 公开文档，知识库每天收录新的官方资料。
             </p>
             <nav aria-label="本页目录" className="mt-6 lg:hidden">
@@ -224,10 +224,10 @@ export default function ApiDocsPageZh() {
                 [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>profile</C></span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "新任务", <span key="3"><C>profile</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
-                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）</span>, "同类型的下一条回复"],
-                [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
-                [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值）、<C>note</C>（最多 1,000）</span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
+                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>current_state</C></span>, "同类型的下一条回复"],
+                [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>current_state</C></span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
+                [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>profile</C>、<C>current_state</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值）、<C>note</C>（最多 1,000）、<C>current_state</C></span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
               ]}
             />
             <p>没标必填的字段都是可选的。在已有任务里，只带 text 部件的消息按追问处理。</p>
@@ -340,8 +340,7 @@ export default function ApiDocsPageZh() {
 
           <Section id="data-handling" title="数据处理">
             <p>
-              助手会把每个任务的问题、追问、回复和上报结果保存在你的账户下。保存前，会把问题、报错和追问里常见的 API 令牌、Authorization
-              头、key 和 password 赋值、IPv4 地址以及 <C>/home</C> 下的用户名打码。请不要发送其他机密或个人信息。你可以在
+              对话保留 24 小时（自最后一次活动起），期间整理成不含用户信息的经验案例；账户下只留时间、结果、所用配方和软硬件版本型号。请不要发送机密或个人信息。你可以在
               <a href="/me" className="text-radeon-500 hover:text-radeon-600">账户</a>页导出或删除自己的数据。详见
               <Link href="/zh/privacy" className="text-radeon-500 hover:text-radeon-600">隐私政策</Link>和
               <Link href="/zh/data-policy" className="text-radeon-500 hover:text-radeon-600">数据政策</Link>。
