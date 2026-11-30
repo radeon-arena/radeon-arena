@@ -145,20 +145,18 @@ export const FOLLOW_UP = `{"jsonrpc": "2.0", "id": 3, "method": "SendMessage", "
   "message": {"messageId": "...", "role": "ROLE_USER",
     "taskId": "TASK_ID", "contextId": "CONTEXT_ID",
     "parts": [{"data": {"action": "answer", "text": "Use a smaller quantization.",
-      "state": {"hardware": {...}, "software": {...},
-                "situation": {"kind": "deploy", "framework": "llamacpp", "model": "Qwen3-8B",
-                              "plan": {...}, "current_step": "s1"}}}}]},
+      "state": {..., "situation": {"kind": "deploy", "framework": "llamacpp", "model": "Qwen3-8B",
+                                   "plan": {...}, "current_step": "s1", ...}}}}]},
   "configuration": {"returnImmediately": true}}}`;
 
 export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release supports gfx1151?",
- "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "en"}
+ "state": {...}, "language": "en"}
 
 {"action": "troubleshoot", "error_text": "RuntimeError: No HIP GPUs are available",
- "context": "WSL2 with the ROCm build of PyTorch", "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "en"}
+ "context": "WSL2 with the ROCm build of PyTorch", "state": {...}, "language": "en"}
 
 {"action": "start", "need": "Run a model of about 30B behind an OpenAI-compatible endpoint",
- "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"},
-           "situation": {"kind": "deploy", "framework": ["Lemonade", "llama.cpp"]}},
+ "state": {..., "situation": {"kind": "deploy", "framework": ["Lemonade", "llama.cpp"], ...}},
  "language": "en"}
 
 {"action": "report_issue", "step_id": "s2",
@@ -170,20 +168,72 @@ export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release suppo
 
 export const PROFILE = `{
   "hardware": {
-    "cpu": {"name": "AMD Ryzen AI Max+ 395", "cores": 16, "threads": 32},
-    "gpus": [{"gfx": "gfx1151", "name": "Radeon 8060S", "pci_id": "1002:1586", "memory_gb": 96,
-              "unified_memory": true, "driver_version": "32.0.21025.10016"}],
-    "system_memory_gb": 128, "free_memory_gb": 101,
-    "disk": {"path": "/home", "total_gb": 1863, "free_gb": 500}
+    "cpu": {
+      "name": "AMD Ryzen AI Max+ 395",
+      "cores": 16,
+      "threads": 32
+    },
+    "gpus": [
+      {
+        "gfx": "gfx1151",
+        "name": "Radeon 8060S",
+        "pci_id": "1002:1586",
+        "memory_gb": 96,
+        "dedicated_memory_gb": 0.5,
+        "unified_memory": true,
+        "driver_version": "32.0.21025.10016"
+      }
+    ],
+    "system_memory_gb": 128,
+    "free_memory_gb": 101,
+    "disk": {
+      "path": "/home",
+      "total_gb": 1863,
+      "free_gb": 500
+    }
   },
-  "software": {"os": "ubuntu 24.04", "kernel": "6.14", "rocm": "7.2.1", "docker": "28.0",
-               "python": "3.12.3", "kfd_access": true},
-  "deployments": [{"framework": "llamacpp", "model": "Qwen3-8B", "endpoint": "http://127.0.0.1:8080/v1"}],
-  "situation": {"kind": "deploy", "need": "Qwen3-30B on this box", "framework": "llamacpp",
-                "model": "Qwen3-30B-A3B", "quantization": "Q4_K_M", "plan": {...},
-                "steps": [{"id": "s1", "title": "Download", "status": "done"},
-                          {"id": "s2", "title": "Start the server", "status": "failed"}],
-                "current_step": "s2", "failed_step": "s2", "error_text": "..."},
+  "software": {
+    "os": "ubuntu 24.04",
+    "kernel": "6.14",
+    "rocm": "7.2.1",
+    "docker": "28.0",
+    "python": "3.12.3",
+    "kfd_access": true
+  },
+  "client": {
+    "mcp_client": "radeon-mcp",
+    "version": "0.2.58",
+    "transport": "stdio",
+    "executor": null
+  },
+  "deployments": [
+    {
+      "framework": "llamacpp",
+      "model": "Qwen3-8B",
+      "endpoint": "http://127.0.0.1:8080/v1",
+      "status": "running"
+    }
+  ],
+  "situation": {
+    "kind": "deploy",
+    "need": "Qwen3-30B on this box",
+    "framework": [
+      "Lemonade",
+      "llamacpp"
+    ],
+    "model": null,
+    "quantization": "Q4",
+    "plan": null,
+    "stage": null,
+    "choices": null,
+    "steps": [],
+    "current_step": null,
+    "failed_step": null,
+    "error_text": null,
+    "last_fix": null,
+    "question": null,
+    "answer": null
+  },
   "notes": "Keep models on /data; Vulkan only."
 }`;
 

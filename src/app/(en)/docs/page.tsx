@@ -220,9 +220,10 @@ export default function ApiDocsPage() {
             <H3 id="state">State file</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. <C>hardware</C> and <C>software</C> go
-              in full with every request, with empty values for what could not be detected; follow-ups also need
-              <C>situation.kind</C>. Everything else is optional. Up to 4,000
+              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. Every field below must be present:
+              fields may be added, none left out. Use <C>null</C> or an empty list for what is unknown or does not
+              apply yet; <C>...</C> in the examples stands for the other fields. The hardware and software part is
+              detected afresh for each request. Up to 4,000
               characters of <C>notes</C> are used. Once a conversation is deleted the account keeps only the hardware
               and software versions, not the notes or running services.
             </p>
@@ -349,7 +350,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
-                [<C key="1">0.2.57</C>, <span key="2"><C>state</C> must carry <C>hardware</C> and <C>software</C> in full; <C>framework</C>, <C>model</C> and <C>quantization</C> in <C>situation</C> may be a string or a list.</span>],
+                [<C key="1">0.2.58</C>, <span key="2"><C>state</C> must carry every field (more are allowed; unknown values are <C>null</C>); <C>framework</C>, <C>model</C> and <C>quantization</C> in <C>situation</C> may be a string or a list.</span>],
                 [<C key="1">0.2.56</C>, <span key="2">Every request carries the state file <C>state</C> (hardware and software versions, memory, disk, running services, situation and notes), replacing <C>profile</C> and <C>current_state</C>; new error code <C>invalid_state</C>.</span>],
                 [<C key="1">0.2.49</C>, <span key="2">New request field <C>current_state</C>, to continue a conversation the agent has deleted.</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> is judged step by step by the A2A model; fixed rules are only the fallback.</span>],

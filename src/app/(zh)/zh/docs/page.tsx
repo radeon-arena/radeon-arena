@@ -40,14 +40,13 @@ curl -s https://radeon-arena.com/a2a \\
 # => result.task，含任务 id、contextId 和状态`;
 
 const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx1151？",
- "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "zh"}
+ "state": {...}, "language": "zh"}
 
 {"action": "troubleshoot", "error_text": "RuntimeError: No HIP GPUs are available",
- "context": "WSL2，PyTorch 用的是 ROCm 版", "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "zh"}
+ "context": "WSL2，PyTorch 用的是 ROCm 版", "state": {...}, "language": "zh"}
 
 {"action": "start", "need": "跑个 30B 左右的模型，提供 OpenAI 兼容接口",
- "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"},
-           "situation": {"kind": "deploy", "framework": ["Lemonade", "llama.cpp"]}},
+ "state": {..., "situation": {"kind": "deploy", "framework": ["Lemonade", "llama.cpp"], ...}},
  "language": "zh"}
 
 {"action": "report_issue", "step_id": "s2",
@@ -247,7 +246,7 @@ export default function ApiDocsPageZh() {
             <H3 id="state">状态文件 state</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。<C>hardware</C> 和 <C>software</C> 必须每次完整发送，检测不到的项留空；续聊时还要有 <C>situation.kind</C>。其余字段可选。<C>notes</C> 最多用 4,000 字符；对话删除后，账户下只留软硬件版本型号，备注和已运行的服务不留。
+              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。下面每个字段都必须有，可以多加，不能少；不知道或还不适用的填 <C>null</C> 或空列表，示例里的 <C>...</C> 表示省略的其余字段。软硬件部分每次请求重新检测。<C>notes</C> 最多用 4,000 字符；对话删除后，账户下只留软硬件版本型号，备注和已运行的服务不留。
             </p>
           </Section>
 
@@ -367,7 +366,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
-                [<C key="1">0.2.57</C>, <span key="2"><C>state</C> 必须带完整的 <C>hardware</C> 和 <C>software</C>；<C>situation</C> 的 <C>framework</C>、<C>model</C>、<C>quantization</C> 可为字符串或列表。</span>],
+                [<C key="1">0.2.58</C>, <span key="2"><C>state</C> 的字段一个不能少（可以多，未知为 <C>null</C>）；<C>situation</C> 的 <C>framework</C>、<C>model</C>、<C>quantization</C> 可为字符串或列表。</span>],
                 [<C key="1">0.2.56</C>, <span key="2">请求改为每次都带状态文件 <C>state</C>（软硬件版本型号、内存、磁盘、已运行的服务、当前情况和备注），取代 <C>profile</C> 和 <C>current_state</C>；新增错误码 <C>invalid_state</C>。</span>],
                 [<C key="1">0.2.49</C>, <span key="2">新增请求字段 <C>current_state</C>，用于继续 A2A 已删除的对话。</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型逐条判断，固定规则只作兜底。</span>],
