@@ -45,7 +45,7 @@ function features(lang: Lang): Item[] {
         },
         {
           title: "执行进度像待办一样打勾",
-          body: "开始执行后，输入框上方显示待办，逐项打勾。需要你本人操作的步骤会停下来等你；某步失败，报错交给 Radeon Arena 分析，可执行修复、重试或跳过。",
+          body: "开始执行后，输入框上方显示待办，逐项打勾。需要你本人操作的步骤会停下来等你；某步失败，带上报错调用 Radeon Arena A2A 分析，可执行修复、重试或跳过。",
         },
         {
           title: "部署完直接能用",
@@ -79,7 +79,7 @@ function features(lang: Lang): Item[] {
         },
         {
           title: "Progress checks off like a to-do list",
-          body: "While it runs, a to-do list above the input box checks off each step. Steps only you can do pause until you are done. If a step fails, Radeon Arena looks at the error; run the fix, retry, or skip.",
+          body: "While it runs, a to-do list above the input box checks off each step. Steps only you can do pause until you are done. If a step fails, the helper calls the Radeon Arena A2A with the error; run the fix, retry, or skip.",
         },
         {
           title: "Ready to use at the end",
