@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/local-helper",
+    "/local-helper/terms",
     "/docs",
     "/blog",
     "/terms",

@@ -6,12 +6,12 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## Windows app
 
-- [Radeon Local Helper](https://radeon-arena.com/local-helper): a Windows app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs each confirmed step on the PC and ends with a local OpenAI-compatible endpoint; download and usage
+- [Radeon Local Helper](https://radeon-arena.com/local-helper): a Windows app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs the steps of the plan you approve on the PC and ends with a local OpenAI-compatible endpoint; download and usage
 
 ## API
 
 - [API Docs](https://radeon-arena.com/docs): authentication, actions, reply types, errors and limits
-- [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A JSON-RPC 1.0 endpoint, skills, example requests and sign-up steps
+- [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
 - [Request schema](https://radeon-arena.com/a2a/schemas/request.v1.json): JSON Schema for the data part you send
 - [Reply schema](https://radeon-arena.com/a2a/schemas/reply.v1.json): JSON Schema for the data part of every reply
 - Conversations are kept 24 hours after the last activity; to continue later, send `current_state` (see the request schema) with the same contextId and no taskId.
@@ -44,4 +44,5 @@ Every public page also has a Chinese version under /zh, for example [Radeon æœ¬å
 
 - [Privacy](https://radeon-arena.com/privacy)
 - [Terms](https://radeon-arena.com/terms)
+- [Radeon Local Helper terms](https://radeon-arena.com/local-helper/terms)
 - [Data policy](https://radeon-arena.com/data-policy)
