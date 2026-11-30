@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { lp, t, type Lang } from "@/lib/i18n";
 
-// Product page for Radeon Local Helper, the Windows app that deploys local
+// Product page for Radeon Deploy Helper, the Windows app that deploys local
 // LLMs through a chat with the Radeon Arena support agent. Shared by
 // /local-helper and /zh/local-helper.
 
@@ -17,7 +17,7 @@ export const HELPER_INSTALLER = {
 
 export function localHelperMetadata(lang: Lang): Metadata {
   return {
-    title: t(lang, "Radeon Local Helper - Radeon Arena", "Radeon 本地助手 - Radeon Arena"),
+    title: t(lang, "Radeon Deploy Helper - Radeon Arena", "Radeon 部署助手 - Radeon Arena"),
     description: t(
       lang,
       "A Windows app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
@@ -174,7 +174,7 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
       <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
         <div className="max-w-2xl">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-50 sm:text-5xl">
-            {t(lang, "Radeon Local Helper", "Radeon 本地助手")}
+            {t(lang, "Radeon Deploy Helper", "Radeon 部署助手")}
           </h1>
           <p className="mt-5 text-lg leading-8 text-zinc-400">
             {t(

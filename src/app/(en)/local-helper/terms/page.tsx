@@ -3,8 +3,8 @@ import Link from "next/link";
 import { alternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Radeon Local Helper Terms - Radeon Arena",
-  description: "Terms of use for Radeon Local Helper.",
+  title: "Radeon Deploy Helper Terms - Radeon Arena",
+  description: "Terms of use for Radeon Deploy Helper.",
   alternates: alternates("en", "/local-helper/terms"),
 };
 
@@ -12,14 +12,14 @@ export default function LocalHelperTermsPage() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/" className="text-sm text-radeon-400 hover:text-radeon-300">← Back to home</Link>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon Local Helper Terms of Use</h1>
+      <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon Deploy Helper Terms of Use</h1>
       <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-11-29</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Scope</h2>
           <p className="mt-2 text-zinc-400">
-            Radeon Local Helper (“the software”) is developed by RadeonArena and is free and open source. Installing or using it means you accept these terms; if you do not, do not install it, or uninstall it. The Radeon Arena online services it calls are covered by the <Link href="/terms/" className="text-radeon-400 hover:underline">terms</Link> and <Link href="/privacy/" className="text-radeon-400 hover:underline">privacy policy</Link>.
+            Radeon Deploy Helper (“the software”) is developed by RadeonArena and is free and open source. Installing or using it means you accept these terms; if you do not, do not install it, or uninstall it. The Radeon Arena online services it calls are covered by the <Link href="/terms/" className="text-radeon-400 hover:underline">terms</Link> and <Link href="/privacy/" className="text-radeon-400 hover:underline">privacy policy</Link>.
           </p>
         </section>
         <section>

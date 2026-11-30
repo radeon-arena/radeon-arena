@@ -3,8 +3,8 @@ import Link from "next/link";
 import { alternates } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Radeon Local Helper 使用条款 - Radeon Arena",
-  description: "Radeon Local Helper 使用条款。",
+  title: "Radeon 部署助手使用条款 - Radeon Arena",
+  description: "Radeon 部署助手使用条款。",
   alternates: alternates("zh", "/local-helper/terms"),
 };
 
@@ -12,14 +12,14 @@ export default function LocalHelperTermsPageZh() {
   return (
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/zh/" className="text-sm text-radeon-400 hover:text-radeon-300">← 返回首页</Link>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon Local Helper 使用条款</h1>
+      <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon 部署助手使用条款</h1>
       <p className="mt-3 text-sm text-zinc-500">最后更新：2026-11-29。</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">适用范围</h2>
           <p className="mt-2 text-zinc-400">
-            Radeon Local Helper（以下简称“本软件”）由 RadeonArena 开发，免费、开源。安装或使用即表示接受本条款；不接受请勿安装，或卸载本软件。本软件调用的 Radeon Arena 在线服务适用<Link href="/zh/terms/" className="text-radeon-400 hover:underline">服务条款</Link>和<Link href="/zh/privacy/" className="text-radeon-400 hover:underline">隐私政策</Link>。
+            Radeon 部署助手（以下简称“本软件”）由 RadeonArena 开发，免费、开源。安装或使用即表示接受本条款；不接受请勿安装，或卸载本软件。本软件调用的 Radeon Arena 在线服务适用<Link href="/zh/terms/" className="text-radeon-400 hover:underline">服务条款</Link>和<Link href="/zh/privacy/" className="text-radeon-400 hover:underline">隐私政策</Link>。
           </p>
         </section>
         <section>

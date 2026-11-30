@@ -6,7 +6,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## Windows app
 
-- [Radeon Local Helper](https://radeon-arena.com/local-helper): a Windows app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs the steps of the plan you approve on the PC and ends with a local OpenAI-compatible endpoint; download and usage
+- [Radeon Deploy Helper](https://radeon-arena.com/local-helper): a Windows app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs the steps of the plan you approve on the PC and ends with a local OpenAI-compatible endpoint; download and usage
 
 ## API
 
@@ -33,7 +33,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## 中文
 
-Every public page also has a Chinese version under /zh, for example [Radeon 本地助手](https://radeon-arena.com/zh/local-helper), [API 文档](https://radeon-arena.com/zh/docs), [Strix Halo 榜单](https://radeon-arena.com/zh/strix/leaderboard) and [博客](https://radeon-arena.com/zh/blog). Blog posts have the same slugs in both languages.
+Every public page also has a Chinese version under /zh, for example [Radeon 部署助手](https://radeon-arena.com/zh/local-helper), [API 文档](https://radeon-arena.com/zh/docs), [Strix Halo 榜单](https://radeon-arena.com/zh/strix/leaderboard) and [博客](https://radeon-arena.com/zh/blog). Blog posts have the same slugs in both languages.
 
 ## Open source
 
@@ -45,5 +45,5 @@ Every public page also has a Chinese version under /zh, for example [Radeon 本�
 
 - [Privacy](https://radeon-arena.com/privacy)
 - [Terms](https://radeon-arena.com/terms)
-- [Radeon Local Helper terms](https://radeon-arena.com/local-helper/terms)
+- [Radeon Deploy Helper terms](https://radeon-arena.com/local-helper/terms)
 - [Data policy](https://radeon-arena.com/data-policy)

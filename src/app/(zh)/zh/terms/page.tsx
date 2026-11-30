@@ -19,7 +19,7 @@ export default function TermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">运营方与适用范围</h2>
           <p className="mt-2 text-zinc-400">
-            Radeon Arena 由 RadeonArena 运营，包括本网站、跑分数据、支持助手（A2A／MCP）和模型接口。支持助手的大模型服务由合作方 AMD RadeonCloud 提供。本地客户端 Radeon Local Helper 另有<Link href="/zh/local-helper/terms/" className="text-radeon-400 hover:underline">使用条款</Link>。
+            Radeon Arena 由 RadeonArena 运营，包括本网站、跑分数据、支持助手（A2A／MCP）和模型接口。支持助手的大模型服务由合作方 AMD RadeonCloud 提供。本地客户端 Radeon 部署助手 另有<Link href="/zh/local-helper/terms/" className="text-radeon-400 hover:underline">使用条款</Link>。
           </p>
           <p className="mt-2 text-zinc-400">
             使用任一服务即表示接受本条款和隐私政策；不接受请勿使用。

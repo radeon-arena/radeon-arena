@@ -19,7 +19,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Operator and scope</h2>
           <p className="mt-2 text-zinc-400">
-            Radeon Arena is operated by RadeonArena and covers this website, the benchmark data, the support agent (A2A/MCP) and the model endpoint. The support agent&apos;s language-model service is provided by our partner AMD RadeonCloud. The local client Radeon Local Helper has its own <Link href="/local-helper/terms/" className="text-radeon-400 hover:underline">terms of use</Link>.
+            Radeon Arena is operated by RadeonArena and covers this website, the benchmark data, the support agent (A2A/MCP) and the model endpoint. The support agent&apos;s language-model service is provided by our partner AMD RadeonCloud. The local client Radeon Deploy Helper has its own <Link href="/local-helper/terms/" className="text-radeon-400 hover:underline">terms of use</Link>.
           </p>
           <p className="mt-2 text-zinc-400">
             Using any of these services means you accept these terms and the privacy policy; if you do not, do not use them.
