@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Sessions, devices and deployment history</h2>
           <p className="mt-2 text-zinc-400">
-            Web session and device tokens are stored only as hashes; web sessions use Secure, HttpOnly cookies. Sign-in records keep IP addresses only as IPv4 /24 or IPv6 /48 prefixes. For each deployment, question or troubleshooting task, your account keeps only the time, outcome, recipe used and hardware and software versions. On the account page you can export your data, revoke devices and delete the account (with these records).
+            Web session and device tokens are stored only as hashes; web sessions use Secure, HttpOnly cookies. For each deployment, question or troubleshooting task, your account keeps only the time, outcome, recipe used and hardware and software versions. On the account page you can export your data, revoke devices and delete the account (with these records).
           </p>
         </section>
         <section>

@@ -46,7 +46,7 @@ export default function LocalHelperTermsPage() {
             Full conversations, run records, ratings, settings and downloaded models and engines stay on your computer in %LOCALAPPDATA%\RadeonLocalHelper; sign-in credentials in %USERPROFILE%\.config\radeon-arena. Uninstalling asks whether to delete them.
           </p>
           <p className="mt-2 text-zinc-400">
-            Sent to Radeon Arena: your request, your PC&apos;s hardware and software profile (including which download sites it can reach), step results and errors; the default assistant model is also called through the Radeon Arena model endpoint. If you set your own model service in Settings, assistant conversations go to that service under its policy; your requests still go to Radeon Arena for plans.
+            Sent to Radeon Arena: your request, your PC&apos;s hardware and software profile (including which download sites it can reach), step results and errors; the default assistant model is also called through the Radeon Arena model endpoint.
           </p>
           <p className="mt-2 text-zinc-400">
             The software has no usage analytics or telemetry; its local service listens only on 127.0.0.1.
