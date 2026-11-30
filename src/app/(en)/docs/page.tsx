@@ -169,7 +169,7 @@ export default function ApiDocsPage() {
             <Endpoint
               route="POST /oauth/token"
               body={<span>Form or JSON: <C>grant_type=authorization_code</C>, <C>code</C>, <C>redirect_uri</C>, <C>client_id</C>, <C>code_verifier</C></span>}
-              returns={<span><C>200</C> <C>{"{"access_token", "token_type": "Bearer", "scope": "a2a", "expires_in"}"}</C></span>}
+              returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
                 <span key="1"><C>400</C> <C>invalid_grant</C>: the code is unknown, expired (10 minutes), already used, or does not match the authorization request</span>,
                 <span key="2"><C>400</C> <C>unsupported_grant_type</C> or <C>invalid_request</C></span>,

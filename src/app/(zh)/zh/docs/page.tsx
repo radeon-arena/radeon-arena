@@ -200,7 +200,7 @@ export default function ApiDocsPageZh() {
               labels={EP_LABELS}
               route="POST /oauth/token"
               body={<span>表单或 JSON：<C>grant_type=authorization_code</C>、<C>code</C>、<C>redirect_uri</C>、<C>client_id</C>、<C>code_verifier</C></span>}
-              returns={<span><C>200</C> <C>{"{"access_token", "token_type": "Bearer", "scope": "a2a", "expires_in"}"}</C></span>}
+              returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
                 <span key="1"><C>400</C> <C>invalid_grant</C>：授权码未知、过期（10 分钟）、已用过，或与授权请求不符</span>,
                 <span key="2"><C>400</C> <C>unsupported_grant_type</C> 或 <C>invalid_request</C></span>,
