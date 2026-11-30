@@ -151,13 +151,14 @@ export const FOLLOW_UP = `{"jsonrpc": "2.0", "id": 3, "method": "SendMessage", "
   "configuration": {"returnImmediately": true}}}`;
 
 export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release supports gfx1151?",
- "state": {"software": {"os": "ubuntu 24.04"}}, "language": "en"}
+ "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "en"}
 
 {"action": "troubleshoot", "error_text": "RuntimeError: No HIP GPUs are available",
- "context": "WSL2 with the ROCm build of PyTorch", "state": {"software": {"os": "ubuntu 24.04"}}, "language": "en"}
+ "context": "WSL2 with the ROCm build of PyTorch", "state": {"hardware": {...}, "software": {"os": "ubuntu 24.04"}}, "language": "en"}
 
-{"action": "start", "need": "Run Qwen3-8B with llama.cpp behind an OpenAI-compatible endpoint",
- "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
+{"action": "start", "need": "Run a model of about 30B behind an OpenAI-compatible endpoint",
+ "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"},
+           "situation": {"kind": "deploy", "framework": ["Lemonade", "llama.cpp"]}},
  "language": "en"}
 
 {"action": "report_issue", "step_id": "s2",

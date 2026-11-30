@@ -220,8 +220,9 @@ export default function ApiDocsPage() {
             <H3 id="state">State file</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. Apart from <C>situation.kind</C> in
-              follow-ups every field is optional; the more you send, the fewer questions the agent asks. Up to 4,000
+              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. <C>hardware</C> and <C>software</C> go
+              in full with every request, with empty values for what could not be detected; follow-ups also need
+              <C>situation.kind</C>. Everything else is optional. Up to 4,000
               characters of <C>notes</C> are used. Once a conversation is deleted the account keeps only the hardware
               and software versions, not the notes or running services.
             </p>
@@ -261,7 +262,7 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>Steps have <C>title</C> and, where they apply, <C>run</C> (command), <C>expect</C> (sign of success), <C>needs_admin</C> and <C>risk</C>. <C>risk</C> is <C>{"{"}level, reasons{"}"}</C>, judged step by step by the A2A model with the machine profile: <C>high</C> can lose data, break booting, expose ports or fill the system disk; <C>medium</C> changes system settings or needs administrator rights, reversibly. Clients should show risks before the user authorizes the plan once.</p>
-            <p>Every request carries the state file <C>state</C>; the newest one counts: <C>hardware</C> (CPU, GPU models and drivers, total and free memory, total and free disk), <C>software</C> (OS, ROCm, Docker, Python and other versions), <C>deployments</C> (services already running on the machine), <C>situation</C> (where things stand: framework, model, current step, step results, the last error and fix; required in follow-ups) and <C>notes</C> (the user&apos;s own notes). Fields are in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the request with the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed one returns <C>invalid_state</C>.</p>
+            <p>Every request carries the state file <C>state</C>; the newest one counts: <C>hardware</C> (CPU, GPU models and drivers, total and free memory, total and free disk), <C>software</C> (OS, ROCm, Docker, Python and other versions), <C>deployments</C> (services already running on the machine), <C>situation</C> (where things stand: framework, model, current step, step results, the last error and fix; required in follow-ups. Framework, model and quantization may be empty, the user&apos;s choice or preference, or a list for the agent to compare) and <C>notes</C> (the user&apos;s own notes). Fields are in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the request with the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed one returns <C>invalid_state</C>.</p>
           </Section>
 
           <Section id="schemas" title="JSON Schemas">
@@ -348,6 +349,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.57</C>, <span key="2"><C>state</C> must carry <C>hardware</C> and <C>software</C> in full; <C>framework</C>, <C>model</C> and <C>quantization</C> in <C>situation</C> may be a string or a list.</span>],
                 [<C key="1">0.2.56</C>, <span key="2">Every request carries the state file <C>state</C> (hardware and software versions, memory, disk, running services, situation and notes), replacing <C>profile</C> and <C>current_state</C>; new error code <C>invalid_state</C>.</span>],
                 [<C key="1">0.2.49</C>, <span key="2">New request field <C>current_state</C>, to continue a conversation the agent has deleted.</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> is judged step by step by the A2A model; fixed rules are only the fallback.</span>],
