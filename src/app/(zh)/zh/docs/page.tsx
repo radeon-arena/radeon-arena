@@ -283,7 +283,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可撤销。客户端应在用户一次性授权前展示风险。</p>
-            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已在运行的服务）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）和 <C>notes</C>（用户写的备注）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
+            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已在运行的服务）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注）和 <C>log</C>（对话过程日志：请求、回复、执行的步骤，以及回退、分叉、停止，回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -366,6 +366,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.60</C>, <span key="2">状态文件新增 <C>log</C>（对话过程日志，含回退、分叉、停止）。</span>],
                 [<C key="1">0.2.58</C>, <span key="2"><C>state</C> 的字段一个不能少（可以多，未知为 <C>null</C>）；<C>situation</C> 的 <C>framework</C>、<C>model</C>、<C>quantization</C> 可为字符串或列表。</span>],
                 [<C key="1">0.2.56</C>, <span key="2">请求改为每次都带状态文件 <C>state</C>（软硬件版本型号、内存、磁盘、已运行的服务、当前情况和备注），取代 <C>profile</C> 和 <C>current_state</C>；新增错误码 <C>invalid_state</C>。</span>],
                 [<C key="1">0.2.49</C>, <span key="2">新增请求字段 <C>current_state</C>，用于继续 A2A 已删除的对话。</span>],

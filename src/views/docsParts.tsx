@@ -234,7 +234,13 @@ export const PROFILE = `{
     "question": null,
     "answer": null
   },
-  "notes": "Keep models on /data; Vulkan only."
+  "notes": "Keep models on /data; Vulkan only.",
+  "log": [
+    {"time": "2026-11-30T01:00:12Z", "action": "start", "detail": "Qwen3-30B on this box"},
+    {"time": "2026-11-30T01:01:40Z", "action": "reply", "detail": "radeonrun.options/v1 framework"},
+    {"time": "2026-11-30T01:03:05Z", "action": "choose", "detail": "framework: llama.cpp"},
+    {"time": "2026-11-30T01:04:30Z", "action": "rollback", "detail": "back to before message 3"}
+  ]
 }`;
 
 export const TASK = `{
