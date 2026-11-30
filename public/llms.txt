@@ -12,6 +12,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 - [API Docs](https://radeon-arena.com/docs): authentication, actions, reply types, errors and limits
 - [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
+- [OAuth 2.0 metadata](https://radeon-arena.com/.well-known/oauth-authorization-server): authorization code flow with PKCE (S256) for apps that sign a user in; public clients, no registration
 - [Request schema](https://radeon-arena.com/a2a/schemas/request.v1.json): JSON Schema for the data part you send
 - [Reply schema](https://radeon-arena.com/a2a/schemas/reply.v1.json): JSON Schema for the data part of every reply
 - Conversations are kept 24 hours after the last activity; to continue later, send `current_state` (see the request schema) with the same contextId and no taskId.

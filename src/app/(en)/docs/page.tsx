@@ -96,7 +96,7 @@ export default function ApiDocsPage() {
             <p>
               Send <C>Authorization: Bearer &lt;token&gt;</C> with every request to <C>/a2a</C>. Tokens are free. Each
               install gets its own token: generate a UUID as <C>install_id</C>, then verify an email address or approve
-              the install in a browser.
+              the install in a browser. Third-party apps can also get a token through OAuth 2.0 below.
             </p>
             <H3>Email code</H3>
             <Endpoint
@@ -150,9 +150,35 @@ export default function ApiDocsPage() {
               ]}
             />
             <Code lang="bash">{DEVICE}</Code>
+            <H3>OAuth 2.0</H3>
+            <p>
+              For third-party agents and apps that sign a person in: the standard authorization code flow, with PKCE
+              (<C>S256</C>) required. No registration and no secret: pick any <C>client_id</C>, shown to the person on the
+              consent page. <C>redirect_uri</C> must be https, or http on a loopback address (<C>127.0.0.1</C>,
+              <C>localhost</C>, <C>[::1]</C>, any port). The only scope is <C>a2a</C>. Server metadata is at
+              <C>/.well-known/oauth-authorization-server</C>.
+            </p>
+            <Endpoint
+              route="GET /oauth/authorize"
+              body={<span><C>response_type=code</C>, <C>client_id</C>, <C>redirect_uri</C>, <C>code_challenge</C>, <C>code_challenge_method=S256</C>, <C>state</C> (optional), <C>scope=a2a</C> (optional)</span>}
+              returns={<span>After the person signs in and approves, a redirect to <C>redirect_uri?code=...&amp;state=...</C>; <C>error=access_denied</C> if they decline</span>}
+              errors={[
+                <span key="1">Bad parameters redirect back with <C>error=invalid_request</C>; an invalid <C>redirect_uri</C> only shows an error page and never redirects</span>,
+              ]}
+            />
+            <Endpoint
+              route="POST /oauth/token"
+              body={<span>Form or JSON: <C>grant_type=authorization_code</C>, <C>code</C>, <C>redirect_uri</C>, <C>client_id</C>, <C>code_verifier</C></span>}
+              returns={<span><C>200</C> <C>{"{"access_token", "token_type": "Bearer", "scope": "a2a", "expires_in"}"}</C></span>}
+              errors={[
+                <span key="1"><C>400</C> <C>invalid_grant</C>: the code is unknown, expired (10 minutes), already used, or does not match the authorization request</span>,
+                <span key="2"><C>400</C> <C>unsupported_grant_type</C> or <C>invalid_request</C></span>,
+                <span key="3"><C>429</C> <C>slow_down</C></span>,
+              ]}
+            />
             <H3>Token lifetime</H3>
             <p>
-              Tokens from device authorization expire after 90 days without use. Tokens from email verification do not
+              Tokens from device authorization and OAuth expire after 90 days without use. Tokens from email verification do not
               expire on a schedule. You can revoke device tokens on the <a href="/me" className="text-radeon-500 hover:text-radeon-600">Account</a> page.
             </p>
           </Section>

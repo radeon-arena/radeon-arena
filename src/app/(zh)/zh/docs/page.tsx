@@ -124,7 +124,7 @@ export default function ApiDocsPageZh() {
           <Section id="authentication" title="鉴权">
             <p>
               每次请求 <C>/a2a</C> 都要带 <C>Authorization: Bearer &lt;token&gt;</C>。令牌免费，每个安装实例单独一个：生成一个
-              UUID 作为 <C>install_id</C>，然后验证邮箱，或者在浏览器里批准这个安装实例。
+              UUID 作为 <C>install_id</C>，然后验证邮箱，或者在浏览器里批准这个安装实例。第三方应用也可以用下面的 OAuth 2.0 让使用者授权，直接拿到令牌。
             </p>
             <H3>邮箱验证码</H3>
             <Endpoint
@@ -180,9 +180,36 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <Code lang="bash">{DEVICE_ZH}</Code>
+            <H3>OAuth 2.0</H3>
+            <p>
+              适合要替使用者登录的第三方智能体或应用：标准授权码流程，必须用 PKCE（<C>S256</C>）。不用注册、没有密钥，
+              <C>client_id</C> 自己取一个名字，会显示在授权页上；<C>redirect_uri</C> 必须是 https，或本机回环地址上的
+              http（<C>127.0.0.1</C>、<C>localhost</C>、<C>[::1]</C>，端口任意）。授权范围只有 <C>a2a</C>。服务器信息在
+              <C>/.well-known/oauth-authorization-server</C>。
+            </p>
+            <Endpoint
+              labels={EP_LABELS}
+              route="GET /oauth/authorize"
+              body={<span><C>response_type=code</C>、<C>client_id</C>、<C>redirect_uri</C>、<C>code_challenge</C>、<C>code_challenge_method=S256</C>、<C>state</C>（可选）、<C>scope=a2a</C>（可选）</span>}
+              returns={<span>使用者登录并同意后跳回 <C>redirect_uri?code=...&amp;state=...</C>；拒绝时带 <C>error=access_denied</C></span>}
+              errors={[
+                <span key="1">参数有误时跳回 <C>redirect_uri</C> 并带 <C>error=invalid_request</C>；<C>redirect_uri</C> 本身不合规时只显示错误页，不跳转</span>,
+              ]}
+            />
+            <Endpoint
+              labels={EP_LABELS}
+              route="POST /oauth/token"
+              body={<span>表单或 JSON：<C>grant_type=authorization_code</C>、<C>code</C>、<C>redirect_uri</C>、<C>client_id</C>、<C>code_verifier</C></span>}
+              returns={<span><C>200</C> <C>{"{"access_token", "token_type": "Bearer", "scope": "a2a", "expires_in"}"}</C></span>}
+              errors={[
+                <span key="1"><C>400</C> <C>invalid_grant</C>：授权码未知、过期（10 分钟）、已用过，或与授权请求不符</span>,
+                <span key="2"><C>400</C> <C>unsupported_grant_type</C> 或 <C>invalid_request</C></span>,
+                <span key="3"><C>429</C> <C>slow_down</C></span>,
+              ]}
+            />
             <H3>令牌有效期</H3>
             <p>
-              设备授权得到的令牌 90 天不用就失效；邮箱验证得到的令牌不会按时间失效。设备令牌可以在
+              设备授权和 OAuth 得到的令牌 90 天不用就失效；邮箱验证得到的令牌不会按时间失效。设备令牌可以在
               <a href="/me" className="text-radeon-500 hover:text-radeon-600">账户</a>页吊销。
             </p>
           </Section>
