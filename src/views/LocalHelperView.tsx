@@ -16,13 +16,17 @@ export const HELPER_INSTALLER = {
 };
 
 export function localHelperMetadata(lang: Lang): Metadata {
+  const title = t(lang, "Radeon Deploy Helper - Radeon Arena", "Radeon 部署助手 - Radeon Arena");
+  const description = t(
+    lang,
+    "A Windows app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
+    "在 Windows 上用对话部署本地大模型：推荐框架和模型，经你确认后在本机逐步执行，最后得到本机 OpenAI 兼容地址。",
+  );
   return {
-    title: t(lang, "Radeon Deploy Helper - Radeon Arena", "Radeon 部署助手 - Radeon Arena"),
-    description: t(
-      lang,
-      "A Windows app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
-      "在 Windows 上用对话部署本地大模型：推荐框架和模型，经你确认后在本机逐步执行，最后得到本机 OpenAI 兼容地址。",
-    ),
+    title,
+    description,
+    openGraph: { title, description, type: "website", locale: lang === "zh" ? "zh_CN" : "en_US" },
+    twitter: { card: "summary", title, description },
   };
 }
 
