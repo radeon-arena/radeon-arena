@@ -37,7 +37,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">大模型与经验库</h2>
           <p className="mt-2 text-zinc-400">
-            问题、机器配置、方案和报错会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能联网搜索和抓取公开网页。对话删除前会整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
+            问题、状态文件、方案和报错会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能联网搜索和抓取公开网页。对话删除前会整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
           </p>
         </section>
         <section>

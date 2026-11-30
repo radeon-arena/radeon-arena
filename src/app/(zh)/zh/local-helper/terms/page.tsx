@@ -46,7 +46,7 @@ export default function LocalHelperTermsPageZh() {
             完整对话、执行记录、评价、设置和已下载的模型、引擎存在你电脑的 %LOCALAPPDATA%\RadeonLocalHelper；登录凭据存在 %USERPROFILE%\.config\radeon-arena。卸载时可选择是否删除。
           </p>
           <p className="mt-2 text-zinc-400">
-            发给 Radeon Arena 的有：你的需求、本机软硬件配置、步骤执行结果和报错；默认的助手模型也通过 Radeon Arena 模型接口调用。
+            发给 Radeon Arena 的有：你的需求和状态文件（本机软硬件版本型号、内存和磁盘空间、已在运行的服务，当前用的框架和模型、做到哪一步、各步结果和报错，以及你在设置里写的备注）；默认的助手模型也通过 Radeon Arena 模型接口调用。
           </p>
           <p className="mt-2 text-zinc-400">
             本软件没有使用统计或遥测；本地服务只监听 127.0.0.1。

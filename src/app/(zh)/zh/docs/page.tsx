@@ -39,19 +39,22 @@ curl -s https://radeon-arena.com/a2a \\
         "configuration": {"returnImmediately": true}}}'
 # => result.task，含任务 id、contextId 和状态`;
 
-const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx1151？", "language": "zh"}
+const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx1151？",
+ "state": {"software": {"os": "ubuntu 24.04"}}, "language": "zh"}
 
 {"action": "troubleshoot", "error_text": "RuntimeError: No HIP GPUs are available",
- "context": "WSL2，PyTorch 用的是 ROCm 版", "language": "zh"}
+ "context": "WSL2，PyTorch 用的是 ROCm 版", "state": {"software": {"os": "ubuntu 24.04"}}, "language": "zh"}
 
 {"action": "start", "need": "用 llama.cpp 跑 Qwen3-8B，提供 OpenAI 兼容接口",
- "profile": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
+ "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
  "language": "zh"}
 
 {"action": "report_issue", "step_id": "s2",
- "error_text": "docker: permission denied while trying to connect to the docker daemon socket"}
+ "error_text": "docker: permission denied while trying to connect to the docker daemon socket",
+ "state": {..., "situation": {"kind": "deploy", "plan": {...}, "current_step": "s2"}}}
 
-{"action": "report_result", "success": true, "note": "接口已能正常回复"}`;
+{"action": "report_result", "success": true, "note": "接口已能正常回复",
+ "state": {..., "situation": {...}}}`;
 
 const EP_LABELS: [string, string, string] = ["请求体", "返回", "错误"];
 
@@ -221,13 +224,13 @@ export default function ApiDocsPageZh() {
             <Table
               head={["action", "任务", "字段", "回复"]}
               rows={[
-                [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>profile</C></span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">start</C>, "新任务", <span key="3"><C>profile</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
-                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>current_state</C>（必填）</span>, "同类型的下一条回复"],
-                [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>current_state</C>（必填）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
-                [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>profile</C>、<C>current_state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值）、<C>note</C>（最多 1,000）、<C>current_state</C>（必填）</span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
+                [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">start</C>, "新任务", <span key="3"><C>state</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
+                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, "同类型的下一条回复"],
+                [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
+                [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值）、<C>note</C>（最多 1,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
               ]}
             />
             <p>没标必填的字段都是可选的。在已有任务里，只带 text 部件的消息按追问处理。</p>
@@ -240,10 +243,10 @@ export default function ApiDocsPageZh() {
             <Code lang="json">{EXAMPLES_ZH}</Code>
             <p>在同一任务里追问：</p>
             <Code lang="json">{FOLLOW_UP_ZH}</Code>
-            <H3 id="profile">profile 对象</H3>
+            <H3 id="state">状态文件 state</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。profile 的字段都是可选的，给得越全，助手追问越少。
+              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。除了续聊时的 <C>situation.kind</C>，字段都是可选的，给得越全，助手追问越少。<C>notes</C> 最多用 4,000 字符；对话删除后，账户下只留软硬件版本型号，备注和已运行的服务不留。
             </p>
           </Section>
 
@@ -280,7 +283,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可撤销。客户端应在用户一次性授权前展示风险。</p>
-            <p>每次续聊都附上 <C>current_state</C>：客户端按自己发出的请求和收到的回复记下的对话当前状态，含本机配置 <C>profile</C>，字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_current_state</C>。</p>
+            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已在运行的服务）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填）和 <C>notes</C>（用户写的备注）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -316,11 +319,11 @@ export default function ApiDocsPageZh() {
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> 没有带问题</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
-                [<C key="1">invalid_profile</C>, <span key="2"><C>profile</C> 不是对象，或超过 16 块 GPU</span>],
+                [<C key="1">invalid_profile</C>, <span key="2"><C>state</C> 里的软硬件部分不是对象，或超过 16 块 GPU</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> 不在上面的列表里</span>],
                 [<C key="1">session_already_started</C>, <span key="2">向已开始的任务发送了新任务类动作；请用 <C>answer</C> 继续</span>],
                 [<C key="1">session_not_found</C>, "任务不存在，或属于其他安装实例"],
-                [<C key="1">invalid_current_state</C>, <span key="2"><C>current_state</C> 格式不对，<C>reason</C> 说明哪里不对</span>],
+                [<C key="1">invalid_state</C>, <span key="2">状态文件格式不对，<C>reason</C> 说明哪里不对</span>],
                 [<span key="1"><C>plan_unavailable</C>、<C>answer_unavailable</C>、<C>options_unavailable</C></span>, "没能生成方案、回答或推荐，请稍后重试。"],
                 [<C key="1">diagnosis_unavailable</C>, "大模型有回复，但没能给出可用的诊断，请稍后重试。"],
                 [<C key="1">model_unavailable</C>, "大模型暂时不可用（没有任何回复），请稍后重试。各个环节都可能返回。"],
@@ -363,7 +366,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
-                [<C key="1">0.2.55</C>, <span key="2"><C>answer</C>、<C>choose</C>、<C>report_issue</C>、<C>report_result</C> 必须带 <C>current_state</C>（含 <C>profile</C>）；新增错误码 <C>invalid_current_state</C>。</span>],
+                [<C key="1">0.2.56</C>, <span key="2">请求改为每次都带状态文件 <C>state</C>（软硬件版本型号、内存、磁盘、已运行的服务、当前情况和备注），取代 <C>profile</C> 和 <C>current_state</C>；新增错误码 <C>invalid_state</C>。</span>],
                 [<C key="1">0.2.49</C>, <span key="2">新增请求字段 <C>current_state</C>，用于继续 A2A 已删除的对话。</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> 改由 A2A 模型逐条判断，固定规则只作兜底。</span>],
                 [<C key="1">0.2.42</C>, <span key="2">方案和修复的步骤加 <C>risk</C>；文字回复开头列出有风险的步骤。</span>],

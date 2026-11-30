@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Language model and experience base</h2>
           <p className="mt-2 text-zinc-400">
-            Questions, machine profiles, plans and errors are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search and fetch public web pages. Before deletion, a conversation is turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
+            Questions, state files, plans and errors are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search and fetch public web pages. Before deletion, a conversation is turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
           </p>
         </section>
         <section>

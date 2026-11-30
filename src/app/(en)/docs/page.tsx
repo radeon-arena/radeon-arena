@@ -195,13 +195,13 @@ export default function ApiDocsPage() {
             <Table
               head={["action", "Task", "Fields", "Reply"]}
               rows={[
-                [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>profile</C></span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>profile</C></span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">start</C>, "New", <span key="3"><C>profile</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks</span>],
-                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>current_state</C> (required)</span>, "The next reply of the same kind"],
-                [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question), <C>current_state</C> (required)</span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
-                [<C key="1">report_issue</C>, "Same task", <span key="3"><C>error_text</C> (required), <C>step_id</C> (plan step such as <C>s2</C>), <C>profile</C>, <C>current_state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean), <C>note</C> (up to 1,000), <C>current_state</C> (required)</span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
+                [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">start</C>, "New", <span key="3"><C>state</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks</span>],
+                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>state</C> (required, with <C>situation</C>)</span>, "The next reply of the same kind"],
+                [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question), <C>state</C> (required, with <C>situation</C>)</span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
+                [<C key="1">report_issue</C>, "Same task", <span key="3"><C>error_text</C> (required), <C>step_id</C> (plan step such as <C>s2</C>), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean), <C>note</C> (up to 1,000), <C>state</C> (required, with <C>situation</C>)</span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
               ]}
             />
             <p>Fields not marked required are optional. In an existing task, a message with only a text part is treated as a follow-up.</p>
@@ -217,11 +217,13 @@ export default function ApiDocsPage() {
             <Code lang="json">{EXAMPLES}</Code>
             <p>A follow-up in the same task:</p>
             <Code lang="json">{FOLLOW_UP}</Code>
-            <H3 id="profile">Profile object</H3>
+            <H3 id="state">State file</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. All profile fields
-              are optional; the more you send, the fewer questions the agent asks.
+              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. Apart from <C>situation.kind</C> in
+              follow-ups every field is optional; the more you send, the fewer questions the agent asks. Up to 4,000
+              characters of <C>notes</C> are used. Once a conversation is deleted the account keeps only the hardware
+              and software versions, not the notes or running services.
             </p>
           </Section>
 
@@ -259,7 +261,7 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>Steps have <C>title</C> and, where they apply, <C>run</C> (command), <C>expect</C> (sign of success), <C>needs_admin</C> and <C>risk</C>. <C>risk</C> is <C>{"{"}level, reasons{"}"}</C>, judged step by step by the A2A model with the machine profile: <C>high</C> can lose data, break booting, expose ports or fill the system disk; <C>medium</C> changes system settings or needs administrator rights, reversibly. Clients should show risks before the user authorizes the plan once.</p>
-            <p>Every follow-up carries <C>current_state</C>: where the conversation stands, built by the client from its own requests and the replies, including the machine <C>profile</C>; fields in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the same request with the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed one returns <C>invalid_current_state</C>.</p>
+            <p>Every request carries the state file <C>state</C>; the newest one counts: <C>hardware</C> (CPU, GPU models and drivers, total and free memory, total and free disk), <C>software</C> (OS, ROCm, Docker, Python and other versions), <C>deployments</C> (services already running on the machine), <C>situation</C> (where things stand: framework, model, current step, step results, the last error and fix; required in follow-ups) and <C>notes</C> (the user&apos;s own notes). Fields are in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the request with the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed one returns <C>invalid_state</C>.</p>
           </Section>
 
           <Section id="schemas" title="JSON Schemas">
@@ -295,11 +297,11 @@ export default function ApiDocsPage() {
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> without a question</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> or <C>report_issue</C> without error text</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> is not <C>en</C> or <C>zh</C></span>],
-                [<C key="1">invalid_profile</C>, <span key="2"><C>profile</C> is not an object, or lists more than 16 GPUs</span>],
+                [<C key="1">invalid_profile</C>, <span key="2">The hardware or software part of <C>state</C> is not an object, or lists more than 16 GPUs</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> is not one of the actions above</span>],
                 [<C key="1">session_already_started</C>, <span key="2">A new-task action was sent to a task that has started; continue with <C>answer</C></span>],
                 [<C key="1">session_not_found</C>, "The task does not exist or belongs to another install"],
-                [<C key="1">invalid_current_state</C>, <span key="2"><C>current_state</C> is malformed; <C>reason</C> says how</span>],
+                [<C key="1">invalid_state</C>, <span key="2">The state file is malformed; <C>reason</C> says how</span>],
                 [<span key="1"><C>plan_unavailable</C>, <C>answer_unavailable</C>, <C>options_unavailable</C></span>, "No plan, answer or suggestions could be produced. Retry later."],
                 [<C key="1">diagnosis_unavailable</C>, "The model replied but gave no usable diagnosis. Retry later."],
                 [<C key="1">model_unavailable</C>, "The model is unavailable right now (no reply at all). Retry later. Any step can return it."],
@@ -346,7 +348,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
-                [<C key="1">0.2.55</C>, <span key="2"><C>answer</C>, <C>choose</C>, <C>report_issue</C> and <C>report_result</C> require <C>current_state</C> (with <C>profile</C>); new error code <C>invalid_current_state</C>.</span>],
+                [<C key="1">0.2.56</C>, <span key="2">Every request carries the state file <C>state</C> (hardware and software versions, memory, disk, running services, situation and notes), replacing <C>profile</C> and <C>current_state</C>; new error code <C>invalid_state</C>.</span>],
                 [<C key="1">0.2.49</C>, <span key="2">New request field <C>current_state</C>, to continue a conversation the agent has deleted.</span>],
                 [<C key="1">0.2.43</C>, <span key="2"><C>risk</C> is judged step by step by the A2A model; fixed rules are only the fallback.</span>],
                 [<C key="1">0.2.42</C>, <span key="2">Plan and fix steps carry <C>risk</C>; the text reply lists risky steps first.</span>],

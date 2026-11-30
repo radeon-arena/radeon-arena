@@ -144,31 +144,46 @@ curl -s https://radeon-arena.com/api/device/token \\
 export const FOLLOW_UP = `{"jsonrpc": "2.0", "id": 3, "method": "SendMessage", "params": {
   "message": {"messageId": "...", "role": "ROLE_USER",
     "taskId": "TASK_ID", "contextId": "CONTEXT_ID",
-    "parts": [{"data": {"action": "answer", "text": "It is Ubuntu 24.04 with ROCm 7.2.1."}}]},
+    "parts": [{"data": {"action": "answer", "text": "Use a smaller quantization.",
+      "state": {"hardware": {...}, "software": {...},
+                "situation": {"kind": "deploy", "framework": "llamacpp", "model": "Qwen3-8B",
+                              "plan": {...}, "current_step": "s1"}}}}]},
   "configuration": {"returnImmediately": true}}}`;
 
-export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release supports gfx1151?", "language": "en"}
+export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release supports gfx1151?",
+ "state": {"software": {"os": "ubuntu 24.04"}}, "language": "en"}
 
 {"action": "troubleshoot", "error_text": "RuntimeError: No HIP GPUs are available",
- "context": "WSL2 with the ROCm build of PyTorch", "language": "en"}
+ "context": "WSL2 with the ROCm build of PyTorch", "state": {"software": {"os": "ubuntu 24.04"}}, "language": "en"}
 
 {"action": "start", "need": "Run Qwen3-8B with llama.cpp behind an OpenAI-compatible endpoint",
- "profile": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
+ "state": {"hardware": {"gpus": [{"gfx": "gfx1151"}]}, "software": {"os": "ubuntu 24.04"}},
  "language": "en"}
 
 {"action": "report_issue", "step_id": "s2",
- "error_text": "docker: permission denied while trying to connect to the docker daemon socket"}
+ "error_text": "docker: permission denied while trying to connect to the docker daemon socket",
+ "state": {..., "situation": {"kind": "deploy", "plan": {...}, "current_step": "s2"}}}
 
-{"action": "report_result", "success": true, "note": "The endpoint answers requests"}`;
+{"action": "report_result", "success": true, "note": "The endpoint answers requests",
+ "state": {..., "situation": {...}}}`;
 
 export const PROFILE = `{
   "hardware": {
-    "gpus": [{"gfx": "gfx1151", "name": "Radeon 8060S", "memory_gb": 96,
-              "unified_memory": true}],
-    "system_memory_gb": 128
+    "cpu": {"name": "AMD Ryzen AI Max+ 395", "cores": 16, "threads": 32},
+    "gpus": [{"gfx": "gfx1151", "name": "Radeon 8060S", "pci_id": "1002:1586", "memory_gb": 96,
+              "unified_memory": true, "driver_version": "32.0.21025.10016"}],
+    "system_memory_gb": 128, "free_memory_gb": 101,
+    "disk": {"path": "/home", "total_gb": 1863, "free_gb": 500}
   },
   "software": {"os": "ubuntu 24.04", "kernel": "6.14", "rocm": "7.2.1", "docker": "28.0",
-               "kfd_access": true, "disk_free_gb": 500}
+               "python": "3.12.3", "kfd_access": true},
+  "deployments": [{"framework": "llamacpp", "model": "Qwen3-8B", "endpoint": "http://127.0.0.1:8080/v1"}],
+  "situation": {"kind": "deploy", "need": "Qwen3-30B on this box", "framework": "llamacpp",
+                "model": "Qwen3-30B-A3B", "quantization": "Q4_K_M", "plan": {...},
+                "steps": [{"id": "s1", "title": "Download", "status": "done"},
+                          {"id": "s2", "title": "Start the server", "status": "failed"}],
+                "current_step": "s2", "failed_step": "s2", "error_text": "..."},
+  "notes": "Keep models on /data; Vulkan only."
 }`;
 
 export const TASK = `{
@@ -223,7 +238,7 @@ export const DEVICE_ZH = DEVICE.replace(
   '# => 428 {"error": "authorization_pending"} until approved, then',
   '# => 批准前返回 428 {"error": "authorization_pending"}，批准后返回',
 );
-export const FOLLOW_UP_ZH = FOLLOW_UP.replace("It is Ubuntu 24.04 with ROCm 7.2.1.", "系统是 Ubuntu 24.04，ROCm 7.2.1。");
+export const FOLLOW_UP_ZH = FOLLOW_UP.replace("Use a smaller quantization.", "换个小一点的量化。");
 export const VALIDATE_ZH = VALIDATE.replace("# task is the result of GetTask", "# task 是 GetTask 的返回结果").replace(
   "# raises ValidationError if the reply does not match",
   "# 回复不符合 Schema 时抛出 ValidationError",
