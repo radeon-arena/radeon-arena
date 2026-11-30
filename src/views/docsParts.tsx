@@ -236,10 +236,14 @@ export const PROFILE = `{
   },
   "notes": "Keep models on /data; Vulkan only.",
   "log": [
-    {"time": "2026-11-30T01:00:12Z", "action": "start", "detail": "Qwen3-30B on this box"},
-    {"time": "2026-11-30T01:01:40Z", "action": "reply", "detail": "radeonrun.options/v1 framework"},
-    {"time": "2026-11-30T01:03:05Z", "action": "choose", "detail": "framework: llama.cpp"},
-    {"time": "2026-11-30T01:04:30Z", "action": "rollback", "detail": "back to before message 3"}
+    {"time": "2026-11-30T01:00:12Z", "action": "start", "detail": "Qwen3-30B on this box",
+     "result": "radeonrun.options/v1 framework"},
+    {"time": "2026-11-30T01:03:05Z", "action": "choose", "detail": "framework: llama.cpp",
+     "result": "radeonrun.plan/v1 llama.cpp + Qwen3-30B-A3B Q4_K_M"},
+    {"time": "2026-11-30T01:09:41Z", "action": "step", "detail": "s1 Download the model", "result": "done"},
+    {"time": "2026-11-30T01:12:02Z", "action": "rollback", "detail": "back to before message 3",
+     "result": "new conversation 5f0c..."},
+    {"time": "2026-11-30T01:12:30Z", "action": "choose", "detail": "framework: Lemonade", "result": null}
   ]
 }`;
 
