@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/" className="text-sm text-radeon-400 hover:text-radeon-300">← Back to home</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Privacy</h1>
-      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-11-29</p>
+      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-12-01</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Language model and experience base</h2>
           <p className="mt-2 text-zinc-400">
-            Questions, state files, plans and errors are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search and fetch public web pages. Before deletion, a conversation is turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
+            Questions, state files, plans and errors, and the local deployment records a client sends when asking to remove something (the commands that ran, what was installed and where, the server&apos;s program path and command line), are sent to the language-model service of our partner AMD RadeonCloud. The model queries this site&apos;s knowledge and experience bases and may search and fetch public web pages. Before deletion, a conversation is turned into a case (hardware and software versions, setup method, problems and solutions) with no user information, used only by the support agent.
           </p>
         </section>
         <section>

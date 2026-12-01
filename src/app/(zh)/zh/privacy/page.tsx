@@ -13,7 +13,7 @@ export default function PrivacyPageZh() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/zh/" className="text-sm text-radeon-400 hover:text-radeon-300">← 返回首页</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">隐私政策</h1>
-      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-11-29。</p>
+      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-12-01。</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -37,7 +37,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">大模型与经验库</h2>
           <p className="mt-2 text-zinc-400">
-            问题、状态文件、方案和报错会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能联网搜索和抓取公开网页。对话删除前会整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
+            问题、状态文件、方案和报错，以及请求移除时客户端发来的本机部署记录（执行过的命令、装了哪些东西及路径、服务进程的程序路径和启动命令），会发给合作方 AMD RadeonCloud 的大模型服务。大模型会查询本站知识库和经验库，也可能联网搜索和抓取公开网页。对话删除前会整理成案例（软硬件版本型号、搭建方法、问题与解决办法），不含用户信息，只供支持助手使用。
           </p>
         </section>
         <section>
