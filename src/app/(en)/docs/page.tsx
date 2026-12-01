@@ -378,6 +378,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.73</C>, <span key="2">The request schema now lists the state-file fields already in use: GPU <C>gtt_gb</C>, <C>pci_slot</C> and <C>hip_index</C>, <C>software.user_groups</C>, and <C>label</C> and <C>footprint</C> in <C>deployments</C>.</span>],
                 [<C key="1">0.2.72</C>, <span key="2">New action <C>remove</C>: the user’s words plus the local deployment records; the agent works out what to remove, asks when it is not clear, and returns a removal plan (<C>{'purpose: "remove"'}</C>, <C>removes</C>). Deployment plans carry <C>footprint</C>; <C>deployments</C> in the state file may carry <C>label</C> and <C>footprint</C>, and the agent asks whether to reuse or reinstall and what to do with the old service when the user changes the model or framework. New error code <C>invalid_removal</C>.</span>],
                 [<C key="1">0.2.70</C>, <span key="2">The agent recommends and does not decide for the user: without a chosen framework it recommends the best fit and asks the user to confirm; when the ways to run it differ clearly it lists what each needs; before installing it proposes default folders unless the user named them. It asks with <C>radeonrun.need_info/v1</C>.</span>],
                 [<C key="1">0.2.68</C>, <span key="2">GPUs in the state file gain <C>pci_slot</C> and <C>hip_index</C> (HIP numbers follow KFD order); a card the user names is matched by <C>pci_slot</C>.</span>],

@@ -400,6 +400,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.73</C>, <span key="2">请求 Schema 补上状态文件已在用的字段：GPU 的 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>，<C>software.user_groups</C>，<C>deployments</C> 的 <C>label</C> 和 <C>footprint</C>。</span>],
                 [<C key="1">0.2.72</C>, <span key="2">新动作 <C>remove</C>：用户原话加本机部署记录，Agent 判断要移除什么、不清楚就问，返回移除方案（<C>{'purpose: "remove"'}</C>、<C>removes</C>）。部署方案带 <C>footprint</C>；状态文件 <C>deployments</C> 可带 <C>label</C> 和 <C>footprint</C>，更换模型或框架时 Agent 问复用还是重装、旧服务怎么处理。新错误码 <C>invalid_removal</C>。</span>],
                 [<C key="1">0.2.70</C>, <span key="2">Agent 只推荐、不替用户决定：用户没选框架时推荐最合适的并请用户确认；几种运行方式差别明显时列出各自要做的事；要安装而用户没说位置时给出默认目录请用户确认。这些都通过 <C>radeonrun.need_info/v1</C> 询问。</span>],
                 [<C key="1">0.2.68</C>, <span key="2">状态文件的 GPU 新增 <C>pci_slot</C> 和 <C>hip_index</C>（HIP 编号按 KFD 顺序），用户指定的卡按 <C>pci_slot</C> 对应。</span>],

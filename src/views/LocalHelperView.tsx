@@ -123,7 +123,7 @@ function notes(lang: Lang): Item[] {
     ? [
         { title: "系统", body: "Windows 10 或 11，64 位；界面用系统自带的 Microsoft Edge 打开。" },
         { title: "显卡", body: "AMD Radeon 独立显卡，或 Ryzen AI / Strix Halo 集成显卡。" },
-        { title: "网络", body: "登录、对话和下载都走 Windows 系统代理；模型默认从 ModelScope 下载。" },
+        { title: "网络", body: "登录和对话走 Windows 系统代理；方案里的模型从 Hugging Face 下载。" },
         { title: "安装包未签名", body: "Windows 可能提示“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。下载后可以用下面的 SHA-256 核对。" },
         { title: "卸载", body: "卸载时会停止它启动的服务；下载的模型和数据默认保留。" },
         { title: "数据", body: "你的需求、本机硬件配置和执行结果会发给 Radeon Arena 支持助手，用来给出方案和修复办法。详见隐私政策。" },
@@ -131,7 +131,7 @@ function notes(lang: Lang): Item[] {
     : [
         { title: "System", body: "Windows 10 or 11, 64-bit. The app opens in Microsoft Edge, which comes with Windows." },
         { title: "GPU", body: "An AMD Radeon discrete GPU, or Ryzen AI / Strix Halo integrated graphics." },
-        { title: "Network", body: "Sign-in, chat and downloads go through the Windows system proxy. Models download from ModelScope by default." },
+        { title: "Network", body: "Sign-in and chat go through the Windows system proxy. Models in a plan download from Hugging Face." },
         { title: "The installer is not signed yet", body: "Windows may say “Windows protected your PC”. Click “More info”, then “Run anyway”. You can check the download against the SHA-256 below." },
         { title: "Uninstalling", body: "Uninstalling stops the services it started. Downloaded models and data are kept by default." },
         { title: "Data", body: "Your request, your PC's hardware configuration and step results are sent to the Radeon Arena support agent to produce plans and fixes. See the privacy policy." },
