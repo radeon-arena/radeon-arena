@@ -13,7 +13,7 @@ export default function LocalHelperTermsPageZh() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/zh/" className="text-sm text-radeon-400 hover:text-radeon-300">← 返回首页</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon 部署助手使用条款</h1>
-      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-11-29。</p>
+      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-12-01。</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -25,7 +25,7 @@ export default function LocalHelperTermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">本软件会做什么</h2>
           <p className="mt-2 text-zinc-400">
-            本软件用于在你的电脑上搭建和运行本地大模型。它会按方案下载软件和模型、执行命令、安装或修改程序和配置，必要时以管理员身份运行，还可能设置开机自启、在本机开放端口。
+            本软件用于在你的电脑上搭建和运行本地大模型。它会按方案下载软件和模型、执行命令、安装、修改或删除程序、文件和配置，必要时以管理员身份运行，还可能设置开机自启、在本机开放端口。
           </p>
         </section>
         <section>
@@ -43,10 +43,10 @@ export default function LocalHelperTermsPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">数据与隐私</h2>
           <p className="mt-2 text-zinc-400">
-            完整对话、执行记录、评价、设置和已下载的模型、引擎存在你电脑的 %LOCALAPPDATA%\RadeonLocalHelper；登录凭据存在 %USERPROFILE%\.config\radeon-arena。卸载时可选择是否删除。
+            完整对话、执行记录、评价、设置和已下载的模型、引擎存在你的电脑上（Windows 为 %LOCALAPPDATA%\RadeonLocalHelper，Linux 为 ~/.local/share/RadeonLocalHelper）；登录凭据存在用户目录下的 .config/radeon-arena。卸载时可选择是否删除。
           </p>
           <p className="mt-2 text-zinc-400">
-            发给 Radeon Arena 的有：你的需求和状态文件（本机软硬件版本型号、内存和磁盘空间、已在运行的服务，当前用的框架和模型、做到哪一步、各步结果和报错，你在设置里写的备注，以及这段对话的过程日志）；默认的助手模型也通过 Radeon Arena 模型接口调用。
+            发给 Radeon Arena 的有：你的需求和状态文件（本机软硬件版本型号、内存和磁盘空间、已部署的服务及各自装了哪些东西，当前用的框架和模型、做到哪一步、各步结果和报错，你在设置里写的备注，以及这段对话的过程日志）；请求移除时，还有本机的部署记录（方案和执行过的命令、装了哪些东西及路径、服务进程的程序路径和启动命令，不含 API Key）。默认的助手模型也通过 Radeon Arena 模型接口调用；如果你在设置里配置了自己的模型服务，助手对话发往该服务，适用其政策，方案仍向 Radeon Arena 请求。
           </p>
           <p className="mt-2 text-zinc-400">
             本软件没有使用统计或遥测；本地服务只监听 127.0.0.1。

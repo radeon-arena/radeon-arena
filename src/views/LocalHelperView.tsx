@@ -2,25 +2,30 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { lp, t, type Lang } from "@/lib/i18n";
 
-// Product page for Radeon Deploy Helper, the Windows app that deploys local
+// Product page for Radeon Deploy Helper, the Windows and Linux app that deploys local
 // LLMs through a chat with the Radeon Arena support agent. Shared by
 // /local-helper and /zh/local-helper.
 
-// The installer is uploaded next to the static site under /downloads/. Update
-// these three values together with the file.
+// The packages come from the GitHub Release built by CI and are uploaded next to
+// the static site under /downloads/. Update these values together with the files.
 export const HELPER_INSTALLER = {
-  version: "0.2.0",
-  file: "RadeonLocalHelper-Setup-0.2.0.exe",
-  sizeMB: "4.4",
-  sha256: "12c0853e9d63e5ce0815da72954a66e84e265342928412121ab3bdb302494fba",
+  version: "0.3.0",
+  file: "RadeonLocalHelper-Setup-0.3.0.exe",
+  sizeMB: "4.5",
+  sha256: "0a32c26ccf1113ddddb335d2298f023184e82c719dfa4374284ca8dbe9158ead",
+};
+export const HELPER_LINUX = {
+  file: "RadeonLocalHelper-0.3.0-linux-x86_64.tar.gz",
+  sizeMB: "5.2",
+  sha256: "53fc80f8719316b18b96b28859d0ad3bf915c2f5a8c0f0b1c31189e46684a40c",
 };
 
 export function localHelperMetadata(lang: Lang): Metadata {
   const title = t(lang, "Radeon Deploy Helper - Radeon Arena", "Radeon 部署助手 - Radeon Arena");
   const description = t(
     lang,
-    "A Windows app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
-    "在 Windows 上用对话部署本地大模型：推荐框架和模型，经你确认后在本机逐步执行，最后得到本机 OpenAI 兼容地址。",
+    "A Windows and Linux app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
+    "在 Windows 和 Linux 上用对话部署本地大模型：推荐框架和模型，经你确认后在本机逐步执行，最后得到本机 OpenAI 兼容地址。",
   );
   return {
     title,
@@ -40,12 +45,12 @@ function features(lang: Lang): Item[] {
           body: "说“推荐几个写代码的模型”，直接给出至少 3 个：模型、量化、大小、本机实测速度和适合的框架。Windows 上框架优先推荐 AMD Lemonade。",
         },
         {
-          title: "要部署，按面板一步步选",
-          body: "没说框架和模型时，先选框架（至少 3 个，Lemonade 排第一），再选模型（至少 3 个）。也可以直接说别的框架或模型，助手查过后给结论。",
+          title: "只给推荐，由你决定",
+          body: "没说框架和模型时，先选框架，再选模型，推荐的排在前面；也可以直接说别的，助手查过后给结论。运行方式、安装目录这些要你定的事，写方案前先问你。",
         },
         {
           title: "每条命令先给你看",
-          body: "方案按目标分 3–5 步，每步一行，点开看命令和预期；确认后才在本机执行。方案给出后可以继续提问，只回答问题，不会重出方案。",
+          body: "方案按目标分 3–5 步，每步一行，点开看命令、预期和风险；确认一次后才在本机按顺序执行。方案给出后可以继续提问，只回答问题，不会重出方案。",
         },
         {
           title: "执行进度像待办一样打勾",
@@ -53,7 +58,11 @@ function features(lang: Lang): Item[] {
         },
         {
           title: "部署完直接能用",
-          body: "最后给出本机 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复。服务登记在“本地服务”页，可查看状态、复制地址或停止。",
+          body: "最后给出本机 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复。服务连同部署记录登记在“本地服务”页，可查看状态、复制地址或停止。",
+        },
+        {
+          title: "移除和更换，也在对话里说",
+          body: "比如“把这个模型删掉，框架留着”或“换成 vLLM”。助手按部署记录给出移除或更换方案，只动你要求的部分，同样确认后执行。",
         },
         {
           title: "问速度给数字，来源放最后",
@@ -74,12 +83,12 @@ function features(lang: Lang): Item[] {
           body: "Say “recommend some coding models” and it names at least three, with quantization, size, measured speed on your PC and the framework that fits. On Windows it puts AMD Lemonade first.",
         },
         {
-          title: "Ask to deploy, pick from a panel",
-          body: "If you have not named a framework or model, pick a framework first (at least three, Lemonade first), then a model (at least three). You can also name anything else; the agent looks into it and tells you what it found.",
+          title: "It recommends, you decide",
+          body: "If you have not named a framework or model, pick a framework, then a model, with the recommended ones first; or name anything else and the agent looks into it. Choices that are yours, such as how to run it and where to install, are asked before the plan is written.",
         },
         {
           title: "You see every command first",
-          body: "The plan has 3–5 steps, one line each; expand a step to see its command and expected result. Nothing runs until you confirm. Questions after the plan get answers, not a new plan.",
+          body: "The plan has 3–5 steps, one line each; expand a step to see its command, expected result and risk. Nothing runs until you confirm once; then the steps run in order. Questions after the plan get answers, not a new plan.",
         },
         {
           title: "Progress checks off like a to-do list",
@@ -87,7 +96,11 @@ function features(lang: Lang): Item[] {
         },
         {
           title: "Ready to use at the end",
-          body: "You get a local OpenAI-compatible URL, model name and API key, checked with a test request. Services are listed on the Local services page, where you can see their status, copy the URL, or stop them.",
+          body: "You get a local OpenAI-compatible URL, model name and API key, checked with a test request. Services and their deployment records are listed on the Local services page, where you can see their status, copy the URL, or stop them.",
+        },
+        {
+          title: "Remove or switch in the chat too",
+          body: "Say “delete this model but keep the framework” or “switch to vLLM”. The agent writes a removal or switch plan from the deployment records, touches only what you asked for, and runs it after you confirm.",
         },
         {
           title: "Speed questions get numbers",
@@ -107,12 +120,12 @@ function features(lang: Lang): Item[] {
 function steps(lang: Lang): Item[] {
   return lang === "zh"
     ? [
-        { title: "下载并安装", body: "安装时先同意使用条款，再选安装位置；按当前用户安装，不需要管理员权限。" },
+        { title: "下载并安装", body: "Windows：运行安装包，先选语言，同意使用条款，再选安装位置。Linux：解压后运行 ./install.sh。都按当前用户安装，不需要管理员权限。" },
         { title: "用 GitHub 登录 Radeon Arena", body: "登录在程序弹出的窗口里完成，不用另开浏览器。" },
         { title: "在 Assistant 里说出需求", body: "比如“想在这台电脑上跑一个写代码的模型”，然后按推荐一步步选。" },
       ]
     : [
-        { title: "Download and install", body: "The installer shows the terms of use, then asks where to install. It installs for the current user, without administrator rights." },
+        { title: "Download and install", body: "Windows: run the installer, choose a language, accept the terms of use and pick where to install. Linux: unpack the archive and run ./install.sh. Both install for the current user, without administrator rights." },
         { title: "Sign in to Radeon Arena with GitHub", body: "Sign-in happens in a window the app opens; no separate browser needed." },
         { title: "Tell the Assistant what you want", body: "For example, “I want to run a coding model on this PC”, then follow the recommendations." },
       ];
@@ -121,19 +134,21 @@ function steps(lang: Lang): Item[] {
 function notes(lang: Lang): Item[] {
   return lang === "zh"
     ? [
-        { title: "系统", body: "Windows 10 或 11，64 位；界面用系统自带的 Microsoft Edge 打开。" },
+        { title: "系统", body: "Windows 10 或 11，64 位，界面用系统自带的 Microsoft Edge 打开；或 Linux x86_64（glibc 2.35 及以上，如 Ubuntu 22.04+），界面用 Chrome、Chromium、Edge 或 Brave 打开。" },
         { title: "显卡", body: "AMD Radeon 独立显卡，或 Ryzen AI / Strix Halo 集成显卡。" },
-        { title: "网络", body: "登录和对话走 Windows 系统代理；方案里的模型从 Hugging Face 下载。" },
+        { title: "网络", body: "登录和对话走系统代理（Windows 系统设置，Linux 为 https_proxy 等环境变量）。方案里的模型从 Hugging Face 下载，本机连不上时会问你改用 hf-mirror.com、魔搭，还是仍用原地址。" },
+        { title: "需要管理员的步骤", body: "Windows 上请以管理员身份运行本程序再执行；Linux 上需要 sudo 的步骤由你在终端执行，程序不代你输入密码。" },
         { title: "安装包未签名", body: "Windows 可能提示“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。下载后可以用下面的 SHA-256 核对。" },
-        { title: "卸载", body: "卸载时会停止它启动的服务；下载的模型和数据默认保留。" },
+        { title: "卸载", body: "Windows 在系统设置里卸载，Linux 运行 ~/.local/lib/RadeonLocalHelper/uninstall.sh。卸载时会停止它启动的服务；下载的模型和数据默认保留。" },
         { title: "数据", body: "你的需求、本机硬件配置和执行结果会发给 Radeon Arena 支持助手，用来给出方案和修复办法。详见隐私政策。" },
       ]
     : [
-        { title: "System", body: "Windows 10 or 11, 64-bit. The app opens in Microsoft Edge, which comes with Windows." },
+        { title: "System", body: "Windows 10 or 11, 64-bit; the app opens in Microsoft Edge, which comes with Windows. Or Linux x86_64 (glibc 2.35 or later, such as Ubuntu 22.04+); the app opens in Chrome, Chromium, Edge or Brave." },
         { title: "GPU", body: "An AMD Radeon discrete GPU, or Ryzen AI / Strix Halo integrated graphics." },
-        { title: "Network", body: "Sign-in and chat go through the Windows system proxy. Models in a plan download from Hugging Face." },
+        { title: "Network", body: "Sign-in and chat go through the system proxy (Windows settings; https_proxy and similar variables on Linux). Models in a plan download from Hugging Face; if this PC cannot reach it, you are asked whether to use hf-mirror.com, ModelScope, or keep the original address." },
+        { title: "Steps that need admin rights", body: "On Windows, run the app as administrator for those steps. On Linux, steps that need sudo are run by you in a terminal; the app never types your password." },
         { title: "The installer is not signed yet", body: "Windows may say “Windows protected your PC”. Click “More info”, then “Run anyway”. You can check the download against the SHA-256 below." },
-        { title: "Uninstalling", body: "Uninstalling stops the services it started. Downloaded models and data are kept by default." },
+        { title: "Uninstalling", body: "Uninstall from Windows Settings, or on Linux run ~/.local/lib/RadeonLocalHelper/uninstall.sh. Uninstalling stops the services it started. Downloaded models and data are kept by default." },
         { title: "Data", body: "Your request, your PC's hardware configuration and step results are sent to the Radeon Arena support agent to produce plans and fixes. See the privacy policy." },
       ];
 }
@@ -173,6 +188,7 @@ function Transcript({ lang }: { lang: Lang }) {
 
 export function LocalHelperView({ lang }: { lang: Lang }) {
   const href = `/downloads/${HELPER_INSTALLER.file}`;
+  const linuxHref = `/downloads/${HELPER_LINUX.file}`;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6">
       <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
@@ -191,11 +207,14 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
             <a href={href} download className="btn-primary inline-flex min-h-[44px] items-center px-5 text-base">
               {t(lang, "Download for Windows", "下载 Windows 安装包")}
             </a>
+            <a href={linuxHref} download className="btn-ghost inline-flex min-h-[44px] items-center px-5 text-base">
+              {t(lang, "Download for Linux", "下载 Linux 版")}
+            </a>
             <span className="text-sm text-zinc-500">
               {t(
                 lang,
-                `Version ${HELPER_INSTALLER.version} preview, ${HELPER_INSTALLER.sizeMB} MB, Windows 10/11 64-bit`,
-                `${HELPER_INSTALLER.version} 预览版，${HELPER_INSTALLER.sizeMB} MB，Windows 10/11 64 位`,
+                `Version ${HELPER_INSTALLER.version} preview. Windows 10/11 64-bit, ${HELPER_INSTALLER.sizeMB} MB; Linux x86_64, ${HELPER_LINUX.sizeMB} MB`,
+                `${HELPER_INSTALLER.version} 预览版。Windows 10/11 64 位，${HELPER_INSTALLER.sizeMB} MB；Linux x86_64，${HELPER_LINUX.sizeMB} MB`,
               )}
             </span>
           </div>
@@ -244,8 +263,12 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
             </div>
           ))}
           <div className="grid gap-x-8 gap-y-1 border-b border-ink-700 py-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <dt className="text-sm font-semibold text-zinc-50">SHA-256</dt>
+            <dt className="text-sm font-semibold text-zinc-50">{t(lang, "SHA-256 (Windows)", "SHA-256（Windows）")}</dt>
             <dd className="break-all font-mono text-xs leading-6 text-zinc-400">{HELPER_INSTALLER.sha256}</dd>
+          </div>
+          <div className="grid gap-x-8 gap-y-1 border-b border-ink-700 py-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+            <dt className="text-sm font-semibold text-zinc-50">{t(lang, "SHA-256 (Linux)", "SHA-256（Linux）")}</dt>
+            <dd className="break-all font-mono text-xs leading-6 text-zinc-400">{HELPER_LINUX.sha256}</dd>
           </div>
         </dl>
         <p className="mt-6 text-sm text-zinc-500">

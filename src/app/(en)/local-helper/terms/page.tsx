@@ -13,7 +13,7 @@ export default function LocalHelperTermsPage() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/" className="text-sm text-radeon-400 hover:text-radeon-300">← Back to home</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Radeon Deploy Helper Terms of Use</h1>
-      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-11-29</p>
+      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-12-01</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
@@ -25,7 +25,7 @@ export default function LocalHelperTermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">What the software does</h2>
           <p className="mt-2 text-zinc-400">
-            The software sets up and runs local LLMs on your computer. Following a plan, it downloads software and models, runs commands, installs or changes programs and settings, runs as administrator when needed, and may set up autostart or open local ports.
+            The software sets up and runs local LLMs on your computer. Following a plan, it downloads software and models, runs commands, installs, changes or deletes programs, files and settings, runs as administrator when needed, and may set up autostart or open local ports.
           </p>
         </section>
         <section>
@@ -43,10 +43,10 @@ export default function LocalHelperTermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Data and privacy</h2>
           <p className="mt-2 text-zinc-400">
-            Full conversations, run records, ratings, settings and downloaded models and engines stay on your computer in %LOCALAPPDATA%\RadeonLocalHelper; sign-in credentials in %USERPROFILE%\.config\radeon-arena. Uninstalling asks whether to delete them.
+            Full conversations, run records, ratings, settings and downloaded models and engines stay on your computer (Windows: %LOCALAPPDATA%\RadeonLocalHelper; Linux: ~/.local/share/RadeonLocalHelper); sign-in credentials in .config/radeon-arena under your home folder. Uninstalling asks whether to delete them.
           </p>
           <p className="mt-2 text-zinc-400">
-            Sent to Radeon Arena: your request and the state file (your PC&apos;s hardware and software versions, memory and disk space, services already running, the framework and model in use, how far the steps got, their results and errors, the notes you write in Settings, and a log of the conversation); the default assistant model is also called through the Radeon Arena model endpoint.
+            Sent to Radeon Arena: your request and the state file (your PC&apos;s hardware and software versions, memory and disk space, services already deployed and what each installed, the framework and model in use, how far the steps got, their results and errors, the notes you write in Settings, and a log of the conversation); when you ask to remove something, also your PC&apos;s deployment records (the plan and commands that ran, what was installed and where, the server&apos;s program path and command line, without API keys). The default assistant model is also called through the Radeon Arena model endpoint. If you set your own model service in Settings, assistant conversations go to that service under its policy; your requests still go to Radeon Arena for plans.
           </p>
           <p className="mt-2 text-zinc-400">
             The software has no usage analytics or telemetry; its local service listens only on 127.0.0.1.
