@@ -54,7 +54,12 @@ const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx
  "state": {..., "situation": {"kind": "deploy", "plan": {...}, "current_step": "s2"}}}
 
 {"action": "report_result", "success": true, "note": "接口已能正常回复",
- "state": {..., "situation": {...}}}`;
+ "state": {..., "situation": {...}}}
+
+{"action": "remove", "need": "把 Qwen3-8B 模型删了，llama.cpp 留着",
+ "deployments": [{"service": "arena-8080", "label": "llama.cpp", "base_url": "http://127.0.0.1:8080/v1",
+                  "record": {"plan": {...}, "footprint": [...], "executed": [...], "process": {...}}}],
+ "state": {...}, "language": "zh"}`;
 
 const EP_LABELS: [string, string, string] = ["请求体", "返回", "错误"];
 
@@ -254,6 +259,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "新任务", <span key="3"><C>state</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
+                [<C key="1">remove</C>, "新任务", <span key="3"><C>need</C>（必填：用户的原话，最多 2,000）、<C>deployments</C>（必填：客户端记下的本机部署，每项 <C>service</C>、<C>label</C>、<C>base_url</C>、<C>model</C>、<C>record</C>：方案和每步命令、<C>footprint</C>、实际执行过的步骤和修复、服务进程；不含 API Key）、<C>state</C>（必填）</span>, <span key="4">Agent 判断要移除什么，不清楚时返回 <C>radeonrun.need_info/v1</C> 询问；否则返回 <C>purpose</C> 为 <C>remove</C> 的 <C>radeonrun.plan/v1</C>。之后同部署任务</span>],
                 [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, "同类型的下一条回复"],
                 [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
                 [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
@@ -301,7 +307,7 @@ export default function ApiDocsPageZh() {
               rows={[
                 [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C>（Markdown）、<C>confidence</C>（<C>high</C>、<C>medium</C>、<C>low</C> 或 null）、<C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>]、<C>sources</C> [<C>url</C>, <C>note</C>]</span>],
                 [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>、<C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>]、<C>verified</C>（已知问题时为 true）、<C>issue_id</C>、<C>confidence</C>、<C>sources</C>、<C>also_matched</C>、<C>step_id</C>；同一方案步骤失败三次后另有 <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>]</span>],
-                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>, <C>risk</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C></span>],
+                [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>, <C>risk</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>footprint</C> [<C>kind</C>, <C>target</C>, <C>note</C>]（方案在本机创建或改动的东西，供客户端记录，以后更换或移除时用）、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C>；移除方案另有 <C>purpose: "remove"</C> 和 <C>removes</C> [<C>service</C>, <C>kind</C>, <C>target</C>]，<C>endpoint</C> 为空</span>],
                 [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>、<C>step_id</C>。在同一任务里用 <C>answer</C> 回答。</span>],
                 [<C key="1">radeonrun.options/v1</C>, <span key="2">分步部署的一步：<C>stage</C>、<C>question</C>、<C>options</C>（名称、说明、是否推荐、理由）、对上一次回答的 <C>analysis</C>、理解到的框架 <C>accepted</C>、<C>sources</C>。选项只是建议：用 <C>choose</C> 回答，可以说任何框架或模型。</span>],
                 [<C key="1">radeonrun.result/v1</C>, <C key="2">recorded</C>],
@@ -310,7 +316,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可撤销。客户端应在用户一次性授权前展示风险。</p>
-            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已在运行的服务）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注）和 <C>log</C>（对话过程日志：每次请求、执行的步骤、回退、分叉、停止，各记做了什么和结果，正在进行的那条结果为空；回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
+            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已部署的服务；带 <C>footprint</C> 时，Agent 会在更换模型或框架时问复用还是重装、旧服务怎么处理）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注）和 <C>log</C>（对话过程日志：每次请求、执行的步骤、回退、分叉、停止，各记做了什么和结果，正在进行的那条结果为空；回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -344,6 +350,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">rate_limited</C>, <span key="2">每分钟超过 30 条消息，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">server_busy</C>, <span key="2">助手繁忙，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> 没有带问题</span>],
+                [<C key="1">invalid_removal</C>, <span key="2"><C>remove</C> 没有带用户原话或部署记录</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2"><C>state</C> 里的软硬件部分不是对象，或超过 16 块 GPU</span>],
@@ -393,6 +400,10 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.72</C>, <span key="2">新动作 <C>remove</C>：用户原话加本机部署记录，Agent 判断要移除什么、不清楚就问，返回移除方案（<C>purpose: "remove"</C>、<C>removes</C>）。部署方案带 <C>footprint</C>；状态文件 <C>deployments</C> 可带 <C>label</C> 和 <C>footprint</C>，更换模型或框架时 Agent 问复用还是重装、旧服务怎么处理。新错误码 <C>invalid_removal</C>。</span>],
+                [<C key="1">0.2.70</C>, <span key="2">Agent 只推荐、不替用户决定：用户没选框架时推荐最合适的并请用户确认；几种运行方式差别明显时列出各自要做的事；要安装而用户没说位置时给出默认目录请用户确认。这些都通过 <C>radeonrun.need_info/v1</C> 询问。</span>],
+                [<C key="1">0.2.68</C>, <span key="2">状态文件的 GPU 新增 <C>pci_slot</C> 和 <C>hip_index</C>（HIP 编号按 KFD 顺序），用户指定的卡按 <C>pci_slot</C> 对应。</span>],
+                [<C key="1">0.2.66</C>, <span key="2">状态文件新增 <C>software.user_groups</C> 和 GPU 的 <C>gtt_gb</C>（Linux）：已在组里不再加组，模型放得下就不改内核参数、不重启。</span>],
                 [<C key="1">0.2.60</C>, <span key="2">状态文件新增 <C>log</C>（对话过程日志，每条记做了什么和结果，含回退、分叉、停止）。</span>],
                 [<C key="1">0.2.58</C>, <span key="2"><C>state</C> 的字段一个不能少（可以多，未知为 <C>null</C>）；<C>situation</C> 的 <C>framework</C>、<C>model</C>、<C>quantization</C> 可为字符串或列表。</span>],
                 [<C key="1">0.2.56</C>, <span key="2">请求改为每次都带状态文件 <C>state</C>（软硬件版本型号、内存、磁盘、已运行的服务、当前情况和备注），取代 <C>profile</C> 和 <C>current_state</C>；新增错误码 <C>invalid_state</C>。</span>],

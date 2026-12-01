@@ -164,7 +164,12 @@ export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release suppo
  "state": {..., "situation": {"kind": "deploy", "plan": {...}, "current_step": "s2"}}}
 
 {"action": "report_result", "success": true, "note": "The endpoint answers requests",
- "state": {..., "situation": {...}}}`;
+ "state": {..., "situation": {...}}}
+
+{"action": "remove", "need": "Delete the Qwen3-8B model but keep llama.cpp",
+ "deployments": [{"service": "arena-8080", "label": "llama.cpp", "base_url": "http://127.0.0.1:8080/v1",
+                  "record": {"plan": {...}, "footprint": [...], "executed": [...], "process": {...}}}],
+ "state": {...}, "language": "en"}`;
 
 export const PROFILE = `{
   "hardware": {
@@ -181,7 +186,10 @@ export const PROFILE = `{
         "memory_gb": 96,
         "dedicated_memory_gb": 0.5,
         "unified_memory": true,
-        "driver_version": "32.0.21025.10016"
+        "driver_version": "32.0.21025.10016",
+        "gtt_gb": null,
+        "pci_slot": null,
+        "hip_index": 0
       }
     ],
     "system_memory_gb": 128,
@@ -198,7 +206,8 @@ export const PROFILE = `{
     "rocm": "7.2.1",
     "docker": "28.0",
     "python": "3.12.3",
-    "kfd_access": true
+    "kfd_access": true,
+    "user_groups": ["render", "video"]
   },
   "client": {
     "mcp_client": "radeon-mcp",
@@ -211,7 +220,12 @@ export const PROFILE = `{
       "framework": "llamacpp",
       "model": "Qwen3-8B",
       "endpoint": "http://127.0.0.1:8080/v1",
-      "status": "running"
+      "status": "running",
+      "label": "llama.cpp",
+      "footprint": [
+        {"kind": "folder", "target": "/home/me/llama.cpp-b9150", "note": "llama.cpp prebuilt binaries"},
+        {"kind": "file", "target": "/home/me/models/Qwen3-8B-Q4_K_M.gguf", "note": "model file, 5.0 GB"}
+      ]
     }
   ],
   "situation": {
