@@ -77,8 +77,8 @@ function features(lang: Lang): Item[] {
           body: "最后给出 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复，填进任何支持 OpenAI 接口的客户端即可使用。装好的服务都列在“本地服务”页，可以看状态、停止。",
         },
         {
-          title: "换模型、卸载，也在对话里说",
-          body: "比如“换成 vLLM”或“把模型删掉，框架留着”。每次部署都记下装了哪些文件、软件包和容器，助手据此只删你说的部分，同样确认后执行。",
+          title: "更换和卸载",
+          body: "说“换成 vLLM”或“删掉这个模型”，助手列出要改动的文件、软件包和容器，你确认后才执行，其他不动。",
         },
       ]
     : [
@@ -95,8 +95,8 @@ function features(lang: Lang): Item[] {
           body: "You get an OpenAI-compatible URL, model name and API key, checked with a test request, ready for any client that speaks the OpenAI API. Installed services are listed on the Local services page, where you can see their status or stop them.",
         },
         {
-          title: "Switch or remove in the chat",
-          body: "Say “switch to vLLM” or “delete the model but keep the framework”. Each deployment records the files, packages and containers it added, so the helper removes only what you asked for, again after you confirm.",
+          title: "Switch or uninstall",
+          body: "Say “switch to vLLM” or “delete this model”. The helper lists the files, packages and containers it will change and runs the change after you confirm; nothing else is touched.",
         },
       ];
 }
