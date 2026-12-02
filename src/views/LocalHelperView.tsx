@@ -58,82 +58,61 @@ const FRAMEWORKS: Framework[] = [
     zh: "自带引擎，只跑少数几个大模型（Qwen3.8-Flash-Next、Qwen3.6-35B-A3B、Inkling-2-Mini 等）；RX 7000/9000、Radeon AI PRO R9700、Strix Halo。" },
 ];
 
+// Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01) and
+// radeon_mcp/a2a/bench_sync.py (speed figures are Radeon Arena runs on the same GPU model, or
+// estimates from memory bandwidth; nothing is measured on the user's PC before deployment).
 function features(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         {
-          title: "要推荐，直接给推荐",
-          body: "说“推荐几个写代码的模型”，直接给出至少 3 个：模型、量化、大小、本机实测速度和适合的框架。Windows 上框架优先推荐 AMD Lemonade。",
+          title: "按你的显卡推荐模型",
+          body: "助手先读出本机显卡、显存和内存。你说用途，比如写代码或聊天，它推荐至少 3 个模型，写明量化、文件大小和适合的框架。速度引用 Radeon Arena 在同型号显卡上的实测；没测过的按显存带宽估算，并注明是估算。",
         },
         {
-          title: "只给推荐，由你决定",
-          body: "没说框架和模型时，先选框架，再选模型，推荐的排在前面；也可以直接说别的，助手查过后给结论。运行方式、安装目录这些要你定的事，写方案前先问你。",
+          title: "先看方案，确认后才执行",
+          body: "方案一般 3–5 步，每步可展开看命令、预期结果和风险。你确认一次，助手才在本机按顺序执行；需要 sudo 或你亲手操作的步骤会停下来等你。某步出错，Radeon Arena 按报错给出修复命令，可以修复、重试或跳过。",
         },
         {
-          title: "每条命令先给你看",
-          body: "方案按目标分 3–5 步，每步一行，点开看命令、预期和风险；确认一次后才在本机按顺序执行。方案给出后可以继续提问，只回答问题，不会重出方案。",
+          title: "装完拿到本机地址",
+          body: "最后给出 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复，填进任何支持 OpenAI 接口的客户端即可使用。装好的服务都列在“本地服务”页，可以看状态、停止。",
         },
         {
-          title: "执行进度像待办一样打勾",
-          body: "开始执行后，输入框上方显示待办，逐项打勾。需要你本人操作的步骤会停下来等你；某步失败，带上报错调用 Radeon Arena A2A 分析，可执行修复、重试或跳过。",
+          title: "换模型、卸载，也在对话里说",
+          body: "比如“换成 vLLM”或“把模型删掉，框架留着”。每次部署都记下装了哪些文件、软件包和容器，助手据此只删你说的部分，同样确认后执行。",
         },
         {
-          title: "部署完直接能用",
-          body: "最后给出本机 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复。服务连同部署记录登记在“本地服务”页，可查看状态、复制地址或停止。",
+          title: "连不上 Hugging Face 也能装",
+          body: "本机连不上 huggingface.co 时，助手先检查 hf-mirror.com 和魔搭能否连接，再问你从哪里下载。",
         },
         {
-          title: "移除和更换，也在对话里说",
-          body: "比如“把这个模型删掉，框架留着”或“换成 vLLM”。助手按部署记录给出移除或更换方案，只动你要求的部分，同样确认后执行。",
-        },
-        {
-          title: "问速度给数字，来源放最后",
-          body: "问速度一定给出数字：有实测用实测，没有就按显存带宽估算并说明依据。回复简短分条，只写查到的内容，来源统一列在每一轮最下面。",
-        },
-        {
-          title: "历史对话，可重试可分支",
-          body: "对话保存在本机，可随时打开继续。每条回复可停止、重试、复制、从这里分支或恢复到此前的检查点。",
-        },
-        {
-          title: "中英文、主题，可用自己的模型",
-          body: "界面和回复可选中文或英文，6 套主题可切换。驱动对话的模型默认用 Radeon Arena 在线模型，也可以填自己的 OpenAI 兼容地址和 Key。",
+          title: "它本身不跑模型",
+          body: "模型由 Lemonade、llama.cpp、Ollama 等现有框架运行（见下方列表），助手只负责挑选、安装和排错。",
         },
       ]
     : [
         {
-          title: "Ask for a recommendation, get one",
-          body: "Say “recommend some coding models” and it names at least three, with quantization, size, measured speed on your PC and the framework that fits. On Windows it puts AMD Lemonade first.",
+          title: "Recommendations for your GPU",
+          body: "The helper reads your GPU, VRAM and system memory. Say what you want to do, such as coding or chat, and it recommends at least three models with quantization, file size and the framework that fits. Speeds come from Radeon Arena runs on the same GPU model; where there is no run, they are estimated from memory bandwidth and marked as estimates.",
         },
         {
-          title: "It recommends, you decide",
-          body: "If you have not named a framework or model, pick a framework, then a model, with the recommended ones first; or name anything else and the agent looks into it. Choices that are yours, such as how to run it and where to install, are asked before the plan is written.",
+          title: "Read the plan, then confirm",
+          body: "A plan usually has 3–5 steps; expand one to see its command, expected result and risk. Nothing runs on your PC until you confirm once. Steps that need sudo or your own hands pause for you. If a step fails, Radeon Arena reads the error and suggests a fix; run it, retry or skip.",
         },
         {
-          title: "You see every command first",
-          body: "The plan has 3–5 steps, one line each; expand a step to see its command, expected result and risk. Nothing runs until you confirm once; then the steps run in order. Questions after the plan get answers, not a new plan.",
+          title: "A local endpoint at the end",
+          body: "You get an OpenAI-compatible URL, model name and API key, checked with a test request, ready for any client that speaks the OpenAI API. Installed services are listed on the Local services page, where you can see their status or stop them.",
         },
         {
-          title: "Progress checks off like a to-do list",
-          body: "While it runs, a to-do list above the input box checks off each step. Steps only you can do pause until you are done. If a step fails, the helper calls the Radeon Arena A2A with the error; run the fix, retry, or skip.",
+          title: "Switch or remove in the chat",
+          body: "Say “switch to vLLM” or “delete the model but keep the framework”. Each deployment records the files, packages and containers it added, so the helper removes only what you asked for, again after you confirm.",
         },
         {
-          title: "Ready to use at the end",
-          body: "You get a local OpenAI-compatible URL, model name and API key, checked with a test request. Services and their deployment records are listed on the Local services page, where you can see their status, copy the URL, or stop them.",
+          title: "Works when Hugging Face is blocked",
+          body: "If this PC cannot reach huggingface.co, the helper checks whether hf-mirror.com and ModelScope are reachable and asks which one to download from.",
         },
         {
-          title: "Remove or switch in the chat too",
-          body: "Say “delete this model but keep the framework” or “switch to vLLM”. The agent writes a removal or switch plan from the deployment records, touches only what you asked for, and runs it after you confirm.",
-        },
-        {
-          title: "Speed questions get numbers",
-          body: "Ask about speed and you get a number: measured when available, otherwise estimated from memory bandwidth with the basis stated. Replies are short and only state what was found; sources go at the end of each turn.",
-        },
-        {
-          title: "History, retry and branches",
-          body: "Conversations are saved on your PC and can be reopened. Each reply can be stopped, retried, copied, branched from, or restored to an earlier checkpoint.",
-        },
-        {
-          title: "English or Chinese, themes, your own model",
-          body: "The app and replies are in English or Chinese, with six themes. The chat runs on a Radeon Arena online model by default; you can use your own OpenAI-compatible URL and key instead.",
+          title: "It does not run models itself",
+          body: "Models run in existing frameworks such as Lemonade, llama.cpp and Ollama (listed below). The helper picks, installs and troubleshoots them.",
         },
       ];
 }
@@ -161,6 +140,7 @@ function notes(lang: Lang): Item[] {
         { title: "需要管理员的步骤", body: "Windows 上请以管理员身份运行本程序再执行；Linux 上需要 sudo 的步骤由你在终端执行，程序不代你输入密码。" },
         { title: "安装包未签名", body: "Windows 可能提示“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。下载后可以用下面的 SHA-256 核对。" },
         { title: "卸载", body: "Windows 在系统设置里卸载，Linux 运行 ~/.local/lib/RadeonLocalHelper/uninstall.sh。卸载时会停止它启动的服务；下载的模型和数据默认保留。" },
+        { title: "设置", body: "界面和回复可选中文或英文。对话默认由 Radeon Arena 在线模型驱动，也可以换成你自己的 OpenAI 兼容地址和 Key。对话记录保存在本机。" },
         { title: "数据", body: "你的需求、本机硬件配置和执行结果会发给 Radeon Arena 支持助手，用来给出方案和修复办法。详见隐私政策。" },
       ]
     : [
@@ -170,6 +150,7 @@ function notes(lang: Lang): Item[] {
         { title: "Steps that need admin rights", body: "On Windows, run the app as administrator for those steps. On Linux, steps that need sudo are run by you in a terminal; the app never types your password." },
         { title: "The installer is not signed yet", body: "Windows may say “Windows protected your PC”. Click “More info”, then “Run anyway”. You can check the download against the SHA-256 below." },
         { title: "Uninstalling", body: "Uninstall from Windows Settings, or on Linux run ~/.local/lib/RadeonLocalHelper/uninstall.sh. Uninstalling stops the services it started. Downloaded models and data are kept by default." },
+        { title: "Settings", body: "The app and replies are in English or Chinese. The chat runs on a Radeon Arena online model by default; you can switch to your own OpenAI-compatible URL and key. Conversations are saved on your PC." },
         { title: "Data", body: "Your request, your PC's hardware configuration and step results are sent to the Radeon Arena support agent to produce plans and fixes. See the privacy policy." },
       ];
 }
