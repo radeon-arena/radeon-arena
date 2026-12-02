@@ -80,14 +80,6 @@ function features(lang: Lang): Item[] {
           title: "换模型、卸载，也在对话里说",
           body: "比如“换成 vLLM”或“把模型删掉，框架留着”。每次部署都记下装了哪些文件、软件包和容器，助手据此只删你说的部分，同样确认后执行。",
         },
-        {
-          title: "连不上 Hugging Face 也能装",
-          body: "本机连不上 huggingface.co 时，助手先检查 hf-mirror.com 和魔搭能否连接，再问你从哪里下载。",
-        },
-        {
-          title: "它本身不跑模型",
-          body: "模型由 Lemonade、llama.cpp、Ollama 等现有框架运行（见下方列表），助手只负责挑选、安装和排错。",
-        },
       ]
     : [
         {
@@ -105,14 +97,6 @@ function features(lang: Lang): Item[] {
         {
           title: "Switch or remove in the chat",
           body: "Say “switch to vLLM” or “delete the model but keep the framework”. Each deployment records the files, packages and containers it added, so the helper removes only what you asked for, again after you confirm.",
-        },
-        {
-          title: "Works when Hugging Face is blocked",
-          body: "If this PC cannot reach huggingface.co, the helper checks whether hf-mirror.com and ModelScope are reachable and asks which one to download from.",
-        },
-        {
-          title: "It does not run models itself",
-          body: "Models run in existing frameworks such as Lemonade, llama.cpp and Ollama (listed below). The helper picks, installs and troubleshoots them.",
         },
       ];
 }
