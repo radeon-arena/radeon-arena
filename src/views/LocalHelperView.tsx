@@ -65,38 +65,38 @@ function features(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         {
-          title: "按你的显卡推荐模型",
-          body: "助手先读出本机显卡、显存和内存。你说用途，比如写代码或聊天，它推荐至少 3 个模型，写明量化、文件大小和适合的框架。速度引用 Radeon Arena 在同型号显卡上的实测；没测过的按显存带宽估算，并注明是估算。",
+          title: "不用自己挑模型",
+          body: "说一句“想要个写代码的模型”，它看过你的显卡和内存，直接给出 3 个能跑的，附上每秒能出多少 token：数字来自 Radeon Arena 在同款显卡上的实测，没测过的给估算并标明。",
         },
         {
-          title: "先看方案，确认后才执行",
-          body: "方案一般 3–5 步，每步可展开看命令、预期结果和风险。你确认一次，助手才在本机按顺序执行；需要 sudo 或你亲手操作的步骤会停下来等你。某步出错，Radeon Arena 按报错给出修复命令，可以修复、重试或跳过。",
+          title: "命令它来写，出错它来查",
+          body: "安装拆成几步，每条命令先摆给你看，点一次确认就在本机跑完。哪一步报错，它读报错给出修法，不用你去网上搜。",
         },
         {
-          title: "装完拿到本机地址",
-          body: "最后给出 OpenAI 兼容地址、模型名和 API Key，并发一次测试请求确认能回复，填进任何支持 OpenAI 接口的客户端即可使用。装好的服务都列在“本地服务”页，可以看状态、停止。",
+          title: "装完直接接进你的应用",
+          body: "最后交给你本机 OpenAI 兼容地址、模型名和 API Key，已经发过测试请求。聊天客户端、编程插件，凡是支持 OpenAI 接口的，填进去就能用。",
         },
         {
-          title: "更换和卸载",
-          body: "说“换成 vLLM”或“删掉这个模型”，助手列出要改动的文件、软件包和容器，你确认后才执行，其他不动。",
+          title: "想换想删，说一句",
+          body: "“换成 vLLM”“删掉这个模型”。它列出要动的文件、软件包和容器，你确认后只动这些。",
         },
       ]
     : [
         {
-          title: "Recommendations for your GPU",
-          body: "The helper reads your GPU, VRAM and system memory. Say what you want to do, such as coding or chat, and it recommends at least three models with quantization, file size and the framework that fits. Speeds come from Radeon Arena runs on the same GPU model; where there is no run, they are estimated from memory bandwidth and marked as estimates.",
+          title: "No more model shopping",
+          body: "Say “I want a coding model”. It checks your GPU and memory and names three models that run on it, each with tokens per second measured by Radeon Arena on the same GPU, or a marked estimate where there is no run yet.",
         },
         {
-          title: "Read the plan, then confirm",
-          body: "A plan usually has 3–5 steps; expand one to see its command, expected result and risk. Nothing runs on your PC until you confirm once. Steps that need sudo or your own hands pause for you. If a step fails, Radeon Arena reads the error and suggests a fix; run it, retry or skip.",
+          title: "It writes the commands and reads the errors",
+          body: "Setup is broken into a few steps, every command shown up front. Confirm once and it runs them on your PC. If a step fails, it reads the error and proposes the fix, so you are not searching forums.",
         },
         {
-          title: "A local endpoint at the end",
-          body: "You get an OpenAI-compatible URL, model name and API key, checked with a test request, ready for any client that speaks the OpenAI API. Installed services are listed on the Local services page, where you can see their status or stop them.",
+          title: "Plug it into your apps",
+          body: "You end up with a local OpenAI-compatible URL, model name and API key, already checked with a test request. Any chat app or coding plugin that speaks the OpenAI API can use it.",
         },
         {
-          title: "Switch or uninstall",
-          body: "Say “switch to vLLM” or “delete this model”. The helper lists the files, packages and containers it will change and runs the change after you confirm; nothing else is touched.",
+          title: "Switch or delete in one sentence",
+          body: "“Switch to vLLM.” “Delete this model.” It lists the files, packages and containers involved and, once you confirm, touches only those.",
         },
       ];
 }
