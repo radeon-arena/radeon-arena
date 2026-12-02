@@ -162,6 +162,7 @@ function Transcript({ lang }: { lang: Lang }) {
             <li className="rounded-md border border-ink-700 px-2.5 py-1">llama.cpp</li>
             <li className="rounded-md border border-ink-700 px-2.5 py-1">LM Studio</li>
             <li className="rounded-md border border-ink-700 px-2.5 py-1">Ollama</li>
+            <li className="rounded-md border border-ink-700 px-2.5 py-1">Strata</li>
           </ul>
           <p className="mt-3 text-zinc-500">
             {zh ? "也可以直接输入别的框架或问题。" : "Or type another framework or a question."}
