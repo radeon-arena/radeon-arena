@@ -55,6 +55,7 @@ function runtimePill(rt: string): string {
   if (r.includes("llama")) return "border-sky-300 bg-sky-50 text-sky-700";
   if (r.includes("sglang")) return "border-violet-300 bg-violet-50 text-violet-700";
   if (r.includes("mlc")) return "border-amber-300 bg-amber-50 text-amber-700";
+  if (r.includes("strata")) return "border-rose-300 bg-rose-50 text-rose-700";
   return "border-ink-600 bg-ink-800 text-zinc-300";
 }
 

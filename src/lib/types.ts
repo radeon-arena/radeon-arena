@@ -2,7 +2,7 @@
 // Spark Arena data shapes but adapted to the AMD Radeon ecosystem.
 
 /**
- * Inference runtime/engine name (e.g. "vLLM", "llama.cpp", "SGLang").
+ * Inference runtime/engine name (e.g. "vLLM", "llama.cpp", "SGLang", "Strata").
  * Kept as a string because real benchmark data carries many engine variants.
  */
 export type Runtime = string;

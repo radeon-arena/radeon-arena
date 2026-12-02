@@ -22,6 +22,7 @@ export const API = {
   endpoint: "https://radeon-arena.com/a2a",
   agentCard: "https://radeon-arena.com/.well-known/agent-card.json",
   requestSchema: "https://radeon-arena.com/a2a/schemas/request.v1.json",
+  frameworks: "https://radeon-arena.com/a2a/frameworks",
   replySchema: "https://radeon-arena.com/a2a/schemas/reply.v1.json",
   llmsTxt: "/llms.txt",
   skillsRepo: "https://github.com/radeon-arena/skills",
