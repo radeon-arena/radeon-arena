@@ -17,6 +17,61 @@ ALLOWED_FACTS = {"32", "48", "60", "100", "128", "512", "2304", "8000", "8192", 
     "2.5", "2.6", "3.0", "3.1", "3.5", "3.6", "3.8", "4.2", "4.7", "5.3"}
 
 STORIES = {
+    "hy4-flash": dict(
+    hero=("strix", "Strata", "SQ-96", 1), layout="compare",
+    zh=dict(title="腾讯 Hy4-Flash：同一份 SQ-96 权重在三种 Radeon 设备上有多快？",
+        excerpt="单请求从 R9700 的 10.3 tok/s 到 Strix Halo 的 22.0 tok/s。选机器前，先把权重格式对齐。",
+        lead=["测 Hy4-Flash，三台机器都有一个共同的参照：Strata 加载 SQ-96。单请求时，Strix Halo 为 22.0 tok/s，W7900 为 19.5，R9700 为 10.3。"],
+        sections=[("换一个权重包，答案也会变", ["在同一张 R9700 上，SQ-64 为 4.0 tok/s，换成 SQ-96 是 10.3 tok/s。不能把一个权重包的成绩当成这张卡的速度上限；这里也没有测两个包的回答质量。"])]),
+    en=dict(title="Tencent Hy4-Flash: how fast are the same SQ-96 weights on three Radeon devices?",
+        excerpt="One request ranges from 10.3 tok/s on R9700 to 22.0 tok/s on Strix Halo. Match the weight pack before comparing devices.",
+        lead=["All three devices ran Hy4-Flash with the same Strata SQ-96 pack. For one request, Strix Halo delivered 22.0 tok/s, W7900 19.5 and R9700 10.3."],
+        sections=[("Changing the pack changes the answer", ["On the same R9700, SQ-64 delivered 4.0 tok/s and SQ-96 delivered 10.3 tok/s. One pack does not establish a speed limit for the card, and these runs did not test answer quality."])]),
+    ),
+    "inkling-2-mini": dict(
+    hero=("r9700", "Strata", "SQ-10", 1), layout="data",
+    zh=dict(title="Inkling-2-Mini：R9700 上单人用和多人同时用，该看哪一列？",
+        excerpt="同一张卡跑 Strata，SQ-10 在单请求时略快，SQ-15 在 32 并发时总吞吐更高。",
+        lead=["在一张 R9700 上给自己跑 Inkling-2-Mini，SQ-10 是 71.2 tok/s，SQ-15 是 70.4。两者在单请求下很接近。"],
+        sections=[("让请求同时进来", ["32 个请求同时运行时，SQ-10 合计 88 tok/s，SQ-15 合计 91 tok/s。这是整个服务的吞吐，不是每个用户的出字速度。表里还列了 Unsloth 的 GGUF；这次测的是速度，没有测回答质量。"])]),
+    en=dict(title="Inkling-2-Mini on R9700: which column matters for one user or many?",
+        excerpt="On the same card with Strata, SQ-10 is slightly faster for one request; SQ-15 delivers more total throughput at 32.",
+        lead=["For a personal Inkling-2-Mini session on one R9700, SQ-10 delivered 71.2 tok/s and SQ-15 delivered 70.4. The gap is small for one request."],
+        sections=[("When requests arrive together", ["At 32 concurrent requests SQ-10 delivered 88 tok/s in total and SQ-15 delivered 91 tok/s. That is throughput for the whole service, not the rate each user sees. The table also includes Unsloth GGUF weights; the runs measured speed, not answer quality."])]),
+    ),
+    "ornith-1.5-35b-a3b": dict(
+    hero=("r9700", "llama.cpp", "Q4_K_M", 1), layout="data",
+    zh=dict(title="Ornith-1.5-35B-A3B 在单张 R9700 上：Q4_K_M 单请求 71.8 tok/s",
+        excerpt="同一套 llama.cpp 配置在 32 并发时合计 197 tok/s。",
+        lead=["如果手头只有一张 R9700，这条实测可以作为起点：llama.cpp 加载 Q4_K_M 后，单请求解码为 71.8 tok/s。"],
+        sections=[("一条记录能回答什么", ["同一配置在 32 并发时合计 197 tok/s。当前没有其他设备或引擎的 Ornith 对照，不能拿这个结果判断换卡或换引擎能快多少。"])]),
+    en=dict(title="Ornith-1.5-35B-A3B on one R9700: 71.8 tok/s with Q4_K_M for one request",
+        excerpt="The same llama.cpp configuration delivered 197 tok/s in total at 32 concurrent requests.",
+        lead=["With one R9700, this is a measured starting point: llama.cpp loaded Q4_K_M and decoded one request at 71.8 tok/s."],
+        sections=[("What one run can tell you", ["At 32 concurrent requests the same setup delivered 197 tok/s in total. There is no matching Ornith result for another device or engine in this snapshot, so it does not tell us what switching either would buy."])]),
+    ),
+    "qwen3.8-flash-next-coder": dict(
+    hero=("w7900", "Strata", "GSQ-RCO IQ1_M", 1), layout="data",
+    zh=dict(title="Qwen3.8-Flash-Next-Coder：同一份 IQ1_M 在 W7900 和 Strix Halo 上的速度",
+        excerpt="同用 Strata，Coder 权重在 W7900 上单请求 63.4 tok/s，在 Strix Halo 上是 38.6。",
+        lead=["这里测的是 Coder 权重，不是普通版 Flash-Next。两台机器都用 Strata 加载 GSQ-RCO IQ1_M，单请求解码分别为 W7900 的 63.4 tok/s 和 Strix Halo 的 38.6 tok/s。"],
+        sections=[("需要同时跑多个任务时", ["32 并发下，W7900 总吞吐为 85 tok/s，Strix Halo 为 46 tok/s。测试没有执行或评分生成的代码，不能从吞吐比较编程能力。"])]),
+    en=dict(title="Qwen3.8-Flash-Next-Coder: the same IQ1_M weights on W7900 and Strix Halo",
+        excerpt="With Strata, the Coder weights decoded one request at 63.4 tok/s on W7900 and 38.6 on Strix Halo.",
+        lead=["These are the Coder weights, not base Flash-Next. Both machines ran GSQ-RCO IQ1_M in Strata: one request decoded at 63.4 tok/s on W7900 and 38.6 tok/s on Strix Halo."],
+        sections=[("When several tasks run together", ["At 32 concurrent requests W7900 delivered 85 tok/s in total and Strix Halo delivered 46 tok/s. The benchmark did not execute or grade generated code, so these figures do not compare coding ability."])]),
+    ),
+    "swift-1.5-qwen3.8-flash-next": dict(
+    hero=("w7900", "Strata", "GSQ-RCO IQ2_XS", 1), layout="data",
+    zh=dict(title="Swift 1.5：IQ2_XS 在 W7900 上单请求 76.8 tok/s，在 Strix Halo 上 42.1",
+        excerpt="比较的是同一份 Swift 权重，同用 Strata；普通版 Flash-Next 的成绩另列。",
+        lead=["同用 GSQ-RCO IQ2_XS，一张 W7900 跑 Swift 1.5 是 76.8 tok/s，一台 Strix Halo 是 42.1 tok/s。这里不混入普通版 Flash-Next 或 Coder 的结果。"],
+        sections=[("换成并发负载", ["32 并发时，W7900 合计 99 tok/s，Strix Halo 合计 48 tok/s。本次快照没有 Swift 在 R9700 上的实测值。"])]),
+    en=dict(title="Swift 1.5: IQ2_XS decodes one request at 76.8 tok/s on W7900 and 42.1 on Strix Halo",
+        excerpt="Both setups use the same Swift weights and Strata engine. Base Flash-Next results are reported separately.",
+        lead=["With GSQ-RCO IQ2_XS, Swift 1.5 delivered 76.8 tok/s on one W7900 and 42.1 tok/s on Strix Halo. These figures exclude base Flash-Next and Coder weights."],
+        sections=[("Under concurrent load", ["At 32 concurrent requests the totals were 99 tok/s on W7900 and 48 tok/s on Strix Halo. This snapshot has no Swift measurement on R9700."])]),
+    ),
     "qwen3-4b": dict(
         hero=("r9700", "llama.cpp", "Q4_K_M", 1),
         alt=[("r9700", "vLLM", "BF16", 1)],
@@ -251,15 +306,15 @@ STORIES = {
         alt=[("r9700", "llama.cpp", "UD-Q4_K_M", 1)],
         layout="compare",
         zh=dict(
-            title="Qwen3.6-35B-A3B 怎么部署最快？我们在三种 AMD 显卡上试了 20 种组合",
-            excerpt="BF16、Q8_0、4 比特、AWQ、Quark、AutoRound，vLLM 和 llama.cpp，单卡到四卡。20 组实测后的选型建议和一键命令。",
+            title="Qwen3.6-35B-A3B：一张 R9700 上，单请求选 Strata，32 并发选 vLLM",
+            excerpt="Strata 单请求 158.8 tok/s；vLLM 的 AWQ-4bit 配方在 32 并发时合计 384 tok/s。两项成绩来自不同权重。",
             lead=[
-                "Qwen3.6-35B-A3B 是榜单上部署组合最多的模型：两个引擎、六种权重格式、一到四张卡，一共 20 组实测。",
-                "如果你只有一张 R9700，答案是 vLLM 跑 AWQ-4bit：单请求 69.7 tok/s，32 并发 384 tok/s，两项都比同卡 llama.cpp 好。其他硬件的答案不同，下面逐一说。",
+                "同一张 R9700 跑 Qwen3.6-35B-A3B，单请求最快的配置和同时服务多人时最快的配置并不相同。",
+                "Strata 加载 UD-Q4_K_XL，单请求是 158.8 tok/s，32 并发合计 162 tok/s。vLLM 加载 AWQ-4bit，分别为 69.7 和 384 tok/s。这里比较的是整套配置，没有单独测引擎的贡献。",
             ],
             sections=[
                 ("每张卡的最佳组合", [
-                    "R9700 单卡：vLLM AWQ-4bit，69.7 tok/s，32 并发 384。四张卡跑 vLLM BF16，单请求 96.8 tok/s，32 并发 827，是这个模型的最高成绩。",
+                    "如果要在多张 R9700 上服务多人，四卡 vLLM BF16 的 32 并发总吞吐是 827 tok/s；单请求是 96.8 tok/s。增加卡数改善了这套配置的总吞吐，但单请求仍低于上面的单卡 Strata 配方。",
                     "Strix Halo：单人用选 llama.cpp UD-Q4_K_M，49.3 tok/s；要并发选 vLLM 的 Intel INT4 AutoRound，32 并发 189。",
                     "W7900 单卡：单人用选 llama.cpp UD-Q4_K_M，76.3 tok/s；要并发选 vLLM Quark W8A8-INT8，32 并发 444（AWQ-4bit 是 373）。两张卡跑 vLLM BF16，单请求 90.2 tok/s，32 并发 656。",
                 ]),
@@ -267,15 +322,15 @@ STORIES = {
             tips=["AWQ 和 Quark 权重来自第三方量化，不是 Qwen 官方发布，下载前看一下模型卡。"],
         ),
         en=dict(
-            title="What's the fastest way to deploy Qwen3.6-35B-A3B? We tried 20 setups on three AMD GPUs",
-            excerpt="BF16, Q8_0, 4-bit, AWQ, Quark, AutoRound; vLLM and llama.cpp; one to four cards. What to pick after 20 measured setups, with commands.",
+            title="Qwen3.6-35B-A3B on one R9700: Strata for one request, vLLM for 32",
+            excerpt="Strata delivered 158.8 tok/s for one request; vLLM with AWQ-4bit delivered 384 tok/s in total at 32. The two setups use different weights.",
             lead=[
-                "Qwen3.6-35B-A3B has more measured setups than any other model on the board: two engines, six weight formats, one to four cards, 20 in all.",
-                "With one R9700, the answer is vLLM with AWQ-4bit: 69.7 tok/s for one request and 384 tok/s at 32, both better than llama.cpp on the same card. Other hardware has other answers, below.",
+                "On one R9700, the Qwen3.6-35B-A3B setup that led for one request was not the one that led under load.",
+                "Strata with UD-Q4_K_XL delivered 158.8 tok/s for one request and 162 tok/s in total at 32. With vLLM and AWQ-4bit those figures were 69.7 and 384 tok/s. This compares complete setups, not the engine in isolation.",
             ],
             sections=[
                 ("The best setup on each card", [
-                    "One R9700: vLLM AWQ-4bit, 69.7 tok/s, 384 at 32. Four cards with vLLM BF16 reach 96.8 tok/s for one request and 827 at 32, the best result for this model.",
+                    "For a shared service on four R9700s, vLLM with BF16 delivered 827 tok/s at 32 requests and 96.8 tok/s for one. The four-card setup leads under load, but not for a single request against the Strata setup above.",
                     "Strix Halo: for one user, llama.cpp UD-Q4_K_M at 49.3 tok/s; for concurrency, vLLM with Intel's INT4 AutoRound, 189 at 32.",
                     "One W7900: for one user, llama.cpp UD-Q4_K_M at 76.3 tok/s; for concurrency, vLLM Quark W8A8-INT8 with 444 at 32 (AWQ-4bit gives 373). Two cards with vLLM BF16 reach 90.2 tok/s for one request and 656 at 32.",
                 ]),
@@ -321,40 +376,40 @@ STORIES = {
         ),
     ),
     "qwen3.8-flash-next": dict(
-        hero=("strix", "llama.cpp", "UD-Q3_K_XL", 1),
+        hero=("r9700", "llama.cpp", "UD-Q3_K_XL", 2),
         alt=[("r9700", "llama.cpp", "UD-Q3_K_XL", 4)],
         layout="data",
         zh=dict(
-            title="Qwen3.8-Flash-Next：四张显卡 30.4 tok/s，一台 Strix Halo 迷你主机 20.8",
-            excerpt="大型 MoE 模型，一般要多卡。Strix Halo 靠 128GB 统一内存单机跑起来，单请求 20.8 tok/s。",
+            title="Qwen3.8-Flash-Next 不开投机：R9700 双卡 29.4 tok/s，四卡 30.4",
+            excerpt="同一份 UD-Q3_K_XL 权重，双卡把部分专家权重留在主机内存。单请求吞吐接近四卡，但多人使用时还得看首 token 等多久。",
             lead=[
-                "Qwen3.8-Flash-Next 是一个大型 MoE 模型。我们在独立显卡上测它时，R9700 和 W7900 都用了四张卡。",
-                "Strix Halo 是另一条路：一台迷你主机、一块集成显卡，单请求 20.8 tok/s。四张 R9700 是 30.4 tok/s，快一些，但成本、功耗和体积都不在一个量级。",
+                "两张 R9700 能不能跑下 Qwen3.8-Flash-Next？能，但 UD-Q3_K_XL 装不全在显存里。双卡配方让 llama.cpp 自动安排权重，部分 MoE 专家留在主机内存。",
+                "同一份权重、同一版 llama.cpp，都不开投机解码。按榜单的单请求口径，双卡为 29.4 tok/s，四卡为 30.4 tok/s。这是两次实测，不是只改变卡数的受控实验。",
             ],
             sections=[
-                ("一台盒子对四张卡", [
-                    "单请求：R9700 四卡 30.4，W7900 四卡 30.3，Strix Halo 20.8 tok/s。",
-                    "并发：W7900 四卡 32 并发 111 tok/s，R9700 四卡 63，Strix Halo 48。要同时服务多人，W7900 四卡更稳。",
-                    "W7900 上还测了 UD-Q4_K_XL：单请求 29.0 tok/s，和 3 比特几乎一样。4 比特量化损失更小，显存够就选它。",
+                ("双卡的限制先体现在等待时间", [
+                    "从 4 并发加到 16 并发，双卡总吞吐几乎没变，都是 64.1 tok/s。到 32 并发是 75.0 tok/s，但这时平均要等 19.7 秒才出第一个 token。给多人提供交互服务，不能只看总吞吐。",
+                    "四卡在 16 并发时合计 80.2 tok/s，到 32 并发反而降到 62.9 tok/s。不能从其中一个并发点推出双卡或四卡普遍更快。",
+                    "单张 R9700 的 Strata 配方也在表里：GSQ-RCO IQ2_XS 的单请求是 79.4 tok/s。它换了引擎和权重，实测记录没有独立确认投机解码状态，不能拿它计算同一配置的扩卡收益。",
                 ]),
             ],
-            tips=["Strix Halo 的配方用 --load-mode none 加载这个模型，照抄即可。"],
+            tips=["复现双卡实测时不要手动指定 -ngl；让 llama.cpp 按可用显存放置权重，并预留主机内存。"],
         ),
         en=dict(
-            title="Qwen3.8-Flash-Next: 30.4 tok/s on four GPUs, 20.8 on one Strix Halo mini PC",
-            excerpt="A large MoE model usually needs several cards. Strix Halo runs it on one box with 128GB of unified memory, at 20.8 tok/s for one request.",
+            title="Qwen3.8-Flash-Next without speculative decoding: 29.4 tok/s on two R9700s, 30.4 on four",
+            excerpt="With the same UD-Q3_K_XL weights, the two-card setup keeps some experts in system RAM. Single-request throughput is close to four cards; under load, first-token latency matters too.",
             lead=[
-                "Qwen3.8-Flash-Next is a large MoE model. On discrete cards we measured it with four R9700 or four W7900 cards.",
-                "Strix Halo is the other route: one mini PC, one integrated GPU, 20.8 tok/s for one request. Four R9700 cards give 30.4 tok/s, a bit faster, at a very different cost, power draw and size.",
+                "Can two R9700s run Qwen3.8-Flash-Next? Yes, but UD-Q3_K_XL does not fit entirely in VRAM. The two-card recipe lets llama.cpp place the weights automatically, leaving some MoE experts in host RAM.",
+                "Both runs used the same weights and llama.cpp build, without speculative decoding. On the leaderboard's single-request metric, two cards delivered 29.4 tok/s and four delivered 30.4 tok/s. These are separate measurements, not a controlled card-count experiment.",
             ],
             sections=[
-                ("One box against four cards", [
-                    "One request: four R9700 30.4, four W7900 30.3, Strix Halo 20.8 tok/s.",
-                    "Concurrency: four W7900 cards give 111 tok/s at 32, four R9700 63, Strix Halo 48. For many users at once, four W7900 cards hold up best.",
-                    "W7900 also ran UD-Q4_K_XL: 29.0 tok/s for one request, almost the same as 3-bit. 4-bit loses less to quantization, so pick it if memory allows.",
+                ("Where two cards make users wait", [
+                    "With 4 requests and again with 16, total throughput on two cards rounded to 64.1 tok/s. At 32 it reached 75.0 tok/s, but the first token took 19.7 seconds on average. Total throughput alone is not a good guide for an interactive service.",
+                    "Four cards delivered 80.2 tok/s in total at 16 requests, falling to 62.9 tok/s at 32. Neither concurrency point establishes that two or four cards are generally faster.",
+                    "The table also includes Strata on one R9700: GSQ-RCO IQ2_XS delivered 79.4 tok/s for one request. The engine and weights are different, and the record does not independently confirm the speculative decoding setting. This is not a card-scaling comparison.",
                 ]),
             ],
-            tips=["The Strix Halo recipe loads this model with --load-mode none; keep it."],
+            tips=["To reproduce the two-card run, do not set -ngl manually. Let llama.cpp fit the weights to available VRAM and leave headroom in host RAM."],
         ),
     ),
     "diffusiongemma-26b-a4b": dict(

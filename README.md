@@ -106,13 +106,17 @@ src/
 
 ## Blog posts generated from the bundle
 
-The model and engine posts are generated, in English and Chinese, from the radeonrun bundle. Rerun after the bundle changes:
+The model and engine posts are generated in English and Chinese. Use the exact bundle intended for the leaderboard, not a second download from a moving branch. From the website root, with `RADEONRUN_BUNDLE_URL` pointing to that release snapshot:
 
 ```bash
-python3 scripts/gen-blog-posts.py public/data/bundle.json > src/lib/blogModels.tsx
+export RADEONRUN_BUNDLE_URL=/absolute/path/to/bundle-snapshot.json
+node scripts/fetch-bundle.mjs && \
+  python3 scripts/gen-blog-posts.py public/data/bundle.json > src/lib/blogModels.tsx.tmp && \
+  mv src/lib/blogModels.tsx.tmp src/lib/blogModels.tsx && \
+  pnpm run build
 ```
 
-Hand-written notes in the script (`NOTES`, `NOTES_ZH`, `ENGINE_NOTES`, `ENGINE_NOTES_ZH`) may only use numbers that are in the bundle; the script checks this and stops otherwise.
+The generator reports unknown model IDs rather than omitting results. Register distinct model variants in `scripts/gen-blog-posts.py` and add their bilingual stories in `scripts/blog_stories.py`. The generator checks measurements and bilingual numeric consistency before rendering. Strata examples link their recipe commands to the configuration revision recorded in the bundle; a GGUF filename does not imply llama.cpp. Before publishing, compare the rendered table for each changed configuration with the leaderboard, including GPU count, quantization and concurrency.
 
 ## License
 

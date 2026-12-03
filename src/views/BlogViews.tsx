@@ -28,7 +28,7 @@ function readTime(lang: Lang, minutes: number): string {
 const DEVICE_NAMES = HARDWARE.map((h) => h.short);
 // Engine tags written by the generator; "vLLM (main)" is the upstream build
 // used for DiffusionGemma.
-const ENGINE_NAMES = ["vLLM", "vLLM (main)", "llama.cpp"];
+const ENGINE_NAMES = ["vLLM", "vLLM (main)", "llama.cpp", "Strata"];
 
 function toListItem(p: BlogPost): BlogListItem {
   return {

@@ -21,13 +21,11 @@ import re
 import shlex
 import sys
 
-POST_DATE = "2026-11-28"
-
 DEVICES = ["r9700", "strix", "w7900"]  # site tab order
 DEV = {"strix": "Strix Halo", "r9700": "R9700", "w7900": "W7900"}
 DEV_LONG = {"strix": "Strix Halo (Radeon 8060S)", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
 DEV_LONG_ZH = {"strix": "Radeon 8060S（Strix Halo）", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
-ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)"}
+ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata"}
 FULL = ("BF16", "F16")
 
 # slug, display name, regex on model id + source, one-line description (no numbers beyond the name)
@@ -40,7 +38,12 @@ MODELS = [
     ("qwen3.6-27b", "Qwen3.6-27B", r"qwen3\.6-27b", "a dense 27B model from Qwen3.6"),
     ("qwen3.6-35b-a3b", "Qwen3.6-35B-A3B", r"qwen3\.6-35b-a3b", "a mixture-of-experts model from Qwen3.6 with 35B total and about 3B active parameters"),
     ("qwen3.8-27b", "Qwen3.8-27B", r"qwen3\.8-27b", "a dense 27B model from Qwen3.8"),
-    ("qwen3.8-flash-next", "Qwen3.8-Flash-Next", r"qwen3\.8-flash-next", "a large mixture-of-experts model from Qwen3.8"),
+    ("qwen3.8-flash-next", "Qwen3.8-Flash-Next", r"^qwen3\.8-flash-next(?!-coder)", "a large mixture-of-experts model from Qwen3.8"),
+    ("qwen3.8-flash-next-coder", "Qwen3.8-Flash-Next-Coder", r"^qwen3\.8-flash-next-coder", "the Coder weights tested with Strata"),
+    ("swift-1.5-qwen3.8-flash-next", "Swift 1.5 (Qwen3.8-Flash-Next)", r"^swift-1\.5-qwen3\.8-flash-next", "the Swift weights based on Qwen Flash-Next"),
+    ("hy4-flash", "Tencent Hy4-Flash", r"hy4-flash", "Tencent's Hy4-Flash model"),
+    ("inkling-2-mini", "Inkling-2-Mini", r"inkling-2-mini", "the Mini model tested with Strata SQ and Unsloth GGUF weights"),
+    ("ornith-1.5-35b-a3b", "Ornith-1.5-35B-A3B", r"ornith-1\.5-35b-a3b", "the Ornith model tested with the Q4_K_M weights"),
     ("diffusiongemma-26b-a4b", "DiffusionGemma-26B-A4B", r"diffusiongemma", "Google's diffusion language model built on the Gemma 4 26B-A4B mixture-of-experts architecture"),
     ("gemma-4-26b-a4b", "Gemma-4-26B-A4B", r"gemma-4-26b", "Google's Gemma 4 mixture-of-experts model with 26B total and about 4B active parameters"),
     ("gemma-4-31b", "Gemma-4-31B", r"gemma-4-31b", "Google's dense 31B Gemma 4 model"),
@@ -77,6 +80,11 @@ MODEL_ZH = {
     "qwen3.6-35b-a3b": "Qwen3.6 的 MoE 模型，总参数 35B，激活约 3B",
     "qwen3.8-27b": "Qwen3.8 的 27B 稠密模型",
     "qwen3.8-flash-next": "Qwen3.8 的大型 MoE 模型",
+    "qwen3.8-flash-next-coder": "用 Strata 测试的 Coder 权重",
+    "swift-1.5-qwen3.8-flash-next": "基于 Qwen Flash-Next 的 Swift 权重",
+    "hy4-flash": "腾讯的 Hy4-Flash 模型",
+    "inkling-2-mini": "分别用 Strata SQ 和 Unsloth GGUF 权重测试的 Mini 模型",
+    "ornith-1.5-35b-a3b": "使用 Q4_K_M 权重测试的 Ornith 模型",
     "diffusiongemma-26b-a4b": "Google 基于 Gemma 4 26B-A4B MoE 架构做的扩散语言模型",
     "gemma-4-26b-a4b": "Google Gemma 4 的 MoE 模型，总参数 26B，激活约 4B",
     "gemma-4-31b": "Google Gemma 4 的 31B 稠密模型",
@@ -119,12 +127,14 @@ def gpu_count(r):
 def load(path):
     bundle = json.load(open(path))
     rows = []
+    unmatched = set()
     for dev, recs in bundle["records"].items():
         for r in recs:
             key = (r["model"].get("id") or r["recipe"]["name"]).lower() + " " + (r["model"].get("source") or "").lower()
             m = next((m for m in MODELS if re.search(m[2], key)), None)
             if not m:
-                raise SystemExit(f"no model group for {key}")
+                unmatched.add(key)
+                continue
             pts = {p["concurrency"]: p for p in r["data"].get("measurements", []) if p.get("depth", 0) == 0}
             meth = (r["data"].get("methodology") or {}).get("version")
             rows.append(dict(
@@ -134,8 +144,10 @@ def load(path):
                 curve={c: p["decode_toks_per_s"] for c, p in sorted(pts.items())},
                 ttft=pts.get(1, {}).get("ttft_ms") if meth == 2 else None,
                 month=r["data"].get("generated_at", "")[:7],
-                rec=r,
+                rec=r, config_revision=bundle["commit"], snapshot_date=bundle["generated_at"][:10],
             ))
+    if unmatched:
+        raise SystemExit("no model group for:\n" + "\n".join(sorted(unmatched)))
     return bundle, rows
 
 
@@ -160,8 +172,8 @@ def cfg(x, with_dev=True, zh=False):
 
 def month(m, zh=False):
     if zh:
-        return {"2026-07": "2026 年 7 月", "2026-11": "2026 年 11 月"}.get(m, m)
-    return {"2026-07": "Jul 2026", "2026-11": "Nov 2026"}.get(m, m)
+        return {"2026-07": "2026 年 7 月", "2026-11": "2026 年 11 月", "2026-12": "2026 年 12 月"}.get(m, m)
+    return {"2026-07": "Jul 2026", "2026-11": "Nov 2026", "2026-12": "Dec 2026"}.get(m, m)
 
 
 def sort_key(x):
@@ -268,13 +280,13 @@ def auto_points(xs, zh=False):
 
 METHOD = [
     "How we measure: llama-benchy sends streaming requests with a 512-token prompt and 128 generated tokens to the server's OpenAI-compatible endpoint, at 1, 4, 16 and 32 concurrent requests. Each point is the median of three runs after a warm-up. Prompts are text only.",
-    "\u201c1 request\u201d is the decode speed one user sees. \u201c32 requests\u201d is the combined decode rate of all 32. TTFT is the time to the first token for a single request. Some July 2026 runs (Strix Halo and part of R9700) used an earlier version of the harness, whose prompts could partly hit the prefix cache, so their TTFT is not shown.",
-    "R9700 numbers are the best of the runs we made with the same image and command. All numbers are on the leaderboard, and every row's engine image and full command are on the device's Recipes page.",
+    "Both throughput columns divide the total output tokens by elapsed wall time, including the wait for the first token. At 32 requests this is the total across all users, not a per-user streaming rate. TTFT is time to first token for one request. Some July 2026 runs used an earlier prompt policy, so their TTFT is not shown.",
+    "The leaderboard links each result to its device, weights and launch recipe. Compare like configurations; a change in both engine and quantization does not isolate the effect of either one.",
 ]
 METHOD_ZH = [
     "用 llama-benchy 向服务的 OpenAI 兼容接口发流式请求：提示词 512 个 token，生成 128 个 token，并发数分别为 1、4、16 和 32。每个测点先预热，再取三次运行的中位数。提示词均为纯文本。",
-    "\u201c单请求\u201d是一个用户实际看到的解码速度；\u201c32 并发\u201d是 32 个请求合计的解码速度。TTFT 即首 token 时延，是单请求时等到第一个 token 的时间。2026 年 7 月的部分结果（Strix Halo 和一部分 R9700）用的是早期版本的测试工具，提示词可能部分命中前缀缓存，所以不列 TTFT。",
-    "R9700 的数字取同一镜像、同一命令多次运行中最好的一次。所有数字都能在榜单上查到，每一行用的引擎镜像和完整命令都在对应设备的“部署配方”页上。",
+    "两列吞吐都是输出 token 总数除以实际耗时，包含等首个 token 的时间。32 并发是所有用户合计的吞吐，不是每人看到的流式出字速度。TTFT 指单请求的首 token 时延。2026 年 7 月的部分实测用了旧的提示词策略，因此不列 TTFT。",
+    "每条实测用的设备、权重和启动配方都可以在榜单上查到。比较时先对齐配置：如果引擎和量化都换了，就无法把差异单独归因于其中一个。",
 ]
 
 
@@ -337,7 +349,7 @@ def image_of(x):
 
 def runnable(x):
     """Public image, or llama.cpp we can tell people to build from source."""
-    return bool(image_of(x)) or (x["engine"] == "llama.cpp" and x["rec"]["launch"].get("image_commit"))
+    return x["engine"] == "Strata" or bool(image_of(x)) or (x["engine"] == "llama.cpp" and x["rec"]["launch"].get("image_commit"))
 
 
 def parse_launch(x):
@@ -490,8 +502,25 @@ def where(x, zh):
     return f"{DEV[x['dev']]}{'' if x['gpus'] == 1 else ' x' + str(x['gpus'])}, {x['engine']}, {x['quant']}"
 
 
+def strata_recipe(x):
+    recipe = x["rec"]["file"].rsplit("/", 1)[-1].removesuffix(".json")
+    device = "halo" if x["dev"] == "strix" else x["dev"]
+    return f"./run-recipe.py {shlex.quote(recipe)} --device {device}"
+
+
 def tutorial(x, slug, zh, title=None):
     """Download, start, call: the full path for one measured deployment."""
+    if x["engine"] == "Strata":
+        command = strata_recipe(x)
+        return [h2(title or ("复现这组 Strata 实测" if zh else "Reproduce the Strata measurement")),
+                p(where(x, zh)),
+                p("在装有 ROCm 驱动、Docker 和 Python 3（含 PyYAML）的 Linux 机器上，在空闲目录取对应版本的配方。--print 只显示启动命令，不会加载模型。" if zh else
+                  "On a Linux machine with the ROCm driver, Docker and Python 3 with PyYAML, check out the recorded recipe in a fresh directory. --print displays the launch command without loading the model."),
+                pre("git clone https://github.com/radeon-arena/radeonrun.git\ncd radeonrun\n"
+                    f"git checkout {x['config_revision']}\n{command} --print"),
+                p("确认显卡空闲、宿主机有足够内存和权重存储空间后，在同一目录运行基准。" if zh else
+                  "Check that the GPU is free and the host has enough RAM and disk space for the weights. Then run the benchmark from the same directory."),
+                pre(f'MODELS_DIR="$HOME/models" {command} \\\n  --benchmark benchmarking/halo-arena-v1.yaml --out /tmp/strata-benchmark.json --cleanup')]
     out = []
     src_build = not image_of(x)
     if zh:
@@ -544,8 +573,8 @@ def tutorial(x, slug, zh, title=None):
 def other_cards(xs, hero, alts, slug, zh):
     shown = {id(hero)} | {id(a) for a in alts}
     out = [h2("换一张卡" if zh else "On other cards")]
-    out.append(p("每张卡上单请求最快、而且能直接复现的那一行。下载命令同上，换成对应的文件即可。" if zh else
-                 "The fastest single-request setup on each card that you can reproduce directly. Download as above, with the matching file."))
+    out.append(p("下面选出其他设备上单请求最快且有复现步骤的配置。不同引擎可能使用不同的权重和镜像，请按各自的配方准备。" if zh else
+                 "These are the fastest single-request setups with reproduction steps on the other devices. Follow the matching recipe for each engine's weights and image."))
     n = 0
     for d in DEVICES:
         if d == hero["dev"]:
@@ -573,7 +602,11 @@ def other_cards(xs, hero, alts, slug, zh):
             line = f"{label}: {where(x, False)}, {f1(x['c1'])} tok/s for one request, {f0(x['c32'])} tok/s at 32."
             if best is not x:
                 line += f" (The fastest here is {where(best, False)} at {f1(best['c1'])} tok/s, but its image is not public yet.)"
-        out += [p(line), pre(build_cmd(x, zh) if not image_of(x) else docker_cmd(x, slug))]
+        if x["engine"] == "Strata":
+            out += [p(line), p("在对应版本的 radeonrun 目录中查看配方：" if zh else "From the matching radeonrun checkout, inspect the recipe:"),
+                pre(strata_recipe(x) + " --print")]
+        else:
+            out += [p(line), pre(build_cmd(x, zh) if not image_of(x) else docker_cmd(x, slug))]
         n += 1
     return out if n else []
 
@@ -645,8 +678,8 @@ def model_post(m, xs, rows_all, zh=False):
         tut += ta
     others = other_cards(xs, hero, alts, slug, zh)
     tbl = [h2("实测数据" if zh else "Measured results"),
-           p("加粗行是每张卡上单请求最快的配置。单请求是一个用户看到的生成速度；32 并发是 32 个请求同时进来时的合计速度；TTFT 是首 token 时延。" if zh else
-             "Bold rows are the fastest single-request setup on each card. 1 req is the speed one user sees; 32 req is the combined rate of 32 requests at once; TTFT is time to first token."),
+                     p("加粗行是每种设备上单请求吞吐最高的配置。32 并发列是所有请求合计的吞吐；TTFT 列是单请求的首 token 时延。" if zh else
+                         "Bold rows have the highest single-request throughput on each device. The 32-request column is total throughput; TTFT is time to first token for one request."),
            table(xs, zh)]
     tips = [h2("注意事项" if zh else "Things to watch"), ul(L.get("tips", []) + auto_tips(xs, hero, zh))]
     links = [(link(f"/{d}/recipes", zh), (f"{DEV[d]} 部署配方" if zh else f"{DEV[d]} recipes")) for d in devs]
@@ -668,51 +701,57 @@ def model_post(m, xs, rows_all, zh=False):
     else:
         body = lead + verdict(xs, zh) + tut + others + story + tbl + tips + nxt + method
     out = [f"  {{\n    slug: {js('model-' + slug)},\n    title: {js(L['title'])},",
-           f"    date: {js(POST_DATE)},\n    readingMinutes: {readmins(body, zh)},\n    tags: {js(tags)},\n    excerpt: {js(L['excerpt'])},",
+           f"    date: {js(hero['snapshot_date'])},\n    readingMinutes: {readmins(body, zh)},\n    tags: {js(tags)},\n    excerpt: {js(L['excerpt'])},",
            "    content: (\n      <>", *body, "      </>\n    ),\n  },"]
     return "\n".join(out)
 
 
 ENGINE_INTRO = {
+    "strata": ["The results include native SQ packs and GGUF files. Match the model variant, quantization and card before comparing a Strata row with another engine."],
     "vllm": [
         "vLLM runs on all three devices on the board. We use it for BF16 weights and for the quantized formats it supports on ROCm: AWQ, AMD Quark W8A8-INT8 and Intel AutoRound INT4. DiffusionGemma needs vLLM's main branch and is listed separately as vLLM (main).",
         "Every result is tied to a pinned image, never a moving tag; the image and full serve command for each row are on the device's Recipes page. On R9700 the servers use --attention-backend TRITON_ATTN.",
     ],
     "llamacpp": [
-        "llama.cpp with the ROCm/HIP backend runs every GGUF result on the board, on all three devices. A typical server here is llama-server -ngl 999 -fa on -c 32768 -np 32: all layers on the GPU, flash attention on, 32 parallel slots sharing a 32K context. Multi-GPU runs split the layers across cards. On Strix Halo the largest models load with --no-mmap or --load-mode none, as their recipes show.",
+        "llama.cpp runs GGUF on all three devices with the ROCm/HIP backend. Some recipes request full GPU offload with -ngl 999; others keep expert weights in system RAM. Strata also supports GGUF, so the file format alone does not identify the engine.",
         "Every result is tied to a pinned image, never a moving tag. The Strix Halo models measured in July used an older llama.cpp build than the models added in November, so compare across those two groups with care. Each row's image and command are on the device's Recipes page.",
     ],
 }
 ENGINE_INTRO_ZH = {
+    "strata": ["这些结果既有原生 SQ 权重包，也有 GGUF。比较 Strata 和其他引擎时，先对齐模型版本、量化格式和卡数。"],
     "vllm": [
         "三台设备都测了 vLLM，用它跑 BF16 权重，以及它在 ROCm 上支持的量化格式：AWQ、AMD Quark W8A8-INT8 和 Intel AutoRound INT4。DiffusionGemma 需要 vLLM 的 main 分支，单独标成 vLLM (main)。",
         "每条结果都绑定固定版本的镜像，不用会变的标签；每一行的镜像和完整启动命令都在对应设备的“部署配方”页上。R9700 上的服务加了 --attention-backend TRITON_ATTN。",
     ],
     "llamacpp": [
-        "榜单上所有 GGUF 结果都用 llama.cpp 的 ROCm/HIP 后端跑，三台设备都有。典型的启动命令是 llama-server -ngl 999 -fa on -c 32768 -np 32：所有层放到 GPU 上，打开 flash attention，32 个并行槽位共用 32K 上下文。多卡运行时按层切到各张卡上。在 Strix Halo 上，最大的几个模型按配方加 --no-mmap 或 --load-mode none 加载。",
+        "三种设备都用 llama.cpp 的 ROCm/HIP 后端跑过 GGUF。有的配方用 -ngl 999 请求将所有层放入显存，有的配方将部分专家权重留在主机内存。Strata 也能读取 GGUF，只看文件格式不能判断用的是哪个引擎。",
         "每条结果都绑定固定版本的镜像，不用会变的标签。Strix Halo 上 7 月测的模型所用的 llama.cpp 版本，比 11 月新增模型所用的旧，跨这两批比较时要留意。每一行的镜像和命令都在对应设备的“部署配方”页上。",
     ],
 }
 ENGINE_NOTES = {
+    "strata": ["On Strix Halo with base Qwen3.8-Flash-Next and UD-IQ4_XS, one request reached 37.9 tok/s with Strata and 19.8 with llama.cpp. At 32 requests the total was 40 tok/s versus 48. The configuration that led for one request did not lead under load.",
+               "The runs measure throughput and latency, not answer quality. A fast result for a different weight pack does not establish an engine-only speedup or confirm speculative decoding."],
     "vllm": [
         "vLLM's advantage is concurrency. In every pairing below with the same weights, device and card count, vLLM delivered more total throughput at 32 requests than llama.cpp, often several times more.",
         "For a single request the picture is mixed: on Strix Halo, llama.cpp was faster for Qwen3.6-35B-A3B in BF16 (22.0 against 17.1 tok/s).",
         "Quantized vLLM formats did not always help on a single request. On R9700, Quark W8A8-INT8 for Qwen3.6-27B on two cards gave 11.8 tok/s against 20.8 for BF16 on two cards.",
     ],
     "llamacpp": [
-        "llama.cpp is the simplest way to fit a model: GGUF quantizations from 2-bit to BF16 all run with the same server, and the 100 GB-class models on the board only run here.",
+        "Different GGUF quantizations run with the same server. For a model that exceeds available VRAM, check the recipe's weight placement and allow for system RAM.",
         "Single-request speed follows the size of the weights, so quantization pays off directly. The table below shows the single-request decode rate of BF16 (or F16), Q8_0 and the 4-bit build for models that have all three on one card.",
         "Total throughput at 32 requests grows less than with vLLM, and in some setups it falls after a peak at 4 or 16 requests; the model posts list those cases.",
     ],
 }
 ENGINE_NOTES_ZH = {
+    "strata": ["同一台 Strix Halo 跑普通版 Qwen3.8-Flash-Next 的 UD-IQ4_XS，单请求时 Strata 是 37.9 tok/s，llama.cpp 是 19.8。到 32 并发，合计吞吐分别为 40 和 48 tok/s。单请求领先的配置，并发时不一定领先。",
+               "这些测试测速度和时延，不给回答质量打分。换一个权重包得到更高吞吐，不能证明差距都来自引擎，也不能据此判定开了投机解码。"],
     "vllm": [
         "vLLM 的长处在并发。下表里每一组权重、设备、卡数都相同的对比中，vLLM 在 32 并发时的总吞吐都高于 llama.cpp，常常高出好几倍。",
         "单请求则互有胜负：在 Strix Halo 上，Qwen3.6-35B-A3B 的 BF16 是 llama.cpp 更快（22.0 对 17.1 tok/s）。",
         "vLLM 的量化格式不一定能提高单请求速度。在 R9700 上，Qwen3.6-27B 用 Quark W8A8-INT8 双卡是 11.8 tok/s，BF16 双卡是 20.8。",
     ],
     "llamacpp": [
-        "要把模型塞进显存，llama.cpp 最省事：从 2 比特到 BF16 的 GGUF 量化都用同一个服务程序跑，榜单上 100 GB 级别的模型也只在这里跑。",
+        "不同量化格式的 GGUF 可以用同一个服务程序运行。如果模型超过显存容量，要看配方怎么放置权重，并给主机内存留出空间。",
         "单请求速度跟着权重大小走，所以量化的收益很直接。下表列出在一张卡上同时测了 BF16（或 F16）、Q8_0 和 4 比特版本的模型，各自的单请求解码速度。",
         "32 并发时的总吞吐增长不如 vLLM，有些配置在 4 或 16 并发到顶后反而下降；各模型的文章里列出了这些情况。",
     ],
@@ -720,18 +759,24 @@ ENGINE_NOTES_ZH = {
 
 
 def engine_post(key, rows_all, zh=False):
-    name = {"vllm": "vLLM", "llamacpp": "llama.cpp"}[key]
-    engines = ["vLLM", "vLLM (main)"] if key == "vllm" else ["llama.cpp"]
+    name = ENG[key]
+    engines = ["vLLM", "vLLM (main)"] if key == "vllm" else [name]
     xs = [x for x in rows_all if x["engine"] in engines]
     models = {x["slug"]: x for x in xs}
     devs = [d for d in DEVICES if any(x["dev"] == d for x in xs)]
     mname = {m[0]: m[1] for m in MODELS}
     hero_slug, hero_spec = ("qwen3-4b", ("r9700", "vLLM", "BF16", 1)) if key == "vllm" else ("qwen3-30b-a3b", ("strix", "llama.cpp", "Q4_K_M", 1))
+    if key == "strata":
+        hero_slug, hero_spec = "qwen3.8-flash-next", ("r9700", "Strata", "GSQ-RCO IQ2_XS", 1)
     hero = find([x for x in rows_all if x["slug"] == hero_slug], hero_spec)
     hname = mname[hero["slug"]]
     if zh:
         counts = "，".join(f"{DEV[d]} {sum(1 for x in xs if x['dev'] == d)} 组" for d in devs)
-        if key == "vllm":
+        if key == "strata":
+            title = f"Strata 在 Radeon 上的 {len(xs)} 组实测：单请求快，并发也快吗？"
+            excerpt = f"在 R9700 上用 GSQ-RCO IQ2_XS 跑 {hname}，单请求 {f1(hero['c1'])} tok/s。再看同权重的跨引擎对照。"
+            lead = [excerpt, f"共测了 {len(models)} 个模型及变体（{counts}）。表里把单请求与 32 并发分开列，方便按实际负载选配方。"]
+        elif key == "vllm":
             title = f"用 vLLM 在 AMD Radeon 上部署大模型：单卡 32 并发 {f0(hero['c32'])} tok/s，什么时候该选它"
             excerpt = f"一张 R9700 跑 {hname}，32 个请求同时进来总吞吐 {f0(hero['c32'])} tok/s。{len(xs)} 组实测告诉你 vLLM 在 AMD 显卡上怎么跑、什么时候比 llama.cpp 强。"
             lead = [f"想把本地模型做成一个能同时服务很多人的 API，vLLM 是首选。一张 R9700 跑 {hname}，32 个请求同时进来，总吞吐 {f0(hero['c32'])} tok/s。",
@@ -746,7 +791,11 @@ def engine_post(key, rows_all, zh=False):
         intro, notes, method = ENGINE_INTRO_ZH[key], ENGINE_NOTES_ZH[key], METHOD_ZH
     else:
         counts = "; ".join(f"{DEV[d]} {sum(1 for x in xs if x['dev'] == d)}" for d in devs)
-        if key == "vllm":
+        if key == "strata":
+            title = f"Strata on Radeon: does the fastest setup for one request still lead under load? {len(xs)} measurements"
+            excerpt = f"On R9700, {hname} with GSQ-RCO IQ2_XS delivered {f1(hero['c1'])} tok/s for one request. Compare that with a matched-weight example across engines."
+            lead = [excerpt, f"The results cover {len(models)} models and variants ({counts}). The table separates one request from total throughput at 32, so you can choose for your workload."]
+        elif key == "vllm":
             title = f"Serving LLMs with vLLM on AMD Radeon: {f0(hero['c32'])} tok/s at 32 requests on one card, and when to choose it"
             excerpt = f"One R9700 serves {hname} at {f0(hero['c32'])} tok/s with 32 requests in flight. {len(xs)} measured setups show how to run vLLM on AMD GPUs and when it beats llama.cpp."
             lead = [f"To turn a local model into an API that serves many people at once, vLLM is the first choice. One R9700 running {hname} delivers {f0(hero['c32'])} tok/s in total with 32 requests in flight.",
@@ -759,8 +808,8 @@ def engine_post(key, rows_all, zh=False):
         tags = ["Engine", name] + [DEV[d] for d in devs]
         h_run, h_see = "How we run it", "What we see"
         intro, notes, method = ENGINE_INTRO[key], ENGINE_NOTES[key], METHOD
-    out = [f"  {{\n    slug: {js('engine-' + ('vllm' if key == 'vllm' else 'llama-cpp'))},\n    title: {js(title)},",
-           f"    date: {js(POST_DATE)},\n    readingMinutes: 6,\n    tags: {js(tags)},\n    excerpt: {js(excerpt)},",
+    out = [f"  {{\n    slug: {js('engine-' + ('llama-cpp' if key == 'llamacpp' else key))},\n    title: {js(title)},",
+            f"    date: {js(hero['snapshot_date'])},\n    readingMinutes: 6,\n    tags: {js(tags)},\n    excerpt: {js(excerpt)},",
            "    content: (\n      <>",
            f"      <Lead>{text(lead[0])}</Lead>",
            f"      <P>{text(lead[1])}</P>",
@@ -788,7 +837,7 @@ def engine_post(key, rows_all, zh=False):
         out += [f"      <H2>{h2}</H2>", f"      <P>{text(p)}</P>",
                 "      <Table\n        head={" + js(head) + "}\n        numericFrom={3}\n        rows={[\n"
                 + ",\n".join("        [" + ", ".join(js(c) for c in r) + "]" for r in pairs) + ",\n        ]}\n      />"]
-    else:
+    elif key == "llamacpp":
         qrows = []
         for s in [m[0] for m in MODELS]:
             for d in DEVICES:
@@ -901,6 +950,7 @@ def main():
         print(f"export const ENGINE_POSTS{suffix}: BlogPost[] = [")
         print(engine_post("vllm", rows_all, zh))
         print(engine_post("llamacpp", rows_all, zh))
+        print(engine_post("strata", rows_all, zh))
         print("];\n")
         print(f"export const MODEL_POSTS{suffix}: BlogPost[] = [")
         for m in MODELS:
