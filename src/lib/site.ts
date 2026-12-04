@@ -14,8 +14,12 @@ export const SITE = {
   forum: "https://community.amd.com/t5/rocm/ct-p/amd-rocm",
   developer: "https://community.amd.com/t5/developers/ct-p/developers",
   // Chinese pages link the AMD China developer site instead of the global community.
-  developerZh: "https://developer.amd.com.cn/",
-  cloud: "https://radeon.anruicloud.com/",
+  // Links into China ADP and Radeon Cloud carry our channel code: the ADP site stores
+  // `source` from any page and uses it as the channel when the visitor registers.
+  developerZh: "https://developer.amd.com.cn/?source=bjOVsdlfc",
+  // Radeon Cloud signs in through ADP and does not forward `source` itself, so the
+  // button enters through the ADP sign-in with the channel code and returns to Radeon Cloud.
+  cloud: "https://developer.amd.com.cn/login?source=bjOVsdlfc&returnUrl=https%3A%2F%2Fradeon.anruicloud.com%2F",
 };
 
 // Public API of the AMD GPU Support Agent (served by the A2A sidecar on this domain).
