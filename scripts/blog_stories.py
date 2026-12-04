@@ -17,6 +17,41 @@ ALLOWED_FACTS = {"32", "48", "60", "100", "128", "512", "2304", "8000", "8192", 
     "2.5", "2.6", "3.0", "3.1", "3.5", "3.6", "3.8", "4.2", "4.7", "5.3"}
 
 STORIES = {
+    "qwen4-35b-a3b": dict(
+    hero=("w7900", "llama.cpp", "UD-Q4_K_M", 1), layout="data",
+    zh=dict(title="Qwen4-35B-A3B 首日上 Radeon：只有 llama.cpp 能跑，一张 W7900 单请求 53.8 tok/s",
+        excerpt="Strix Halo、W7900、R9700 都用 llama.cpp 跑通了；Strata、vLLM、SGLang 首日在这三种设备上还跑不了。",
+        lead=["Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata。能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。",
+              "单请求时，一张 W7900 跑 UD-Q4_K_M 是 53.8 tok/s，两张 R9700 是 52.9，Strix Halo 是 35.2。"],
+        sections=[
+            ("其他引擎首日的情况", [
+                "Strata：最新发布版还不支持 Qwen4。",
+                "vLLM：官方 ROCm 镜像在 Strix Halo 上能加载 FP8 权重，启动编译后报 device kernel image is invalid，镜像里有的内核没有 gfx1151 版本。镜像说明只验证了 Instinct MI350X/MI355X，W7900 和 R9700 没有再试。",
+                "SGLang：官方 AMD 镜像只提供 MI350X/MI355X 版本。"]),
+            ("8 位几乎不慢，一张 W7900 就够", [
+                "Strix Halo 上 Q8_0 单请求 33.0 tok/s，UD-Q4_K_M 是 35.2；32 并发合计分别为 118 和 129 tok/s。每个 token 只激活约 3B 参数，量化位宽对速度影响不大。这次没有测回答质量。",
+                "W7900 单卡 UD-Q4_K_M 单请求 53.8 tok/s，双卡 Q8_0 是 49.9；32 并发时双卡合计 236，单卡 211。只服务自己，一张卡就够。"]),
+            ("还没弄清楚的", [
+                "两张 R9700 在 32 并发时合计 145 tok/s，低于 16 并发的 186，原因还在查。"]),
+        ],
+        tips=["llama.cpp 要用合入 Qwen4 支持之后的版本，我们用的提交是 59b7165。"]),
+    en=dict(title="Qwen4-35B-A3B on Radeon on day one: only llama.cpp runs it, 53.8 tok/s on one W7900",
+        excerpt="llama.cpp ran it on Strix Halo, W7900 and R9700. Strata, vLLM and SGLang did not run on these devices on day one.",
+        lead=["On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700. Only llama.cpp ran it; it had merged Qwen4 support the day before.",
+              "For one request, one W7900 with UD-Q4_K_M delivered 53.8 tok/s, two R9700s 52.9 and Strix Halo 35.2."],
+        sections=[
+            ("The other engines on day one", [
+                "Strata: the latest release does not support Qwen4 yet.",
+                "vLLM: the official ROCm image loads the FP8 weights on Strix Halo, then fails after compilation with device kernel image is invalid; some kernels in the image have no gfx1151 build. The image notes only cover Instinct MI350X/MI355X, so we did not try W7900 or R9700.",
+                "SGLang: the official AMD image is for MI350X/MI355X only."]),
+            ("8-bit costs little, and one W7900 is enough", [
+                "On Strix Halo, Q8_0 delivered 33.0 tok/s for one request and UD-Q4_K_M 35.2; at 32 requests the totals were 118 and 129 tok/s. Only about 3B parameters are active per token, so bit width barely moves speed. These runs did not test answer quality.",
+                "One W7900 with UD-Q4_K_M delivered 53.8 tok/s for one request; two with Q8_0 delivered 49.9. At 32 requests two cards reached 236 in total and one card 211. For a single user, one card is enough."]),
+            ("What we have not explained yet", [
+                "Two R9700s delivered 145 tok/s in total at 32 requests, less than 186 at 16. We are still looking into why."]),
+        ],
+        tips=["llama.cpp needs a build that includes Qwen4 support; we used commit 59b7165."]),
+    ),
     "hy4-flash": dict(
     hero=("strix", "Strata", "SQ-96", 1), layout="compare",
     zh=dict(title="腾讯 Hy4-Flash：同一份 SQ-96 权重在三种 Radeon 设备上有多快？",

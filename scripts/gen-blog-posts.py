@@ -41,6 +41,7 @@ MODELS = [
     ("qwen3.8-flash-next", "Qwen3.8-Flash-Next", r"^qwen3\.8-flash-next(?!-coder)", "a large mixture-of-experts model from Qwen3.8"),
     ("qwen3.8-flash-next-coder", "Qwen3.8-Flash-Next-Coder", r"^qwen3\.8-flash-next-coder", "the Coder weights tested with Strata"),
     ("swift-1.5-qwen3.8-flash-next", "Swift 1.5 (Qwen3.8-Flash-Next)", r"^swift-1\.5-qwen3\.8-flash-next", "the Swift weights based on Qwen Flash-Next"),
+    ("qwen4-35b-a3b", "Qwen4-35B-A3B", r"qwen4-35b-a3b", "the first open model of the Qwen4 family, a mixture-of-experts model with 35B total and about 3B active parameters"),
     ("hy4-flash", "Tencent Hy4-Flash", r"hy4-flash", "Tencent's Hy4-Flash model"),
     ("inkling-2-mini", "Inkling-2-Mini", r"inkling-2-mini", "the Mini model tested with Strata SQ and Unsloth GGUF weights"),
     ("ornith-1.5-35b-a3b", "Ornith-1.5-35B-A3B", r"ornith-1\.5-35b-a3b", "the Ornith model tested with the Q4_K_M weights"),
@@ -82,6 +83,7 @@ MODEL_ZH = {
     "qwen3.8-flash-next": "Qwen3.8 的大型 MoE 模型",
     "qwen3.8-flash-next-coder": "用 Strata 测试的 Coder 权重",
     "swift-1.5-qwen3.8-flash-next": "基于 Qwen Flash-Next 的 Swift 权重",
+    "qwen4-35b-a3b": "Qwen4 系列的第一款开源模型，MoE 架构，总参数 35B，激活约 3B",
     "hy4-flash": "腾讯的 Hy4-Flash 模型",
     "inkling-2-mini": "分别用 Strata SQ 和 Unsloth GGUF 权重测试的 Mini 模型",
     "ornith-1.5-35b-a3b": "使用 Q4_K_M 权重测试的 Ornith 模型",
@@ -341,9 +343,16 @@ def find(xs, spec):
     return hit[0]
 
 
+# Public images used only where no llama.cpp commit is recorded to build from (checked anonymous pull
+# on 2026-12-04); records that carry image_commit keep the source-build instructions.
+PUBLIC_IMAGES_NO_COMMIT = ("ghcr.io/radeon-arena/halo-llamacpp@",)
+
+
 def image_of(x):
     L = x["rec"]["launch"]
     img = L.get("image_resolved") or L.get("image") or ""
+    if img.startswith(PUBLIC_IMAGES_NO_COMMIT) and not L.get("image_commit"):
+        return img
     return img if img.startswith(PUBLIC_IMAGE_PREFIXES) else None
 
 
