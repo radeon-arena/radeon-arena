@@ -31,7 +31,7 @@ export function Footer({ lang }: { lang: Lang }) {
               )}
             </p>
             <div className="flex flex-wrap gap-2 text-sm">
-              <a href={SITE.developer} className="btn-ghost">{t(lang, "AMD Developer Community", "AMD 开发者社区")}</a>
+              <a href={lang === "zh" ? SITE.developerZh : SITE.developer} className="btn-ghost">{t(lang, "AMD Developer Community", "AMD 开发者社区")}</a>
               <a href={SITE.cloud} className="btn-ghost">Radeon Cloud</a>
               <a href={SITE.blog} className="btn-ghost">{t(lang, "ROCm Blog", "ROCm 博客")}</a>
             </div>

@@ -13,6 +13,8 @@ export const SITE = {
   community: "https://community.amd.com/t5/rocm/ct-p/amd-rocm",
   forum: "https://community.amd.com/t5/rocm/ct-p/amd-rocm",
   developer: "https://community.amd.com/t5/developers/ct-p/developers",
+  // Chinese pages link the AMD China developer site instead of the global community.
+  developerZh: "https://developer.amd.com.cn/",
   cloud: "https://radeon.anruicloud.com/",
 };
 
