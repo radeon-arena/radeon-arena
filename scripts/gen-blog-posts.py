@@ -25,7 +25,9 @@ DEVICES = ["r9700", "strix", "w7900"]  # site tab order
 DEV = {"strix": "Strix Halo", "r9700": "R9700", "w7900": "W7900"}
 DEV_LONG = {"strix": "Strix Halo (Radeon 8060S)", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
 DEV_LONG_ZH = {"strix": "Radeon 8060S（Strix Halo）", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
-ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata"}
+ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata", "radiance": "Radiance"}
+# Engines reproduced through a radeonrun recipe (their images are third-party and pinned there).
+RECIPE_ENGINES = ("Strata", "Radiance")
 FULL = ("BF16", "F16")
 
 # slug, display name, regex on model id + source, one-line description (no numbers beyond the name)
@@ -358,7 +360,7 @@ def image_of(x):
 
 def runnable(x):
     """Public image, or llama.cpp we can tell people to build from source."""
-    return x["engine"] == "Strata" or bool(image_of(x)) or (x["engine"] == "llama.cpp" and x["rec"]["launch"].get("image_commit"))
+    return x["engine"] in RECIPE_ENGINES or bool(image_of(x)) or (x["engine"] == "llama.cpp" and x["rec"]["launch"].get("image_commit"))
 
 
 def parse_launch(x):
@@ -519,9 +521,10 @@ def strata_recipe(x):
 
 def tutorial(x, slug, zh, title=None):
     """Download, start, call: the full path for one measured deployment."""
-    if x["engine"] == "Strata":
+    if x["engine"] in RECIPE_ENGINES:
         command = strata_recipe(x)
-        return [h2(title or ("复现这组 Strata 实测" if zh else "Reproduce the Strata measurement")),
+        eng = x["engine"]
+        return [h2(title or (f"复现这组 {eng} 实测" if zh else f"Reproduce the {eng} measurement")),
                 p(where(x, zh)),
                 p("在装有 ROCm 驱动、Docker 和 Python 3（含 PyYAML）的 Linux 机器上，在空闲目录取对应版本的配方。--print 只显示启动命令，不会加载模型。" if zh else
                   "On a Linux machine with the ROCm driver, Docker and Python 3 with PyYAML, check out the recorded recipe in a fresh directory. --print displays the launch command without loading the model."),
@@ -529,7 +532,7 @@ def tutorial(x, slug, zh, title=None):
                     f"git checkout {x['config_revision']}\n{command} --print"),
                 p("确认显卡空闲、宿主机有足够内存和权重存储空间后，在同一目录运行基准。" if zh else
                   "Check that the GPU is free and the host has enough RAM and disk space for the weights. Then run the benchmark from the same directory."),
-                pre(f'MODELS_DIR="$HOME/models" {command} \\\n  --benchmark benchmarking/halo-arena-v1.yaml --out /tmp/strata-benchmark.json --cleanup')]
+                pre(f'MODELS_DIR="$HOME/models" {command} \\\n  --benchmark benchmarking/halo-arena-v1.yaml --out /tmp/{eng.lower()}-benchmark.json --cleanup')]
     out = []
     src_build = not image_of(x)
     if zh:
@@ -611,7 +614,7 @@ def other_cards(xs, hero, alts, slug, zh):
             line = f"{label}: {where(x, False)}, {f1(x['c1'])} tok/s for one request, {f0(x['c32'])} tok/s at 32."
             if best is not x:
                 line += f" (The fastest here is {where(best, False)} at {f1(best['c1'])} tok/s, but its image is not public yet.)"
-        if x["engine"] == "Strata":
+        if x["engine"] in RECIPE_ENGINES:
             out += [p(line), p("在对应版本的 radeonrun 目录中查看配方：" if zh else "From the matching radeonrun checkout, inspect the recipe:"),
                 pre(strata_recipe(x) + " --print")]
         else:

@@ -97,8 +97,9 @@ function rowsFromBundle(bundle: Bundle): RawRun[] {
       const image = typeof launchAxis.image === "string" && launchAxis.image ? launchAxis.image : imageFromRecipe(device, typeof meta.image === "string" ? meta.image : undefined, metaContainer, recipeContainer, tag);
       const runtimeRaw = logicalRuntime(launchAxis.runtime, recipeContainer, metaContainer);
       const isStrata = runtimeRaw.includes("strata");
-      const engineName = isStrata ? "Strata" : runtimeRaw.includes("vllm") ? "vLLM" : "llama.cpp";
-      const engineSlug = isStrata ? "strata" : runtimeRaw.includes("vllm") ? "vllm" : "llamacpp-hip";
+      const isRadiance = runtimeRaw.includes("radiance");
+      const engineName = isStrata ? "Strata" : isRadiance ? "Radiance" : runtimeRaw.includes("vllm") ? "vLLM" : "llama.cpp";
+      const engineSlug = isStrata ? "strata" : isRadiance ? "radiance" : runtimeRaw.includes("vllm") ? "vllm" : "llamacpp-hip";
       const backend = typeof launchAxis.backend === "string" && launchAxis.backend
         ? launchAxis.backend
         : runtimeRaw.includes("vllm") ? "ROCm/HIP · TRITON_ATTN" : "ROCm/HIP";
