@@ -25,7 +25,7 @@ export function BlogList({ lang, posts, hardware }: { lang: Lang; posts: BlogLis
     for (const h of hardware) {
       if (posts.some((p) => p.hardware.includes(h))) list.push({ key: h, label: h, match: (p) => p.hardware.includes(h) });
     }
-    for (const e of ["vLLM", "llama.cpp", "Strata", "Radiance"]) {
+    for (const e of ["vLLM", "llama.cpp", "Strata", "Radiance", "SGLang"]) {
       // "vLLM (main)" is the upstream vLLM build; it counts as vLLM here.
       const match = (p: BlogListItem) => p.engines.some((x) => x === e || x.startsWith(`${e} `));
       if (posts.some(match)) list.push({ key: e, label: e, match });

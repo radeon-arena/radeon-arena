@@ -21,46 +21,54 @@ STORIES = {
     hero=("r9700", "Radiance", "IQ8R", 2), layout="data",
     zh=dict(title="Qwen4-35B-A3B 在 Radeon 上：两张 R9700 用 Radiance 单请求 187.4 tok/s，llama.cpp 三种设备都能跑",
         excerpt="两张 R9700 上 Radiance 跑 IQ8R 单请求 187.4 tok/s，同样两张卡 llama.cpp 跑 UD-Q4_K_M 是 52.4。llama.cpp 在 Strix Halo、W7900、R9700 上都能跑。",
-        lead=["Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata，当时能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。之后有读者推荐 Radiance，我们在两张 R9700 上补测了它。",
-              "单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2。"],
+        lead=["Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata，当时能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。之后有读者推荐 Radiance，我们在两张 R9700 上补测了它，又补测了社区维护的 SGLang RDNA4 版。",
+              "单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；SGLang RDNA4 版跑官方 FP8 权重是 64.0 和 365；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2。"],
         sections=[
             ("Radiance：两张 R9700", [
                 "Radiance 是只面向 AMD 显卡的开源推理服务，用 C++ 和 HIP 写成。我们用它的官方 Docker 镜像和作者发布的 Qwen4 IQ8R 权重包：8 位权重，包里带一个 DFlash2 草稿模型；两张卡张量并行，KV 缓存用 int8。",
                 "关闭投机解码时，单请求 187.4 tok/s，32 并发合计 945 tok/s。",
                 "打开 DFlash2 投机解码（引擎默认设置）时，单请求 590.4 tok/s，32 并发合计 1,503 tok/s。投机解码的速度取决于生成的内容，我们的压测用的是合成提示，换成真实对话结果会不同；和其他引擎比，请看关闭投机解码的那一行。",
                 "Radiance 这两组用 8 位权重，llama.cpp 那组用 4 位；这次只测速度，没有测回答质量。"]),
+            ("SGLang RDNA4 版：两张 R9700", [
+                "官方 SGLang 镜像不支持 R9700。社区项目 mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference 在 SGLang 上加了一批 RDNA4 补丁，并为 Qwen4 写好了启动参数。我们按它的 Dockerfile 构建镜像，加载 Qwen 官方 FP8 权重，两张卡张量并行，不开投机解码。",
+                "单请求 64.0 tok/s，32 并发合计 365 tok/s。同样两张卡上，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。",
+                "它的启动脚本把选卡参数同时写进两个控制可见显卡的环境变量，卡号不是从 0 开始时会报找不到设备。radeonrun 配方里已经处理了这个问题，按下面的步骤复现即可。"]),
             ("其他引擎首日的情况", [
                 "Strata：首日最新发布版还不支持 Qwen4。",
                 "vLLM：官方 ROCm 镜像在 Strix Halo 上能加载 FP8 权重，启动编译后报 device kernel image is invalid，镜像里有的内核没有 gfx1151 版本。镜像说明只验证了 Instinct MI350X/MI355X，W7900 和 R9700 没有再试。",
-                "SGLang：官方 AMD 镜像只提供 MI350X/MI355X 版本。"]),
+                "SGLang：官方 AMD 镜像只提供 MI350X/MI355X 版本；R9700 上的结果来自上面的社区版。"]),
             ("llama.cpp：8 位几乎不慢，一张 W7900 就够", [
                 "Strix Halo 上 Q8_0 单请求 33.0 tok/s，UD-Q4_K_M 是 35.2；32 并发合计分别为 118 和 129 tok/s。每个 token 只激活约 3B 参数，量化位宽对速度影响不大。这次没有测回答质量。",
                 "W7900 单卡 UD-Q4_K_M 单请求 53.8 tok/s，双卡 Q8_0 是 49.9；32 并发时双卡合计 236，单卡 211。只服务自己，一张卡就够。",
                 "R9700 每张 32GB，Q8_0 要四张卡：单请求 50.8 tok/s，32 并发合计 176。UD-Q4_K_M 两张卡就够：单请求 52.4 tok/s，32 并发合计 178。",
                 "这台 R9700 测试机与其他团队共用。两卡 UD-Q4_K_M 第一次测时同机有别人的任务，并发数字偏低；后来等同机空闲重测，换成了现在的数字。Radiance 两组测试期间，我们用的两张卡上没有其他进程。"]),
         ],
-        tips=["llama.cpp 要用合入 Qwen4 支持之后的版本，我们用的提交是 59b7165。", "Radiance 的启动配置在 radeonrun 的配方里，可以按下面的步骤复现。"]),
+        tips=["llama.cpp 要用合入 Qwen4 支持之后的版本，我们用的提交是 59b7165。", "Radiance 和 SGLang RDNA4 版的启动配置在 radeonrun 的配方里，可以按下面的步骤复现。"]),
     en=dict(title="Qwen4-35B-A3B on Radeon: 187.4 tok/s with Radiance on two R9700s; llama.cpp runs on all three devices",
         excerpt="On two R9700s, Radiance with IQ8R delivered 187.4 tok/s for one request; llama.cpp with UD-Q4_K_M on the same two cards delivered 52.4. llama.cpp runs on Strix Halo, W7900 and R9700.",
-        lead=["On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700; only llama.cpp ran it then, having merged Qwen4 support the day before. Readers later suggested Radiance, and we added it on two R9700s.",
-              "For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo."],
+        lead=["On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700; only llama.cpp ran it then, having merged Qwen4 support the day before. Readers later suggested Radiance, and we added it on two R9700s, followed by the community SGLang RDNA4 build.",
+              "For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the SGLang RDNA4 build with the official FP8 weights delivered 64.0 and 365; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo."],
         sections=[
             ("Radiance on two R9700s", [
                 "Radiance is an open-source inference server for AMD GPUs only, written in C++ and HIP. We used its official Docker image and the author's Qwen4 IQ8R pack: 8-bit weights with a DFlash2 draft model inside, tensor parallel across two cards, int8 KV cache.",
                 "With speculative decoding off, one request delivered 187.4 tok/s and 32 requests 945 tok/s in total.",
                 "With DFlash2 speculative decoding on (the engine default), one request delivered 590.4 tok/s and 32 requests 1,503 tok/s in total. Speculative decoding speed depends on what is generated; our benchmark uses synthetic prompts, and real conversations will differ. To compare with other engines, use the row with speculative decoding off.",
                 "Both Radiance runs use 8-bit weights and the llama.cpp run 4-bit; these runs measured speed, not answer quality."]),
+            ("The SGLang RDNA4 build on two R9700s", [
+                "The official SGLang images do not support the R9700. The community project mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference adds a set of RDNA4 patches to SGLang and ships launch settings for Qwen4. We built the image from its Dockerfile and loaded Qwen's official FP8 weights, tensor parallel across two cards, speculative decoding off.",
+                "One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. On the same two cards that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp.",
+                "Its launch script writes the GPU selection into both environment variables that control visible GPUs, so it reports no device when the cards do not start at 0. The radeonrun recipe handles this; the steps below reproduce the run."]),
             ("The other engines on day one", [
                 "Strata: the latest release on day one did not support Qwen4.",
                 "vLLM: the official ROCm image loads the FP8 weights on Strix Halo, then fails after compilation with device kernel image is invalid; some kernels in the image have no gfx1151 build. The image notes only cover Instinct MI350X/MI355X, so we did not try W7900 or R9700.",
-                "SGLang: the official AMD image is for MI350X/MI355X only."]),
+                "SGLang: the official AMD image is for MI350X/MI355X only; the R9700 results come from the community build above."]),
             ("llama.cpp: 8-bit costs little, and one W7900 is enough", [
                 "On Strix Halo, Q8_0 delivered 33.0 tok/s for one request and UD-Q4_K_M 35.2; at 32 requests the totals were 118 and 129 tok/s. Only about 3B parameters are active per token, so bit width barely moves speed. These runs did not test answer quality.",
                 "One W7900 with UD-Q4_K_M delivered 53.8 tok/s for one request; two with Q8_0 delivered 49.9. At 32 requests two cards reached 236 in total and one card 211. For a single user, one card is enough.",
                 "Each R9700 has 32GB, so Q8_0 needs four cards: 50.8 tok/s for one request and 176 in total at 32. UD-Q4_K_M fits on two cards: 52.4 tok/s for one request and 178 in total at 32.",
                 "The R9700 test machine is shared with other teams. The first two-card UD-Q4_K_M run overlapped with other jobs and its concurrent numbers came out low; we reran it once the machine was idle, and these are the new numbers. During both Radiance runs no other process used our two cards."]),
         ],
-        tips=["llama.cpp needs a build that includes Qwen4 support; we used commit 59b7165.", "The Radiance launch settings are in the radeonrun recipe; the steps below reproduce them."]),
+        tips=["llama.cpp needs a build that includes Qwen4 support; we used commit 59b7165.", "The Radiance and SGLang RDNA4 launch settings are in the radeonrun recipes; the steps below reproduce them."]),
     ),
     "hy4-flash": dict(
     hero=("strix", "Strata", "SQ-96", 1), layout="compare",

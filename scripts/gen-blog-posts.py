@@ -25,9 +25,9 @@ DEVICES = ["r9700", "strix", "w7900"]  # site tab order
 DEV = {"strix": "Strix Halo", "r9700": "R9700", "w7900": "W7900"}
 DEV_LONG = {"strix": "Strix Halo (Radeon 8060S)", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
 DEV_LONG_ZH = {"strix": "Radeon 8060S（Strix Halo）", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
-ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata", "radiance": "Radiance"}
+ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata", "radiance": "Radiance", "sglang": "SGLang"}
 # Engines reproduced through a radeonrun recipe (their images are third-party and pinned there).
-RECIPE_ENGINES = ("Strata", "Radiance")
+RECIPE_ENGINES = ("Strata", "Radiance", "SGLang")
 FULL = ("BF16", "F16")
 
 # slug, display name, regex on model id + source, one-line description (no numbers beyond the name)
