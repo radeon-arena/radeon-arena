@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import type { SnapshotEntry } from "@/lib/types";
-import { brandOf, canonicalModel, modelKey, type Brand } from "@/lib/modelBrand";
+import { brandOf, canonicalModel, modelKey, officialRepo, type Brand } from "@/lib/modelBrand";
 
 export type NavEntry = SnapshotEntry & { brandId: string; modelKey: string; modelLabel: string };
 
@@ -10,7 +10,9 @@ export type NavEntry = SnapshotEntry & { brandId: string; modelKey: string; mode
 export function withNav(entries: SnapshotEntry[]): NavEntry[] {
   const labels = new Map<string, string>();
   const tagged = entries.map((e) => {
-    const model = canonicalModel(e.modelFullPath ?? "", e.modelName);
+    // The weights repo is in modelUrl (https://huggingface.co/<org>/<repo>); modelFullPath is a site-made label.
+    const repo = (e.modelUrl ?? "").replace(/^https?:\/\/huggingface\.co\//, "");
+    const model = canonicalModel(repo, e.modelName);
     const key = modelKey(model);
     const upper = (s: string) => (s.match(/[A-Z]/g) ?? []).length;
     const cur = labels.get(key);
@@ -37,10 +39,11 @@ function count<T>(items: T[], key: (t: T) => string): Map<string, number> {
   return m;
 }
 
-function Chip({ active, onClick, children, count: n }: { active: boolean; onClick: () => void; children: ReactNode; count: number }) {
+function Chip({ active, onClick, children, count: n, title }: { active: boolean; onClick: () => void; children: ReactNode; count: number; title?: string }) {
   return (
     <button
       type="button"
+      title={title}
       onClick={onClick}
       aria-pressed={active}
       className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
@@ -68,7 +71,7 @@ function BrandMark({ brand }: { brand: Brand }) {
   );
 }
 
-const ALL_BRANDS_MARK: Brand = { id: "all", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
+const ALL_BRANDS_MARK: Brand = { id: "all", hf: "", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
 
 export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, onModel, onRuntime }: Props) {
   const [brandsOpen, setBrandsOpen] = useState(true);
@@ -98,7 +101,7 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
   const runtimes = useMemo(() => [...count(inModel, (e) => e.runtime).entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [inModel]);
 
   const q = brandQuery.trim().toLowerCase();
-  const shownBrands = q ? brands.filter((b) => `${b.brand.zh} ${b.brand.en}`.toLowerCase().includes(q)) : brands;
+  const shownBrands = q ? brands.filter((b) => `${b.brand.zh} ${b.brand.en} ${b.brand.hf} ${b.brand.ms ?? ""}`.toLowerCase().includes(q)) : brands;
   const unit = (rows: number, ms: number) => (zh ? `${ms} 个模型 · ${rows} 条` : `${ms} model${ms > 1 ? "s" : ""} · ${rows} result${rows > 1 ? "s" : ""}`);
 
   return (
@@ -151,6 +154,11 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
                 <BrandMark brand={b} />
                 <span className="min-w-0">
                   <span className={`block truncate text-sm font-semibold ${active ? "text-radeon-300" : "text-zinc-100"}`}>{zh ? b.zh : b.en}</span>
+                  {b.hf && (
+                    <span className="block truncate text-[11px] text-zinc-500" title={zh ? "官方发布账号" : "Official publisher"}>
+                      HF {b.hf}{b.ms ? (zh ? ` · 魔搭 ${b.ms}` : ` · ModelScope ${b.ms}`) : ""}
+                    </span>
+                  )}
                   <span className="block truncate text-xs text-zinc-500">{unit(rows, ms.size)}</span>
                 </span>
               </button>
@@ -173,7 +181,7 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
               {zh ? "全部" : "All"}
             </Chip>
             {models.map((m) => (
-              <Chip key={m.key} active={model === m.key} onClick={() => { onModel(m.key); onRuntime("all"); }} count={m.n}>
+              <Chip key={m.key} title={officialRepo(m.label) ? `${zh ? "官方模型" : "Official model"}: ${officialRepo(m.label)}` : undefined} active={model === m.key} onClick={() => { onModel(m.key); onRuntime("all"); }} count={m.n}>
                 {m.label}
               </Chip>
             ))}
