@@ -217,35 +217,7 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
         <Transcript lang={lang} />
       </section>
 
-      <section aria-labelledby="lh-who" className="mt-20 border-t border-ink-700 pt-10">
-        <h2 id="lh-who" className="text-xl font-semibold tracking-tight text-zinc-50">
-          {t(lang, "Who it is for", "适合谁")}
-        </h2>
-        <dl className="mt-6 grid gap-x-12 gap-y-5 md:grid-cols-2">
-          <div>
-            <dt className="font-semibold text-zinc-50">{t(lang, "For", "适合")}</dt>
-            <dd className="mt-1 text-sm leading-6 text-zinc-400">
-              {t(
-                lang,
-                "You have a PC with an AMD Radeon GPU or Ryzen AI / Strix Halo graphics and want a local model, but have never set up ROCm, Vulkan or model formats, or tried once and got stuck on an error.",
-                "电脑里有 AMD Radeon 显卡或 Ryzen AI / Strix Halo 集成显卡，想在本机跑模型，但没碰过 ROCm、Vulkan、模型格式这些，或者自己装过一次卡在报错上。",
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="font-semibold text-zinc-50">{t(lang, "Not really for", "不太适合")}</dt>
-            <dd className="mt-1 text-sm leading-6 text-zinc-400">
-              {t(
-                lang,
-                "If you already run llama.cpp or vLLM with your own flags, it runs the same steps you would and will not make you faster. The benchmark pages may be more useful to you.",
-                "已经会自己用 llama.cpp、vLLM 配参数的人：它走的就是你会走的那几步，不会让你更快。你可能更用得上榜单里的实测配置。",
-              )}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section aria-labelledby="lh-start" className="mt-16 border-t border-ink-700 pt-10">
+      <section aria-labelledby="lh-start" className="mt-20 border-t border-ink-700 pt-10">
         <h2 id="lh-start" className="text-xl font-semibold tracking-tight text-zinc-50">
           {t(lang, "Get started", "开始使用")}
         </h2>
