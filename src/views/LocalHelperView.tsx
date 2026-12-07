@@ -156,13 +156,13 @@ function Transcript({ lang }: { lang: Lang }) {
               : "Found a Radeon 8060S (Strix Halo) with about 127 GB of memory for models. Pick a framework first:"}
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
-            <li className="rounded-md border border-radeon-500 px-2.5 py-1 text-zinc-50">
-              Lemonade <span className="text-radeon-600">{t(lang, "recommended", "推荐")}</span>
-            </li>
-            <li className="rounded-md border border-ink-700 px-2.5 py-1">llama.cpp</li>
-            <li className="rounded-md border border-ink-700 px-2.5 py-1">LM Studio</li>
-            <li className="rounded-md border border-ink-700 px-2.5 py-1">Ollama</li>
-            <li className="rounded-md border border-ink-700 px-2.5 py-1">Strata</li>
+            {/* Every framework the agent supports (FRAMEWORKS above), the first one recommended. */}
+            {FRAMEWORKS.map((f, i) => (
+              <li key={f.name} className={i === 0 ? "rounded-md border border-radeon-500 px-2.5 py-1 text-zinc-50" : "rounded-md border border-ink-700 px-2.5 py-1"}>
+                {f.name.replace(/^AMD /, "")}
+                {i === 0 && <> <span className="text-radeon-600">{t(lang, "recommended", "推荐")}</span></>}
+              </li>
+            ))}
             <li className="rounded-md border border-ink-700 px-2.5 py-1">{t(lang, "Other", "其他")}</li>
           </ul>
           <p className="mt-3 text-zinc-500">
