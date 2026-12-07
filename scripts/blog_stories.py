@@ -18,7 +18,9 @@ ALLOWED_FACTS = {"32", "48", "60", "100", "128", "512", "2304", "8000", "8192", 
 # Speculative decoding with real prompts, two R9700s: radeonrun speculative/qwen4-35b-a3b-r9700/
 # (RESULTS.md and results/*.json). Not in the bundle because the leaderboard profile differs.
 ALLOWED_FACTS |= {"184.6", "1,199", "346.5", "1,409", "449.4", "484.8", "204.2",
-                  "59.8", "88.9", "469", "378"}
+                  "59.8", "88.9", "469", "378",
+                  # one R9700, IQ4R-V4 (same harness, 2026-12-07)
+                  "115.2", "239.3", "1,349", "267.0", "1,173"}
 
 STORIES = {
     "qwen4-35b-a3b": dict(
@@ -26,7 +28,7 @@ STORIES = {
     zh=dict(title="Qwen4-35B-A3B 在 Radeon 上：两张 R9700 用 Radiance 单请求 187.4 tok/s，llama.cpp 三种设备都能跑",
         excerpt="两张 R9700 上 Radiance 跑 IQ8R 单请求 187.4 tok/s，同样两张卡 llama.cpp 跑 UD-Q4_K_M 是 52.4。llama.cpp 在 Strix Halo、W7900、R9700 上都能跑。",
         lead=["Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata，当时能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。之后有读者推荐 Radiance，我们在两张 R9700 上补测了它，又补测了社区维护的 SGLang RDNA4 版。",
-              "单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；SGLang RDNA4 版跑官方 FP8 权重是 64.0 和 365；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2。"],
+              "单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；SGLang RDNA4 版跑官方 FP8 权重是 64.0 和 365；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。只用一张 R9700 时，Radiance 跑 4 位的 IQ4R-V4 是 108.4 和 709。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2。"],
         sections=[
             ("Radiance：两张 R9700", [
                 "Radiance 是只面向 AMD 显卡的开源推理服务，用 C++ 和 HIP 写成。我们用它的官方 Docker 镜像和作者发布的 Qwen4 IQ8R 权重包：8 位权重，包里带一个 DFlash2 草稿模型；两张卡张量并行，KV 缓存用 int8。",
@@ -34,7 +36,9 @@ STORIES = {
                 "打开 DFlash2 投机解码（引擎默认设置）能快多少，取决于生成的内容。我们另用四个真实任务测了一遍：写代码、写文章、讲解原理、写 SQL，每次最多生成 512 个 token。同样两张卡，关闭投机时单请求 184.6 tok/s，32 并发合计 1,199；打开后是 346.5 和 1,409。分任务看，写代码和写 SQL 的单请求是 449.4 和 484.8 tok/s，写文章只有 204.2。",
                 "榜单的测法反复用同一句话做提示，草稿模型几乎每次都猜中，会把投机解码的提速算得过高，所以打开 DFlash2 的那一组没有放进榜单。真实任务这套测法的提示和生成长度都和榜单不同，两边的数字不能直接比。",
                 "同一套真实任务下，llama.cpp 用 UD-Q4_K_M 加 MTP 草稿：单请求从 59.8 提到 88.9 tok/s，32 并发合计却从 469 降到 378。llama.cpp 的投机解码只对单个用户有用，并发一高反而更慢。",
-                "Radiance 这两组用 8 位权重，llama.cpp 那组用 4 位；这次只测速度，没有测回答质量。"]),
+                "一张 R9700 也能跑 Radiance：作者另发了 4 位的 IQR-V4 权重包，Reddit 上有读者就是这样用一张卡跑的。我们按模型卡的设置单卡运行，n-gram 表放在硬盘上，不占显存。关闭投机解码时单请求 108.4 tok/s，32 并发合计 709。",
+                "同样用上面四个真实任务测单卡：关闭投机时单请求 115.2 tok/s；按模型卡每次草稿 3 个 token，单请求 239.3，32 并发合计 1,349；引擎默认设置（一次草稿 7 个）单请求 267.0，32 并发却只有 1,173，写文章时还比草稿 3 个慢。只用一张卡，草稿 3 个更稳。",
+                "Radiance 双卡那组用 8 位权重，单卡那组和 llama.cpp 用 4 位；这次只测速度，没有测回答质量。"]),
             ("SGLang RDNA4 版：两张 R9700", [
                 "官方 SGLang 镜像不支持 R9700。社区项目 mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference 在 SGLang 上加了一批 RDNA4 补丁，并为 Qwen4 写好了启动参数。我们按它的 Dockerfile 构建镜像，加载 Qwen 官方 FP8 权重，两张卡张量并行，不开投机解码。",
                 "单请求 64.0 tok/s，32 并发合计 365 tok/s。同样两张卡上，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。",
@@ -53,7 +57,7 @@ STORIES = {
     en=dict(title="Qwen4-35B-A3B on Radeon: 187.4 tok/s with Radiance on two R9700s; llama.cpp runs on all three devices",
         excerpt="On two R9700s, Radiance with IQ8R delivered 187.4 tok/s for one request; llama.cpp with UD-Q4_K_M on the same two cards delivered 52.4. llama.cpp runs on Strix Halo, W7900 and R9700.",
         lead=["On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700; only llama.cpp ran it then, having merged Qwen4 support the day before. Readers later suggested Radiance, and we added it on two R9700s, followed by the community SGLang RDNA4 build.",
-              "For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the SGLang RDNA4 build with the official FP8 weights delivered 64.0 and 365; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo."],
+              "For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the SGLang RDNA4 build with the official FP8 weights delivered 64.0 and 365; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. On a single R9700, Radiance with 4-bit IQ4R-V4 delivered 108.4 and 709. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo."],
         sections=[
             ("Radiance on two R9700s", [
                 "Radiance is an open-source inference server for AMD GPUs only, written in C++ and HIP. We used its official Docker image and the author's Qwen4 IQ8R pack: 8-bit weights with a DFlash2 draft model inside, tensor parallel across two cards, int8 KV cache.",
@@ -61,7 +65,9 @@ STORIES = {
                 "How much DFlash2 speculative decoding (the engine default) helps depends on what is generated. We measured it separately with four real tasks: code, an essay, an explanation and SQL, up to 512 output tokens each. On the same two cards, with speculative decoding off one request delivered 184.6 tok/s and 32 requests 1,199 in total; with it on, 346.5 and 1,409. By task, code and SQL reached 449.4 and 484.8 tok/s for one request, the essay only 204.2.",
                 "The leaderboard benchmark repeats one sentence as the prompt, so a draft model guesses almost every token and the speedup comes out far too high; the DFlash2 run is therefore not on the leaderboard. The real-task prompts and output lengths differ from the leaderboard's, so the two sets of numbers are not directly comparable.",
                 "With the same real tasks, llama.cpp with UD-Q4_K_M and an MTP draft went from 59.8 to 88.9 tok/s for one request, but its total at 32 requests fell from 469 to 378. In llama.cpp, speculative decoding only helps a single user and slows things down under load.",
-                "Both Radiance runs use 8-bit weights and the llama.cpp run 4-bit; these runs measured speed, not answer quality."]),
+                "Radiance also runs on one R9700: the author publishes a 4-bit IQR-V4 pack, and a reader on Reddit runs it that way on a single card. We followed the model card: one card, the n-gram table on disk instead of VRAM. With speculative decoding off, one request delivered 108.4 tok/s and 32 requests 709 in total.",
+                "With the same four real tasks on that one card: 115.2 tok/s for one request with drafting off; with 3 draft tokens (the model card setting) 239.3 for one request and 1,349 in total at 32; with the engine default (7 draft tokens) 267.0 for one request but only 1,173 at 32, and slower than 3 tokens on prose. On one card, 3 draft tokens is the steadier choice.",
+                "The two-card Radiance runs use 8-bit weights, the one-card run and llama.cpp 4-bit; these runs measured speed, not answer quality."]),
             ("The SGLang RDNA4 build on two R9700s", [
                 "The official SGLang images do not support the R9700. The community project mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference adds a set of RDNA4 patches to SGLang and ships launch settings for Qwen4. We built the image from its Dockerfile and loaded Qwen's official FP8 weights, tensor parallel across two cards, speculative decoding off.",
                 "One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. On the same two cards that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp.",
