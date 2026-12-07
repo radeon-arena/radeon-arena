@@ -24,8 +24,8 @@ export function localHelperMetadata(lang: Lang): Metadata {
   const title = t(lang, "Radeon Deploy Helper - Radeon Arena", "Radeon 部署助手 - Radeon Arena");
   const description = t(
     lang,
-    "A Windows and Linux app that deploys local LLMs on AMD GPUs through a chat: it recommends a framework and model, runs each step on your PC after you confirm, and ends with a local OpenAI-compatible endpoint.",
-    "在 Windows 和 Linux 上用对话部署本地大模型：推荐框架和模型，经你确认后在本机逐步执行，最后得到本机 OpenAI 兼容地址。",
+    "For people with an AMD GPU who want a local LLM but find the setup too fiddly: a Windows and Linux app that recommends a framework and model, runs each step on your PC after you confirm, fixes errors from the log, and ends with a local OpenAI-compatible endpoint.",
+    "有 AMD 显卡、想在本机跑大模型，但嫌麻烦或不会装？用对话部署：推荐框架和模型，经你确认后在本机逐步执行，出错它看报错来修，最后得到本机 OpenAI 兼容地址。Windows 和 Linux 可用。",
   );
   return {
     title,
@@ -184,7 +184,14 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
           <h1 className="text-4xl font-bold tracking-tight text-zinc-50 sm:text-5xl">
             {t(lang, "Radeon Deploy Helper", "Radeon 部署助手")}
           </h1>
-          <p className="mt-5 text-lg leading-8 text-zinc-400">
+          <p className="mt-5 text-xl leading-8 text-zinc-100">
+            {t(
+              lang,
+              "You have an AMD GPU and want a model running on your own PC, without working through ROCm guides, drivers and version mismatches yourself.",
+              "有 AMD 显卡，想在自己电脑上跑大模型，又不想自己翻教程、装驱动、对版本，就交给它。",
+            )}
+          </p>
+          <p className="mt-4 text-lg leading-8 text-zinc-400">
             {t(
               lang,
               "Deploy a local LLM on your AMD GPU by talking to it. Say what you want to run; it recommends a framework and a model, runs each step on your PC once you confirm, and gives you a local OpenAI-compatible endpoint.",
@@ -210,7 +217,35 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
         <Transcript lang={lang} />
       </section>
 
-      <section aria-labelledby="lh-start" className="mt-20 border-t border-ink-700 pt-10">
+      <section aria-labelledby="lh-who" className="mt-20 border-t border-ink-700 pt-10">
+        <h2 id="lh-who" className="text-xl font-semibold tracking-tight text-zinc-50">
+          {t(lang, "Who it is for", "适合谁")}
+        </h2>
+        <dl className="mt-6 grid gap-x-12 gap-y-5 md:grid-cols-2">
+          <div>
+            <dt className="font-semibold text-zinc-50">{t(lang, "For", "适合")}</dt>
+            <dd className="mt-1 text-sm leading-6 text-zinc-400">
+              {t(
+                lang,
+                "You have a PC with an AMD Radeon GPU or Ryzen AI / Strix Halo graphics and want a local model, but have never set up ROCm, Vulkan or model formats, or tried once and got stuck on an error.",
+                "电脑里有 AMD Radeon 显卡或 Ryzen AI / Strix Halo 集成显卡，想在本机跑模型，但没碰过 ROCm、Vulkan、模型格式这些，或者自己装过一次卡在报错上。",
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold text-zinc-50">{t(lang, "Not really for", "不太适合")}</dt>
+            <dd className="mt-1 text-sm leading-6 text-zinc-400">
+              {t(
+                lang,
+                "If you already run llama.cpp or vLLM with your own flags, it runs the same steps you would and will not make you faster. The benchmark pages may be more useful to you.",
+                "已经会自己用 llama.cpp、vLLM 配参数的人：它走的就是你会走的那几步，不会让你更快。你可能更用得上榜单里的实测配置。",
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="lh-start" className="mt-16 border-t border-ink-700 pt-10">
         <h2 id="lh-start" className="text-xl font-semibold tracking-tight text-zinc-50">
           {t(lang, "Get started", "开始使用")}
         </h2>
