@@ -187,8 +187,8 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
           <p className="mt-5 text-xl leading-8 text-zinc-100">
             {t(
               lang,
-              "You have an AMD GPU and want a model running on your own PC, without working through ROCm guides, drivers and version mismatches yourself.",
-              "有 AMD 显卡，想在自己电脑上跑大模型，又不想自己翻教程、装驱动、对版本，就交给它。",
+              "Tokens too expensive? Running models locally on an AMD GPU too hard to set up? Not sure which framework to pick, or how to get the best speed from it? Leave it all to the helper.",
+              "Token 太贵？AMD 显卡本地部署太困难？不知道选什么框架？怎么部署性能更好？一切都交给它。",
             )}
           </p>
           <p className="mt-4 text-lg leading-8 text-zinc-400">
