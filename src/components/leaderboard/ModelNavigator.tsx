@@ -64,19 +64,19 @@ const LOGOS = new Set(["qwen", "deepseek", "zai", "xiaomi", "openbmb", "inclusio
 function BrandMark({ brand }: { brand: Brand }) {
   if (LOGOS.has(brand.id)) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/brand-logos/${brand.id}.webp`} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain" />;
+    return <img src={`/brand-logos/${brand.id}.webp`} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-md bg-white object-contain" />;
   }
   if (brand.id === "all") {
     return (
-      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-radeon-500/15 text-radeon-300">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-radeon-500/15 text-radeon-300">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z" strokeLinejoin="round" />
         </svg>
       </span>
     );
   }
   return (
-    <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-500 text-sm font-bold text-white">
+    <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-500 text-xs font-bold text-white">
       ?
     </span>
   );
@@ -158,14 +158,14 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
                   onModel("all");
                   onRuntime("all");
                 }}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
                   active ? "border-radeon-500 bg-radeon-500/10 ring-1 ring-radeon-500" : "border-ink-700 bg-ink-900 hover:border-radeon-700"
                 }`}
               >
                 <BrandMark brand={b} />
                 <span className="min-w-0">
-                  <span className={`block truncate text-sm font-semibold ${active ? "text-radeon-300" : "text-zinc-100"}`}>{zh ? b.zh : b.en}</span>
-                  <span className="block truncate text-xs text-zinc-500">{unit(rows, ms.size)}</span>
+                  <span className={`block truncate text-sm font-semibold leading-4 ${active ? "text-radeon-300" : "text-zinc-100"}`}>{zh ? b.zh : b.en}</span>
+                  <span className="block truncate text-xs leading-4 text-zinc-500">{unit(rows, ms.size)}</span>
                 </span>
               </button>
             );
