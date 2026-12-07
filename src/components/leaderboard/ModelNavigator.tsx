@@ -1,0 +1,200 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import type { SnapshotEntry } from "@/lib/types";
+import { brandOf, canonicalModel, modelKey, type Brand } from "@/lib/modelBrand";
+
+export type NavEntry = SnapshotEntry & { brandId: string; modelKey: string; modelLabel: string };
+
+/** Attach brand and canonical model to every entry (display label: the most capitalised variant). */
+export function withNav(entries: SnapshotEntry[]): NavEntry[] {
+  const labels = new Map<string, string>();
+  const tagged = entries.map((e) => {
+    const model = canonicalModel(e.modelFullPath ?? "", e.modelName);
+    const key = modelKey(model);
+    const upper = (s: string) => (s.match(/[A-Z]/g) ?? []).length;
+    const cur = labels.get(key);
+    if (!cur || upper(model) > upper(cur)) labels.set(key, model);
+    return { ...e, brandId: brandOf(model).id, modelKey: key, modelLabel: model };
+  });
+  return tagged.map((e) => ({ ...e, modelLabel: labels.get(e.modelKey) ?? e.modelLabel }));
+}
+
+type Props = {
+  zh: boolean;
+  entries: NavEntry[];
+  brand: string;
+  model: string;
+  runtime: string;
+  onBrand: (id: string) => void;
+  onModel: (key: string) => void;
+  onRuntime: (rt: string) => void;
+};
+
+function count<T>(items: T[], key: (t: T) => string): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const it of items) m.set(key(it), (m.get(key(it)) ?? 0) + 1);
+  return m;
+}
+
+function Chip({ active, onClick, children, count: n }: { active: boolean; onClick: () => void; children: ReactNode; count: number }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+        active
+          ? "border-radeon-500 bg-radeon-500 text-ink-950"
+          : "border-ink-600 bg-ink-900 text-zinc-200 hover:border-radeon-700 hover:text-radeon-200"
+      }`}
+    >
+      {children}
+      <span className={`rounded-full px-1.5 text-xs tabular-nums ${active ? "bg-ink-950/15" : "bg-ink-800 text-zinc-400"}`}>{n}</span>
+    </button>
+  );
+}
+
+function BrandMark({ brand }: { brand: Brand }) {
+  const letter = brand.en.replace(/[^A-Za-z]/g, "").charAt(0) || "?";
+  return (
+    <span
+      aria-hidden
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white"
+      style={{ backgroundColor: brand.color }}
+    >
+      {letter}
+    </span>
+  );
+}
+
+const ALL_BRANDS_MARK: Brand = { id: "all", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
+
+export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, onModel, onRuntime }: Props) {
+  const [brandsOpen, setBrandsOpen] = useState(true);
+  const [modelsOpen, setModelsOpen] = useState(true);
+  const [brandQuery, setBrandQuery] = useState("");
+
+  const brands = useMemo(() => {
+    const byBrand = new Map<string, { brand: Brand; rows: number; models: Set<string> }>();
+    for (const e of entries) {
+      const b = brandOf(e.modelLabel);
+      const cur = byBrand.get(b.id) ?? { brand: b, rows: 0, models: new Set<string>() };
+      cur.rows += 1;
+      cur.models.add(e.modelKey);
+      byBrand.set(b.id, cur);
+    }
+    return [...byBrand.values()].sort((a, b) => b.rows - a.rows || a.brand.en.localeCompare(b.brand.en));
+  }, [entries]);
+
+  const inBrand = useMemo(() => (brand === "all" ? entries : entries.filter((e) => e.brandId === brand)), [entries, brand]);
+  const models = useMemo(() => {
+    const n = count(inBrand, (e) => e.modelKey);
+    const label = new Map(inBrand.map((e) => [e.modelKey, e.modelLabel]));
+    return [...n.entries()].map(([key, c]) => ({ key, label: label.get(key) ?? key, n: c })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+  }, [inBrand]);
+
+  const inModel = useMemo(() => (model === "all" ? inBrand : inBrand.filter((e) => e.modelKey === model)), [inBrand, model]);
+  const runtimes = useMemo(() => [...count(inModel, (e) => e.runtime).entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [inModel]);
+
+  const q = brandQuery.trim().toLowerCase();
+  const shownBrands = q ? brands.filter((b) => `${b.brand.zh} ${b.brand.en}`.toLowerCase().includes(q)) : brands;
+  const unit = (rows: number, ms: number) => (zh ? `${ms} 个模型 · ${rows} 条` : `${ms} model${ms > 1 ? "s" : ""} · ${rows} result${rows > 1 ? "s" : ""}`);
+
+  return (
+    <div className="card space-y-4 p-4">
+      {/* Level 1: brand */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[200px] flex-1 sm:max-w-sm">
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3-3" strokeLinecap="round" />
+          </svg>
+          <input
+            value={brandQuery}
+            onChange={(e) => setBrandQuery(e.target.value)}
+            onFocus={() => setBrandsOpen(true)}
+            placeholder={zh ? "搜索品牌…" : "Search brands…"}
+            aria-label={zh ? "搜索品牌" : "Search brands"}
+            className="w-full rounded-full border border-ink-600 bg-ink-950 py-2 pl-9 pr-3 text-sm text-zinc-200 placeholder:text-zinc-600"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setBrandsOpen((o) => !o)}
+          aria-expanded={brandsOpen}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-ink-600 px-3 py-1.5 text-sm text-zinc-300 hover:border-radeon-700 hover:text-radeon-200"
+        >
+          {brandsOpen ? (zh ? "收起品牌" : "Hide brands") : zh ? "展开品牌" : "Show brands"}
+          <span aria-hidden>{brandsOpen ? "▴" : "▾"}</span>
+        </button>
+      </div>
+
+      {brandsOpen && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {[{ brand: ALL_BRANDS_MARK, rows: entries.length, models: new Set(entries.map((e) => e.modelKey)) }, ...shownBrands].map(({ brand: b, rows, models: ms }) => {
+            const active = brand === b.id;
+            return (
+              <button
+                key={b.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  onBrand(b.id);
+                  onModel("all");
+                  onRuntime("all");
+                }}
+                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                  active ? "border-radeon-500 bg-radeon-500/10 ring-1 ring-radeon-500" : "border-ink-700 bg-ink-900 hover:border-radeon-700"
+                }`}
+              >
+                <BrandMark brand={b} />
+                <span className="min-w-0">
+                  <span className={`block truncate text-sm font-semibold ${active ? "text-radeon-300" : "text-zinc-100"}`}>{zh ? b.zh : b.en}</span>
+                  <span className="block truncate text-xs text-zinc-500">{unit(rows, ms.size)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Level 2: model */}
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-xs font-medium text-zinc-500">{zh ? "模型" : "Model"}</span>
+          <button type="button" onClick={() => setModelsOpen((o) => !o)} aria-expanded={modelsOpen} className="text-xs text-zinc-400 hover:text-radeon-200">
+            {modelsOpen ? (zh ? "收起模型 ▴" : "Hide models ▴") : zh ? `展开模型（${models.length}）▾` : `Show models (${models.length}) ▾`}
+          </button>
+        </div>
+        {modelsOpen && (
+          <div className="thin-scroll flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+            <Chip active={model === "all"} onClick={() => { onModel("all"); onRuntime("all"); }} count={inBrand.length}>
+              {zh ? "全部" : "All"}
+            </Chip>
+            {models.map((m) => (
+              <Chip key={m.key} active={model === m.key} onClick={() => { onModel(m.key); onRuntime("all"); }} count={m.n}>
+                {m.label}
+              </Chip>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Level 3: framework */}
+      <div>
+        <span className="mb-2 block text-xs font-medium text-zinc-500">{zh ? "推理框架" : "Framework"}</span>
+        <div className="flex flex-wrap gap-2">
+          <Chip active={runtime === "all"} onClick={() => onRuntime("all")} count={inModel.length}>
+            {zh ? "全部" : "All"}
+          </Chip>
+          {runtimes.map(([rt, n]) => (
+            <Chip key={rt} active={runtime === rt} onClick={() => onRuntime(rt)} count={n}>
+              {rt}
+            </Chip>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

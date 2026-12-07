@@ -7,6 +7,7 @@ import { hwMatches, hwLabel } from "@/lib/hardware";
 import { loadGithubData } from "@/lib/githubData";
 import { BenchmarkModal } from "./BenchmarkModal";
 import { VerificationBadge } from "./VerificationBadge";
+import { ModelNavigator, withNav } from "./ModelNavigator";
 import { useLang } from "@/components/LangProvider";
 
 // ── Test-name parsing ────────────────────────────────────────────────────────
@@ -119,6 +120,8 @@ export function LeaderboardView({ hw }: { hw: string }) {
   const [conc, setConc] = useState<number>(1);
   const [search, setSearch] = useState("");
   const [runtimeFilter, setRuntimeFilter] = useState("all");
+  const [brandFilter, setBrandFilter] = useState("all");
+  const [modelFilter, setModelFilter] = useState("all");
   const [clusterFilter, setClusterFilter] = useState<string>("all");
   const [quantFilter, setQuantFilter] = useState("all");
   const [verifyFilter, setVerifyFilter] = useState("all");
@@ -181,6 +184,13 @@ export function LeaderboardView({ hw }: { hw: string }) {
       .map((e, i) => ({ ...e, rank: i + 1 }));
   }, [snap, rawName, hw]);
 
+  const navList = useMemo(() => withNav(list), [list]);
+
+  useEffect(() => {
+    setBrandFilter("all");
+    setModelFilter("all");
+  }, [hw]);
+
   const runtimeOptions = useMemo(() => [...new Set(list.map((e) => e.runtime))].sort(), [list]);
   const clusterOptions = useMemo(
     () => [...new Set(list.map((e) => e.clusterSize))].sort((a, b) => a - b),
@@ -189,7 +199,9 @@ export function LeaderboardView({ hw }: { hw: string }) {
   const quantOptions = useMemo(() => [...new Set(list.map((e) => e.quantization))].sort(), [list]);
 
   const rows = useMemo(() => {
-    let r = list;
+    let r = navList;
+    if (brandFilter !== "all") r = r.filter((e) => e.brandId === brandFilter);
+    if (modelFilter !== "all") r = r.filter((e) => e.modelKey === modelFilter);
     const q = search.trim().toLowerCase();
     if (q) r = r.filter((e) => `${e.modelName} ${e.modelFullPath}`.toLowerCase().includes(q));
     if (runtimeFilter !== "all") r = r.filter((e) => e.runtime === runtimeFilter);
@@ -201,11 +213,11 @@ export function LeaderboardView({ hw }: { hw: string }) {
       return sortDir === "asc" ? v : -v;
     });
     return sorted;
-  }, [list, hw, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
+  }, [navList, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
 
   useEffect(() => {
     setPage(1);
-  }, [rawName, hw, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
+  }, [rawName, hw, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
 
@@ -227,6 +239,18 @@ export function LeaderboardView({ hw }: { hw: string }) {
 
   return (
     <div className="space-y-4">
+      {/* Brand → model → framework navigator */}
+      <ModelNavigator
+        zh={zh}
+        entries={navList}
+        brand={brandFilter}
+        model={modelFilter}
+        runtime={runtimeFilter}
+        onBrand={setBrandFilter}
+        onModel={setModelFilter}
+        onRuntime={setRuntimeFilter}
+      />
+
       {/* Test Type + Concurrency */}
       <div className="card p-5">
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
