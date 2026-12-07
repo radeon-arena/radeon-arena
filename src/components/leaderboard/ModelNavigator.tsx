@@ -58,15 +58,26 @@ function Chip({ active, onClick, children, count: n, title }: { active: boolean;
   );
 }
 
+// Official logos: each publisher's Hugging Face organisation avatar, copied to public/brand-logos/.
+const LOGOS = new Set(["qwen", "deepseek", "zai", "xiaomi", "openbmb", "inclusionai", "tencent", "stepfun", "liquid", "thinkingmachines", "google", "ibm", "meta", "nvidia", "ornith", "ukisai"]);
+
 function BrandMark({ brand }: { brand: Brand }) {
-  const letter = brand.en.replace(/[^A-Za-z]/g, "").charAt(0) || "?";
+  if (LOGOS.has(brand.id)) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={`/brand-logos/${brand.id}.webp`} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain" />;
+  }
+  if (brand.id === "all") {
+    return (
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-radeon-500/15 text-radeon-300">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
+  }
   return (
-    <span
-      aria-hidden
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white"
-      style={{ backgroundColor: brand.color }}
-    >
-      {letter}
+    <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-500 text-sm font-bold text-white">
+      ?
     </span>
   );
 }
@@ -154,11 +165,6 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
                 <BrandMark brand={b} />
                 <span className="min-w-0">
                   <span className={`block truncate text-sm font-semibold ${active ? "text-radeon-300" : "text-zinc-100"}`}>{zh ? b.zh : b.en}</span>
-                  {b.hf && (
-                    <span className="block truncate text-[11px] text-zinc-500" title={zh ? "官方发布账号" : "Official publisher"}>
-                      HF {b.hf}{b.ms ? (zh ? ` · 魔搭 ${b.ms}` : ` · ModelScope ${b.ms}`) : ""}
-                    </span>
-                  )}
                   <span className="block truncate text-xs text-zinc-500">{unit(rows, ms.size)}</span>
                 </span>
               </button>
