@@ -104,7 +104,7 @@ export default function ApiDocsPageZh() {
                 ["协议", "A2A 1.0，基于 HTTPS 的 JSON-RPC 2.0"],
                 ["接口地址", <C key="e">POST {API.endpoint}</C>],
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
-                ["输入输出", "结构化 JSON：发送一个带 action 的 data 部件，收到一个带 schema 的 data 部件"],
+                ["输入输出", "结构化 JSON：发送一个带 action 的 data 部件，收到一个带 schema 的 data 部件；可附截图（图片文件部件）"],
                 ["JSON Schema", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["支持的框架", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink>（无需登录）：AMD Lemonade、llama.cpp、Ollama、LM Studio、vLLM、SGLang、Strata</span>],
                 ["鉴权", "免费账户的 Bearer 令牌"],
@@ -253,6 +253,12 @@ export default function ApiDocsPageZh() {
             <p>
               把动作和字段放进 data 部件。请务必设置 <C>action</C>：新任务里没有 <C>action</C> 时按 <C>start</C> 处理。请求的
               Schema 是 <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>。
+            </p>
+            <p>
+              截图（设置窗口、报错、版本信息）可以作为文件部件放在同一条消息里：
+              <C>{'{"raw": "<base64>", "mediaType": "image/png", "filename": "settings.png"}'}</C>。支持 PNG、JPEG、WebP、GIF，
+              最多 4 张、每张不超过 5 MB。Agent 读出图中内容，当作该动作文字字段（<C>question</C>、<C>need</C>、<C>text</C>、
+              <C>choice</C>、<C>error_text</C> 或 <C>note</C>）的一部分处理；其他文件忽略，图片读完不保存。
             </p>
             <Table
               head={["action", "任务", "字段", "回复"]}

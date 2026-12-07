@@ -69,7 +69,7 @@ export default function ApiDocsPage() {
                 ["Protocol", "A2A 1.0, JSON-RPC 2.0 over HTTPS"],
                 ["Endpoint", <C key="e">POST {API.endpoint}</C>],
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
-                ["Input and output", "Structured JSON: a data part with an action in, a data part with a schema out"],
+                ["Input and output", "Structured JSON: a data part with an action in, a data part with a schema out; screenshots may be attached as image file parts"],
                 ["JSON Schemas", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["Supported frameworks", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink> (no sign-in): AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata</span>],
                 ["Authentication", "Bearer token from a free account"],
@@ -218,6 +218,13 @@ export default function ApiDocsPage() {
             <p>
               Put the action and its fields in the data part. Always set <C>action</C>: a new task without one is treated
               as <C>start</C>. The request schema is <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>.
+            </p>
+            <p>
+              Screenshots (settings windows, error messages, version dialogs) can go in the same message as file parts:{" "}
+              <C>{'{"raw": "<base64>", "mediaType": "image/png", "filename": "settings.png"}'}</C>. PNG, JPEG, WebP and GIF,
+              up to 4 images of 5 MB each. The agent reads what they show and treats it as part of the action&apos;s text field
+              (<C>question</C>, <C>need</C>, <C>text</C>, <C>choice</C>, <C>error_text</C> or <C>note</C>); other files are ignored
+              and the images are not kept after reading.
             </p>
             <Table
               head={["action", "Task", "Fields", "Reply"]}
