@@ -41,6 +41,14 @@ function parseTest(raw: string): ParsedTest {
   return { raw, base, inVar, conc, typeLabel, family };
 }
 
+// halo-arena-chat512-v1: real prompts, up to 512 output tokens (speculative decoding off / on).
+const REAL_PROMPT_TYPE = "tg512";
+
+function testTypeLabel(t: string, zh: boolean): string {
+  if (t === REAL_PROMPT_TYPE) return zh ? "tg512 · 真实提示（投机解码对比）" : "tg512 · real prompts (speculative decoding)";
+  return t;
+}
+
 function typeOrder(a: ParsedTest, b: ParsedTest): number {
   const fam = (f: ParsedTest["family"]) => (f === "tg" ? 0 : f === "pp" ? 1 : 2);
   if (fam(a.family) !== fam(b.family)) return fam(a.family) - fam(b.family);
@@ -156,7 +164,9 @@ export function LeaderboardView({ hw }: { hw: string }) {
   useEffect(() => {
     if (!testTypes.length) return;
     if (!testTypes.includes(testType)) {
-      const preferred = testTypes.find((t) => t.startsWith("tg") && !t.includes("·")) ?? testTypes[0];
+      const preferred = testTypes.includes("tg128")
+        ? "tg128"
+        : testTypes.find((t) => t.startsWith("tg") && !t.includes("·")) ?? testTypes[0];
       setTestType(preferred);
     }
   }, [testTypes, testType]);
@@ -263,10 +273,17 @@ export function LeaderboardView({ hw }: { hw: string }) {
             >
               {testTypes.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {testTypeLabel(t, zh)}
                 </option>
               ))}
             </select>
+            {testType === REAL_PROMPT_TYPE && (
+              <p className="mt-2 text-xs text-zinc-500">
+                {zh
+                  ? "四个真实任务（写代码、写文章、讲原理、写 SQL），chat 接口、关思考、贪心，每次最多 512 个输出 token，用来比较投机解码开关（量化后带 “+ MTP / DSpark / DFlash” 的是开投机）。与 tg128 口径不同，数字不能直接比。"
+                  : "Four real tasks (code, essay, explanation, SQL) through the chat API, thinking off, greedy, up to 512 output tokens each, for comparing speculative decoding off and on (a quantization ending in “+ MTP / DSpark / DFlash” has drafting on). Not comparable with tg128."}
+              </p>
+            )}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-zinc-500">{zh ? "并发数" : "Concurrency"}</label>

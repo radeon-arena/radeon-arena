@@ -47,7 +47,8 @@ function decodeTps(b: Benchmark): number {
   const t =
     b.tests.find((x) => x.testName === "tg128 (c1)") ??
     b.tests.find((x) => x.testName.startsWith("tg128")) ??
-    b.tests.find((x) => x.testName.startsWith("tg"));
+    // Not tg512: real-prompt speculative-decoding runs are a different workload.
+    b.tests.find((x) => x.testName.startsWith("tg") && !x.testName.startsWith("tg512"));
   return t?.tokensPerSec ?? 0;
 }
 

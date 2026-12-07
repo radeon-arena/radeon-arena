@@ -84,6 +84,14 @@ function gpuCount(run: RawRun): number {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 1;
 }
 
+function benchmarkProvenance(profile: string): string {
+  if (profile === "halo-arena-chat512-v1") {
+    return "Measured by RadeonArena (halo-arena-chat512-v1: four real tasks through the chat API, thinking off, greedy, up to 512 output tokens; for speculative decoding off/on).";
+  }
+  if (profile === "halo-arena-v2") return "Measured by RadeonArena (halo-arena-v2: in2048/out128 streaming benchmark across context depths).";
+  return "Measured by RadeonArena (in512/out128 streaming benchmark).";
+}
+
 export function benchmarksFromRawRuns(runs: RawRun[]): Benchmark[] {
   const groups = new Map<string, RawRun[]>();
   for (const r of runs) {
@@ -150,7 +158,7 @@ export function benchmarksFromRawRuns(runs: RawRun[]): Benchmark[] {
 
     const provenance = sample.host.slug === "amd-rocm-regression"
       ? "Measured by the AMD ROCm Strix Halo regression suite (decode throughput)."
-      : "Measured by RadeonArena (in512/out128 streaming benchmark).";
+      : benchmarkProvenance(String(sample.benchmarkAxis?.profile ?? sample.scenario ?? ""));
 
     const recipe: Recipe = {
       name: `${sample.model.name} · ${runtime}${backend ? ` (${backend})` : ""} · ${quant}`,
