@@ -5,8 +5,8 @@ import { t, type Lang } from "@/lib/i18n";
 export type Framework = { name: string; url: string; win: boolean; linux: boolean; en: string; zh: string };
 export const FRAMEWORKS: Framework[] = [
   { name: "AMD Lemonade", url: "https://github.com/lemonade-sdk/lemonade", win: true, linux: true,
-    en: "AMD's local LLM server; recommended first on Windows with Radeon or Ryzen AI.",
-    zh: "AMD 的本地大模型服务；Windows 上有 Radeon 或 Ryzen AI 时优先推荐。" },
+    en: "AMD's official local LLM server: one installer, llama.cpp on Vulkan or ROCm.",
+    zh: "AMD 官方的本地大模型服务：一个安装包，后端是 Vulkan 或 ROCm 的 llama.cpp。" },
   { name: "llama.cpp", url: "https://github.com/ggml-org/llama.cpp", win: true, linux: true,
     en: "GGUF models on Vulkan or ROCm/HIP.", zh: "GGUF 模型，Vulkan 或 ROCm/HIP。" },
   { name: "Ollama", url: "https://github.com/ollama/ollama", win: true, linux: true,
