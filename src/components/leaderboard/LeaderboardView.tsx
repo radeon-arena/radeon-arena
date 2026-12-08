@@ -105,6 +105,12 @@ function fmtDateTime(iso: string | undefined, zh: boolean): string {
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 const PAGE_SIZE = 10;
 
+// From xl up the table keeps runtime and quantization on one line. A label longer than this carries a
+// note ("ROCm/HIP (Radiance engine)", "IQ8R + DFLASH2 (7 TOKENS, ADAPTIVE)") and may wrap, so that a
+// page of such rows still fits the card.
+const ONE_LINE_CHARS = 22;
+const wrapIfLong = (label: string) => (label.length > ONE_LINE_CHARS ? "xl:whitespace-normal" : "");
+
 function paginationRange(page: number, totalPages: number): number[] {
   const maxButtons = 10;
   if (totalPages <= maxButtons) return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -378,7 +384,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
       {/* Table */}
       <div className="card thin-scroll overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
-          {/* Labels and short values never break. From xl up the table is at full width, so only the model name wraps there. */}
+          {/* Labels and short values never break. From xl up the table is at full width, and only the model name and long runtime / quantization labels wrap. */}
           <thead className="whitespace-nowrap border-b border-ink-700 text-left text-xs uppercase tracking-wide text-zinc-500">
             <tr>
               <th className="px-4 py-3">{zh ? "排名" : "Rank"}</th>
@@ -417,13 +423,13 @@ export function LeaderboardView({ hw }: { hw: string }) {
                     <VerificationBadge status={e.verificationStatus} />
                   </div>
                 </td>
-                <td className="px-4 py-2.5">
+                <td className={`px-4 py-2.5 ${wrapIfLong(`${e.runtime} ${e.backend ?? ""}`)}`}>
                   <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${runtimePill(e.runtime)}`}>
                     {e.runtime}
                   </span>
                   {e.backend ? <span className="ml-1 text-xs text-zinc-600">{e.backend}</span> : null}
                 </td>
-                <td className="px-4 py-2.5 text-zinc-400">{e.quantization}</td>
+                <td className={`px-4 py-2.5 text-zinc-400 ${wrapIfLong(e.quantization)}`}>{e.quantization}</td>
                 <td className="whitespace-nowrap px-4 py-2.5 text-zinc-400">{gpus(e.clusterSize)}</td>
                 <td className="px-4 py-2.5 text-right font-mono font-semibold text-zinc-100">{fmtTps(e.tokensPerSec)}</td>
                 {testType === REAL_PROMPT_TYPE && (
