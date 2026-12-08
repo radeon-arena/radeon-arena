@@ -11,6 +11,8 @@ export interface RawRun {
   tg_toks_per_s?: number | null;
   ttft_ms?: number | null;
   tpot_ms?: number | null;
+  // Speculative decoding: accepted / drafted tokens (llama.cpp timings or vLLM counters).
+  acceptance_rate?: number | null;
   combined_toks_per_s?: number | null;
   concurrency?: number | null;
   batch?: number | null;
@@ -148,6 +150,7 @@ export function benchmarksFromRawRuns(runs: RawRun[]): Benchmark[] {
           e2eTtft: ttft,
           ttfr: ttft,
           tpotMs: num(r.tpot_ms),
+          acceptanceRate: num(r.acceptance_rate),
         });
       }
     }

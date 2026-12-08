@@ -56,6 +56,7 @@ export function buildSnapshot(benchmarks: Benchmark[], dataTime?: string): Leade
           estPpt: t.estPpt,
           e2eTtft: t.e2eTtft,
           tpotMs: t.tpotMs,
+          acceptanceRate: t.acceptanceRate,
         }),
       );
       byTest.set(t.testName, list);

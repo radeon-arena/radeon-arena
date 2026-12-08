@@ -280,8 +280,8 @@ export function LeaderboardView({ hw }: { hw: string }) {
             {testType === REAL_PROMPT_TYPE && (
               <p className="mt-2 text-xs text-zinc-500">
                 {zh
-                  ? "四个真实任务（写代码、写文章、讲原理、写 SQL），chat 接口、关思考、贪心，每次最多 512 个输出 token，用来比较投机解码开关（量化后带 “+ MTP / DSpark / DFlash” 的是开投机）。与 tg128 口径不同，数字不能直接比。"
-                  : "Four real tasks (code, essay, explanation, SQL) through the chat API, thinking off, greedy, up to 512 output tokens each, for comparing speculative decoding off and on (a quantization ending in “+ MTP / DSpark / DFlash” has drafting on). Not comparable with tg128."}
+                  ? "四个真实任务（写代码、写文章、讲原理、写 SQL），chat 接口、关思考、贪心，每次最多 512 个输出 token，用来比较投机解码开关（量化后带 “+ MTP / DSpark / DFlash” 的是开投机）。与 tg128 口径不同，数字不能直接比。接受率 = 被目标模型接受的草稿 token ÷ 草稿 token 总数（llama.cpp 服务端统计），只有开投机的行有值；草稿长度不同时接受率不能横向比。"
+                  : "Four real tasks (code, essay, explanation, SQL) through the chat API, thinking off, greedy, up to 512 output tokens each, for comparing speculative decoding off and on (a quantization ending in “+ MTP / DSpark / DFlash” has drafting on). Not comparable with tg128. Acceptance = draft tokens accepted by the target model / draft tokens proposed (llama.cpp server counters), only on rows with drafting on; not comparable across different draft lengths."}
               </p>
             )}
           </div>
@@ -386,6 +386,9 @@ export function LeaderboardView({ hw }: { hw: string }) {
               <th className="px-4 py-3">{zh ? "量化" : "Quant."}</th>
               <th className="px-4 py-3">{zh ? "卡数" : "GPUs"}</th>
               <th className="px-4 py-3 text-right">{zh ? "tok/s" : "Tokens/sec"}</th>
+              {testType === REAL_PROMPT_TYPE && (
+                <th className="px-4 py-3 text-right">{zh ? "接受率" : "Acceptance"}</th>
+              )}
               <th className="px-4 py-3">{family === "pp" ? (zh ? "首 token 时延" : "TTFT") : (zh ? "类型" : "Type")}</th>
             </tr>
           </thead>
@@ -422,6 +425,11 @@ export function LeaderboardView({ hw }: { hw: string }) {
                 <td className="px-4 py-2.5 text-zinc-400">{e.quantization}</td>
                 <td className="px-4 py-2.5 text-zinc-400">{gpus(e.clusterSize)}</td>
                 <td className="px-4 py-2.5 text-right font-mono font-semibold text-zinc-100">{fmtTps(e.tokensPerSec)}</td>
+                {testType === REAL_PROMPT_TYPE && (
+                  <td className="px-4 py-2.5 text-right font-mono text-zinc-300">
+                    {typeof e.acceptanceRate === "number" ? `${(e.acceptanceRate * 100).toFixed(0)}%` : "—"}
+                  </td>
+                )}
                 <td className="px-4 py-2.5">
                   {family === "pp" ? (
                     <span className="font-mono text-zinc-400">{fmtMs(e.e2eTtft)}</span>
@@ -435,7 +443,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-zinc-600">
+                <td colSpan={testType === REAL_PROMPT_TYPE ? 8 : 7} className="px-4 py-10 text-center text-zinc-600">
                   {!list.length ? (
                     <>
                       {zh ? `${hwLabel(hw)} 还没有跑分。` : `No benchmarks yet for ${hwLabel(hw)}.`}

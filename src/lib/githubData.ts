@@ -133,6 +133,7 @@ function rowsFromBundle(bundle: Bundle): RawRun[] {
           tg_toks_per_s: mm.decode_toks_per_s,
           ttft_ms: mm.ttft_ms,
           tpot_ms: mm.tpot_ms,
+          acceptance_rate: typeof mm.acceptance?.rate === "number" ? mm.acceptance.rate : undefined,
           concurrency: mm.concurrency ?? 1,
           depth,
           scenario: String(data.profile ?? "halo-arena-v1"),

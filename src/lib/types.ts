@@ -28,6 +28,7 @@ export interface BenchTest {
   estPpt?: number; // estimated prompt processing time
   estPptStdDev?: number;
   tpotMs?: number; // time per output token (ms)
+  acceptanceRate?: number; // speculative decoding: accepted / drafted tokens
 }
 
 /** The reproducible recipe captured with each submission. */
@@ -136,6 +137,7 @@ export interface SnapshotEntry {
   estPpt?: number;
   e2eTtft?: number;
   tpotMs?: number;
+  acceptanceRate?: number;
   recipeType: RecipeType;
   verificationStatus?: VerificationStatus;
   submittedAt: string;
