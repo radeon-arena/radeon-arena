@@ -112,7 +112,7 @@ function coverage(lang: Lang): Item[] {
     ? [
         { title: "硬件", body: "Radeon 和 Instinct 显卡，Ryzen AI 的 APU 与 NPU。" },
         { title: "环境", body: "安装驱动和 ROCm；配置 Linux、Windows、WSL、容器、虚拟机和开发者云。" },
-        { title: "推理", body: "llama.cpp、Ollama、LM Studio、Lemonade、vLLM、SGLang、Strata 等推理工具；模型的选择与量化。" },
+        { title: "推理", body: "llama.cpp、Ollama、LM Studio、Lemonade、vLLM、SGLang、Strata、Radiance 等推理工具；模型的选择与量化。" },
         { title: "性能", body: "性能调优，GPU 监控与剖析，硬件选型，多卡和集群。" },
         { title: "开发", body: "PyTorch 等框架和 ROCm 各库，HIP 编程与 CUDA 代码移植，为 ROCm 编译第三方项目，训练与微调。" },
         { title: "应用", body: "ComfyUI 和图像、视频生成，语音、OCR、视觉与机器人应用，在 AMD 硬件上运行的 agent、RAG 和编程助手。" },
@@ -120,7 +120,7 @@ function coverage(lang: Lang): Item[] {
     : [
         { title: "Hardware", body: "Radeon and Instinct GPUs; Ryzen AI APUs and NPUs." },
         { title: "Setup", body: "Installing drivers and ROCm; Linux, Windows, WSL, containers, virtual machines and developer clouds." },
-        { title: "Inference", body: "llama.cpp, Ollama, LM Studio, Lemonade, vLLM, SGLang, Strata and similar tools; choosing and quantizing models." },
+        { title: "Inference", body: "llama.cpp, Ollama, LM Studio, Lemonade, vLLM, SGLang, Strata, Radiance and similar tools; choosing and quantizing models." },
         { title: "Performance", body: "Tuning, GPU monitoring and profiling, choosing hardware, multi-GPU and cluster setups." },
         { title: "Development", body: "PyTorch and other frameworks, the ROCm libraries, HIP programming and porting CUDA code, building third-party projects for ROCm, training and fine-tuning." },
         { title: "Applications", body: "ComfyUI and image or video generation; speech, OCR, vision and robotics; agents, RAG and coding assistants running on AMD hardware." },

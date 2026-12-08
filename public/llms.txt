@@ -6,7 +6,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## Desktop app (Windows, Linux)
 
-- [Radeon Deploy Helper](https://radeon-arena.com/local-helper): a Windows and Linux app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs the steps of the plan you approve on the PC and ends with a local OpenAI-compatible endpoint; download and usage. Supported frameworks: AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang and Strata (machine-readable list: https://radeon-arena.com/a2a/frameworks)
+- [Radeon Deploy Helper](https://radeon-arena.com/local-helper): a Windows and Linux app that deploys local LLMs on AMD GPUs through a chat with the support agent, runs the steps of the plan you approve on the PC and ends with a local OpenAI-compatible endpoint; download and usage. Supported frameworks: AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata and Radiance (machine-readable list: https://radeon-arena.com/a2a/frameworks)
 
 ## API
 

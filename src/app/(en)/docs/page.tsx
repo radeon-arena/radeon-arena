@@ -71,7 +71,7 @@ export default function ApiDocsPage() {
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
                 ["Input and output", "Structured JSON: a data part with an action in, a data part with a schema out; screenshots may be attached as image file parts"],
                 ["JSON Schemas", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
-                ["Supported frameworks", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink> (no sign-in): AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata</span>],
+                ["Supported frameworks", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink> (no sign-in): AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata, Radiance</span>],
                 ["Authentication", "Bearer token from a free account"],
                 ["Rate limit", "30 messages per minute per account"],
                 ["Reply language", <span key="l"><C>language</C>: <C>en</C> or <C>zh</C>, set in any request</span>],

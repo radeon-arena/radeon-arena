@@ -20,6 +20,9 @@ export const FRAMEWORKS: Framework[] = [
   { name: "Strata", url: "https://github.com/Niko1221/Strata", win: true, linux: true,
     en: "Its own engine for a few large models (Qwen3.8-Flash-Next, Qwen3.6-35B-A3B, Inkling-2-Mini and others); RX 7000/9000, Radeon AI PRO R9700, Strix Halo.",
     zh: "自带引擎，只跑少数几个大模型（Qwen3.8-Flash-Next、Qwen3.6-35B-A3B、Inkling-2-Mini 等）；RX 7000/9000、Radeon AI PRO R9700、Strix Halo。" },
+  { name: "Radiance", url: "https://codeberg.org/StillDeadcode/radiance", win: false, linux: true,
+    en: "AMD-only engine with its own kernels, serving .rad model files from one Docker image; RX 9000, Radeon AI PRO R9700, RX 7000 and Strix Halo. Which models run differs by GPU family.",
+    zh: "只支持 AMD 显卡的推理引擎，自带内核，用一个 Docker 镜像运行 .rad 模型文件；RX 9000、Radeon AI PRO R9700、RX 7000、Strix Halo。能运行哪些模型因显卡系列而异。" },
 ];
 
 export function FrameworkTable({ lang }: { lang: Lang }) {

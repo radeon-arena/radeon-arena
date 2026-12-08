@@ -106,7 +106,7 @@ export default function ApiDocsPageZh() {
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
                 ["输入输出", "结构化 JSON：发送一个带 action 的 data 部件，收到一个带 schema 的 data 部件；可附截图（图片文件部件）"],
                 ["JSON Schema", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
-                ["支持的框架", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink>（无需登录）：AMD Lemonade、llama.cpp、Ollama、LM Studio、vLLM、SGLang、Strata</span>],
+                ["支持的框架", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink>（无需登录）：AMD Lemonade、llama.cpp、Ollama、LM Studio、vLLM、SGLang、Strata、Radiance</span>],
                 ["鉴权", "免费账户的 Bearer 令牌"],
                 ["限频", "每个账户每分钟 30 条消息"],
                 ["回复语言", <span key="l">任意请求里设 <C>language</C>：<C>en</C> 或 <C>zh</C></span>],
