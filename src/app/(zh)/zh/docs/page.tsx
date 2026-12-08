@@ -132,6 +132,9 @@ export default function ApiDocsPageZh() {
               每次请求 <C>/a2a</C> 都要带 <C>Authorization: Bearer &lt;token&gt;</C>。令牌免费，每个安装实例单独一个：生成一个
               UUID 作为 <C>install_id</C>，然后验证邮箱，或者在浏览器里批准这个安装实例。第三方应用也可以用下面的 OAuth 2.0 让使用者授权，直接拿到令牌。
             </p>
+            <p>
+              你的应用或智能体不用登录 GitHub，也不经手使用者的密码：使用者把邮箱里收到的验证码告诉你，或者在浏览器里登录并批准一次。账户在使用者第一次验证邮箱或登录时自动建立。
+            </p>
             <H3>邮箱验证码</H3>
             <Endpoint
               labels={EP_LABELS}
@@ -161,7 +164,9 @@ export default function ApiDocsPageZh() {
             <p>验证码是 6 位数字，10 分钟内有效，输错 5 次作废。可以请使用者把验证码告诉你，也可以改用设备授权。</p>
             <H3>设备授权</H3>
             <p>
-              适合使用者能打开链接的场合：对方用 GitHub 或邮箱验证码登录，然后批准这个安装实例。每个账户都必须有已验证的邮箱：GitHub
+              适合使用者能打开链接的场合：对方在浏览器里登录 Radeon Arena，然后批准这个安装实例。没登录时，批准页（以及下面 OAuth
+              的授权页）会直接转到 GitHub 登录；用邮箱验证码登录的，先在{" "}
+              <a href="/login" className="text-radeon-500 hover:text-radeon-600">radeon-arena.com/login</a> 登录，再打开链接。每个账户都必须有已验证的邮箱：GitHub
               登录时读取公开邮箱或已验证的主邮箱；GitHub 上没有时，使用者先填写邮箱并用验证码确认，再批准。
             </p>
             <Endpoint
@@ -215,7 +220,7 @@ export default function ApiDocsPageZh() {
             />
             <H3>令牌有效期</H3>
             <p>
-              设备授权和 OAuth 得到的令牌 90 天不用就失效；邮箱验证得到的令牌不会按时间失效。设备令牌可以在
+              设备授权和 OAuth 得到的令牌 90 天不用就失效；邮箱验证得到的令牌不会按时间失效。三种方式得到的令牌都可以在
               <a href="/me" className="text-radeon-500 hover:text-radeon-600">账户</a>页吊销。
             </p>
           </Section>

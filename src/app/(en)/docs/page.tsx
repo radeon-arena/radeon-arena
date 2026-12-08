@@ -99,6 +99,11 @@ export default function ApiDocsPage() {
               install gets its own token: generate a UUID as <C>install_id</C>, then verify an email address or approve
               the install in a browser. Third-party apps can also get a token through OAuth 2.0 below.
             </p>
+            <p>
+              Your application or agent does not sign in to GitHub and never handles the person&apos;s password: the person
+              tells it the code sent to their email address, or signs in and approves once in a browser. The account is
+              created the first time they verify an email address or sign in.
+            </p>
             <H3>Email code</H3>
             <Endpoint
               route="POST /a2a/register"
@@ -126,7 +131,11 @@ export default function ApiDocsPage() {
             <p>The code has 6 digits and expires after 10 minutes. Five wrong attempts invalidate it. Ask the person for the code, or use device authorization.</p>
             <H3>Device authorization</H3>
             <p>
-              Use this when a person can open a link. They sign in with GitHub or an email code and approve the install.
+              Use this when a person can open a link. They sign in to Radeon Arena in a browser and approve the install.
+              If they are not signed in, the approval page (like the OAuth consent page below) goes straight to GitHub
+              sign-in; a person who uses an email code signs in at{" "}
+              <a href="/login" className="text-radeon-500 hover:text-radeon-600">radeon-arena.com/login</a> first, then
+              opens the link.
               Every account needs a verified email address: GitHub sign-in uses the account&apos;s public or verified
               primary email, and if GitHub has none, the person enters an email address and confirms it with a code
               before approving.
@@ -180,7 +189,7 @@ export default function ApiDocsPage() {
             <H3>Token lifetime</H3>
             <p>
               Tokens from device authorization and OAuth expire after 90 days without use. Tokens from email verification do not
-              expire on a schedule. You can revoke device tokens on the <a href="/me" className="text-radeon-500 hover:text-radeon-600">Account</a> page.
+              expire on a schedule. You can revoke a token from any of the three on the <a href="/me" className="text-radeon-500 hover:text-radeon-600">Account</a> page.
             </p>
           </Section>
 

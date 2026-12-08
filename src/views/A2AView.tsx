@@ -27,7 +27,16 @@ export function a2aMetadata(lang: Lang): Metadata {
   };
 }
 
-type Item = { title: string; body: string };
+type Item = { title: string; body: ReactNode };
+
+// Sign-in and token details are kept in one place: the Authentication section of the API docs.
+function AuthDocs({ lang }: { lang: Lang }) {
+  return (
+    <Link href={`${lp(lang, API.docs)}#authentication`} className="text-radeon-600 hover:underline">
+      {t(lang, "Authentication in the API docs", "API 文档的“鉴权”一节")}
+    </Link>
+  );
+}
 
 // Requests from the samples on /docs, plus one check and one speed question; reply kinds per /docs.
 type Ask = { action: string; text: string; reply: string };
@@ -186,12 +195,12 @@ function reasons(lang: Lang): Item[] {
 function steps(lang: Lang): Item[] {
   return lang === "zh"
     ? [
-        { title: "注册并登录 Radeon Arena", body: "免费，用 GitHub 或邮箱验证码。A2A 的每个请求都要带登录后拿到的令牌，不带令牌返回 401。" },
+        { title: "注册并登录 Radeon Arena", body: <>免费，用 GitHub 或邮箱验证码；agent 调用时要带令牌，取法见 <AuthDocs lang={lang} />。</> },
         { title: "把 A2A 接进你的 agent", body: "三种接法任选：Agent Card、JSON-RPC 接口、rlh 命令行，见下一节。" },
         { title: "让 agent 带着本机信息来问", body: "每个请求附上本机软硬件版本和你的原话，A2A 回答、给修法或给方案。执行在你这边：agent 把内容给你看过，再在本机运行。" },
       ]
     : [
-        { title: "Sign up and sign in to Radeon Arena", body: "Free, with GitHub or an email code. Every A2A request carries the token you get after signing in; a request without one gets a 401." },
+        { title: "Sign up and sign in to Radeon Arena", body: <>Free, with GitHub or an email code; your agent needs a token for each call (see <AuthDocs lang={lang} />).</> },
         { title: "Connect your agent", body: "Pick one of three ways: the Agent Card, the JSON-RPC endpoint or the rlh command line. See the next section." },
         { title: "Let it ask with the machine's details", body: "Each request carries the PC's hardware and software versions and your own words; an answer, fixes or a plan come back. Running anything stays on your side: your agent shows you what came back, then runs it on the PC." },
       ];
@@ -222,7 +231,7 @@ function notes(lang: Lang): Item[] {
     ? [
         { title: "名称", body: "Agent Card 和 API 文档里叫 AMD GPU Support Agent（AMD GPU 支持助手），是同一个服务。" },
         { title: "协议", body: "A2A 1.0，基于 HTTPS 的 JSON-RPC 2.0。请求和回复都是结构化 JSON，各有一份 JSON Schema。不支持流式输出和推送通知，用 GetTask 轮询。" },
-        { title: "登录", body: "免费账号，须有已验证的邮箱。令牌可以通过邮箱验证码、设备授权（使用者打开链接批准）或 OAuth 2.0（授权码加 PKCE）取得。" },
+        { title: "登录", body: <>免费账号，须有已验证的邮箱。令牌可以通过邮箱验证码、设备授权（使用者打开链接批准）或 OAuth 2.0（授权码加 PKCE）取得，步骤见 <AuthDocs lang={lang} />。</> },
         { title: "语言", body: "回复可选中文或英文。" },
         { title: "截图", body: "消息可以附截图（PNG、JPEG、WebP、GIF），最多 4 张，每张不超过 5 MB。" },
         { title: "数据", body: "对话保留 24 小时（自最后一次活动起），之后账户下只留时间、结果、所用配方和软硬件版本型号。请不要发送机密或个人信息。详见隐私政策。" },
@@ -230,7 +239,7 @@ function notes(lang: Lang): Item[] {
     : [
         { title: "Name", body: "The Agent Card and the API docs call it AMD GPU Support Agent. It is the same service." },
         { title: "Protocol", body: "A2A 1.0, JSON-RPC 2.0 over HTTPS. Requests and replies are structured JSON, each with a JSON Schema. No streaming or push notifications; poll with GetTask." },
-        { title: "Sign-in", body: "A free account with a verified email address. Get a token with an email code, device authorization (the person opens a link and approves) or OAuth 2.0 (authorization code with PKCE)." },
+        { title: "Sign-in", body: <>A free account with a verified email address. Get a token with an email code, device authorization (the person opens a link and approves) or OAuth 2.0 (authorization code with PKCE); the steps are under <AuthDocs lang={lang} />.</> },
         { title: "Languages", body: "Replies in English or Chinese." },
         { title: "Screenshots", body: "A message can carry screenshots (PNG, JPEG, WebP, GIF): up to 4, each 5 MB or smaller." },
         { title: "Data", body: "Conversations are kept for 24 hours after the last activity. After that the account keeps only the time, the outcome, the recipe used and hardware and software versions. Please do not send confidential or personal information. See the privacy policy." },
