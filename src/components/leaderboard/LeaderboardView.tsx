@@ -378,7 +378,8 @@ export function LeaderboardView({ hw }: { hw: string }) {
       {/* Table */}
       <div className="card thin-scroll overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
-          <thead className="border-b border-ink-700 text-left text-xs uppercase tracking-wide text-zinc-500">
+          {/* Labels and short values never break. From xl up the table is at full width, so only the model name wraps there. */}
+          <thead className="whitespace-nowrap border-b border-ink-700 text-left text-xs uppercase tracking-wide text-zinc-500">
             <tr>
               <th className="px-4 py-3">{zh ? "排名" : "Rank"}</th>
               <th className="px-4 py-3">{zh ? "模型" : "Model"}</th>
@@ -392,7 +393,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
               <th className="px-4 py-3">{family === "pp" ? (zh ? "首 token 时延" : "TTFT") : (zh ? "类型" : "Type")}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink-800">
+          <tbody className="divide-y divide-ink-800 xl:whitespace-nowrap">
             {pageRows.map((e) => (
               <tr key={`${e.benchmarkId}-${e.rank}`} className="hover:bg-ink-850/60">
                 <td className="px-4 py-2.5">
@@ -401,7 +402,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
                     {e.rank}
                   </span>
                 </td>
-                <td className="px-4 py-2.5">
+                <td className="whitespace-normal px-4 py-2.5">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -423,7 +424,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
                   {e.backend ? <span className="ml-1 text-xs text-zinc-600">{e.backend}</span> : null}
                 </td>
                 <td className="px-4 py-2.5 text-zinc-400">{e.quantization}</td>
-                <td className="px-4 py-2.5 text-zinc-400">{gpus(e.clusterSize)}</td>
+                <td className="whitespace-nowrap px-4 py-2.5 text-zinc-400">{gpus(e.clusterSize)}</td>
                 <td className="px-4 py-2.5 text-right font-mono font-semibold text-zinc-100">{fmtTps(e.tokensPerSec)}</td>
                 {testType === REAL_PROMPT_TYPE && (
                   <td className="px-4 py-2.5 text-right font-mono text-zinc-300">
@@ -432,9 +433,9 @@ export function LeaderboardView({ hw }: { hw: string }) {
                 )}
                 <td className="px-4 py-2.5">
                   {family === "pp" ? (
-                    <span className="font-mono text-zinc-400">{fmtMs(e.e2eTtft)}</span>
+                    <span className="whitespace-nowrap font-mono text-zinc-400">{fmtMs(e.e2eTtft)}</span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full border border-radeon-700/50 bg-radeon-900/30 px-2 py-0.5 text-xs text-radeon-300">
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-radeon-700/50 bg-radeon-900/30 px-2 py-0.5 text-xs text-radeon-300">
                       {zh ? "解码" : "Decode"}
                     </span>
                   )}
