@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { API } from "@/lib/site";
 import { lp, t, type Lang } from "@/lib/i18n";
+import { FRAMEWORKS, FrameworkTable } from "@/views/Frameworks";
 
 // Product page for Radeon Deploy Helper, the Windows and Linux app that deploys local
 // LLMs through a chat with the Radeon Arena support agent. Shared by
-// /local-helper and /zh/local-helper.
+// /local-helper and /zh/local-helper. The agent itself is introduced on /agent.
 
 // The packages come from the GitHub Release built by CI and are uploaded next to
 // the static site under /downloads/. Update these values together with the files.
@@ -36,27 +38,6 @@ export function localHelperMetadata(lang: Lang): Metadata {
 }
 
 type Item = { title: string; body: string };
-
-// Same list as the support agent's GET /a2a/frameworks (radeon_mcp/a2a/frameworks.py).
-type Framework = { name: string; url: string; win: boolean; linux: boolean; en: string; zh: string };
-const FRAMEWORKS: Framework[] = [
-  { name: "AMD Lemonade", url: "https://github.com/lemonade-sdk/lemonade", win: true, linux: true,
-    en: "AMD's local LLM server; recommended first on Windows with Radeon or Ryzen AI.",
-    zh: "AMD 的本地大模型服务；Windows 上有 Radeon 或 Ryzen AI 时优先推荐。" },
-  { name: "llama.cpp", url: "https://github.com/ggml-org/llama.cpp", win: true, linux: true,
-    en: "GGUF models on Vulkan or ROCm/HIP.", zh: "GGUF 模型，Vulkan 或 ROCm/HIP。" },
-  { name: "Ollama", url: "https://github.com/ollama/ollama", win: true, linux: true,
-    en: "Simple model pulls and a background service.", zh: "拉取模型简单，后台服务运行。" },
-  { name: "LM Studio", url: "https://lmstudio.ai", win: true, linux: true,
-    en: "Desktop app with a model browser and a local server.", zh: "桌面应用，带模型浏览和本地服务。" },
-  { name: "vLLM", url: "https://github.com/vllm-project/vllm", win: false, linux: true,
-    en: "ROCm containers; many concurrent requests.", zh: "ROCm 容器，适合多请求并发。" },
-  { name: "SGLang", url: "https://github.com/sgl-project/sglang", win: false, linux: true,
-    en: "ROCm containers with prefix caching.", zh: "ROCm 容器，带前缀缓存。" },
-  { name: "Strata", url: "https://github.com/Niko1221/Strata", win: true, linux: true,
-    en: "Its own engine for a few large models (Qwen3.8-Flash-Next, Qwen3.6-35B-A3B, Inkling-2-Mini and others); RX 7000/9000, Radeon AI PRO R9700, Strix Halo.",
-    zh: "自带引擎，只跑少数几个大模型（Qwen3.8-Flash-Next、Qwen3.6-35B-A3B、Inkling-2-Mini 等）；RX 7000/9000、Radeon AI PRO R9700、Strix Halo。" },
-];
 
 // Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01) and
 // radeon_mcp/a2a/bench_sync.py (speed figures are Radeon Arena runs on the same GPU model, or
@@ -257,30 +238,7 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
             "Radeon Arena 会推荐这些框架并为它们写方案。说别的工具也可以，方案里会写明哪些未经测试。",
           )}
         </p>
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead className="text-zinc-500">
-              <tr className="border-b border-ink-700">
-                <th className="py-2 pr-4 font-medium">{t(lang, "Framework", "框架")}</th>
-                <th className="py-2 pr-4 font-medium">Windows</th>
-                <th className="py-2 pr-4 font-medium">Linux</th>
-                <th className="py-2 font-medium">{t(lang, "Notes", "说明")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FRAMEWORKS.map((f) => (
-                <tr key={f.name} className="border-b border-ink-700 align-top">
-                  <td className="py-3 pr-4 font-semibold text-zinc-50">
-                    <a href={f.url} className="hover:text-radeon-600 hover:underline">{f.name}</a>
-                  </td>
-                  <td className="py-3 pr-4 text-zinc-300">{f.win ? "✓" : "—"}</td>
-                  <td className="py-3 pr-4 text-zinc-300">{f.linux ? "✓" : "—"}</td>
-                  <td className="py-3 leading-6 text-zinc-400">{lang === "zh" ? f.zh : f.en}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <FrameworkTable lang={lang} />
       </section>
 
       <section aria-labelledby="lh-notes" className="mt-16 border-t border-ink-700 pt-10">
@@ -315,9 +273,9 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
           <a href="https://github.com/radeon-arena/radeon-local-helper" className="text-radeon-600 hover:underline">
             {t(lang, "Source code", "源代码")}
           </a>
-          {t(lang, ". Calling the support agent from your own code? See the ", "。想在自己的程序里直接调用支持助手？看 ")}
-          <Link href={lp(lang, "/docs")} className="text-radeon-600 hover:underline">
-            {t(lang, "API docs", "API 文档")}
+          {t(lang, ". Already working with your own agent? It can call ", "。已经在用自己的 agent？它可以直接调用 ")}
+          <Link href={lp(lang, API.a2a)} className="text-radeon-600 hover:underline">
+            Radeon Arena A2A
           </Link>
           {t(lang, ".", "。")}
         </p>

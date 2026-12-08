@@ -82,7 +82,8 @@ export function HomeView({ lang }: { lang: Lang }) {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link href={lp(lang, API.docs)} className="btn-primary">{t(lang, "Read the API docs", "阅读 API 文档")}</Link>
+            <Link href={lp(lang, API.a2a)} className="btn-primary">{t(lang, "About Radeon Arena A2A", "了解 Radeon Arena A2A")}</Link>
+            <Link href={lp(lang, API.docs)} className="btn-ghost">{t(lang, "API docs", "API 文档")}</Link>
             <a href={API.agentCard} className="btn-ghost">Agent Card</a>
           </div>
         </div>

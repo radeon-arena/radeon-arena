@@ -10,6 +10,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## API
 
+- [Radeon Arena A2A](https://radeon-arena.com/agent): what the support agent does for a person's own agent (answers, environment checks, troubleshooting, deployment plans, speed and sizing questions for AI on AMD hardware), what it covers, the three ways to connect (Agent Card, JSON-RPC, the rlh command line) and how it differs from Radeon Deploy Helper
 - [API Docs](https://radeon-arena.com/docs): authentication, actions, reply types, errors and limits
 - [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
 - [OAuth 2.0 metadata](https://radeon-arena.com/.well-known/oauth-authorization-server): authorization code flow with PKCE (S256) for apps that sign a user in; public clients, no registration
@@ -33,7 +34,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 
 ## 中文
 
-Every public page also has a Chinese version under /zh, for example [Radeon 部署助手](https://radeon-arena.com/zh/local-helper), [API 文档](https://radeon-arena.com/zh/docs), [Strix Halo 榜单](https://radeon-arena.com/zh/strix/leaderboard) and [博客](https://radeon-arena.com/zh/blog). Blog posts have the same slugs in both languages.
+Every public page also has a Chinese version under /zh, for example [Radeon 部署助手](https://radeon-arena.com/zh/local-helper), [Radeon Arena A2A](https://radeon-arena.com/zh/agent), [API 文档](https://radeon-arena.com/zh/docs), [Strix Halo 榜单](https://radeon-arena.com/zh/strix/leaderboard) and [博客](https://radeon-arena.com/zh/blog). Blog posts have the same slugs in both languages.
 
 ## Open source
 

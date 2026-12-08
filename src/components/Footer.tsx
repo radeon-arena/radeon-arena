@@ -54,6 +54,7 @@ export function Footer({ lang }: { lang: Lang }) {
           <div>
             <h3 className="mb-3 text-sm font-semibold text-zinc-200">{t(lang, "Developers", "开发者")}</h3>
             <ul className="space-y-2 text-sm">
+              <li><Link href={lp(lang, API.a2a)} className="text-zinc-400 hover:text-radeon-400">Radeon Arena A2A</Link></li>
               <li><Link href={lp(lang, API.docs)} className="text-zinc-400 hover:text-radeon-400">{t(lang, "API Docs", "API 文档")}</Link></li>
               <li><a href={API.agentCard} className="text-zinc-400 hover:text-radeon-400">Agent Card</a></li>
               <li><a href={API.llmsTxt} className="text-zinc-400 hover:text-radeon-400">llms.txt</a></li>

@@ -53,6 +53,11 @@ export function HeaderNav({
       active: section === "local-helper",
     },
     {
+      href: lp(lang, "/agent"),
+      label: "A2A",
+      active: section === "agent",
+    },
+    {
       href: lp(lang, "/blog"),
       label: t(lang, "Blog", "博客"),
       active: section === "blog",

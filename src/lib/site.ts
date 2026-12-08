@@ -24,6 +24,8 @@ export const SITE = {
 
 // Public API of the AMD GPU Support Agent (served by the A2A sidecar on this domain).
 export const API = {
+  // Introduction page. /a2a itself is the JSON-RPC endpoint, so the page lives at /agent.
+  a2a: "/agent",
   docs: "/docs",
   endpoint: "https://radeon-arena.com/a2a",
   agentCard: "https://radeon-arena.com/.well-known/agent-card.json",
