@@ -62,6 +62,7 @@ const OFFICIAL: Record<string, [string, string]> = {
   "minicpm-v-4.7-1b": ["openbmb", "openbmb/MiniCPM-V-4.7-1B"],
   "minicpm-v-4.7-35b-a3b": ["openbmb", "openbmb/MiniCPM-V-4.7-35B-A3B"],
   "minicpm5-2b": ["openbmb", "openbmb/MiniCPM5-2B"],
+  "minicpm5-15b-a2.5b": ["openbmb", "openbmb/MiniCPM5-15B-A2.5B"],
   "ling-3.0-flash": ["inclusionai", "inclusionAI/Ling-3.0-flash"],
   "ling-3.0-tiny": ["inclusionai", "inclusionAI/Ling-3.0-tiny"],
   "hy4-flash": ["tencent", "tencent/Hy4-flash"],
