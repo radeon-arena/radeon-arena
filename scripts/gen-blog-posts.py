@@ -67,6 +67,7 @@ MODELS = [
     ("minicpm-v-4.7-1b", "MiniCPM-V 4.7 1B", r"minicpm-v-4\.7-1b", "OpenBMB's 1B vision-language model"),
     ("minicpm-v-4.7-35b-a3b", "MiniCPM-V 4.7 35B-A3B", r"minicpm-v-4\.7-35b", "OpenBMB's mixture-of-experts vision-language model with 35B total and about 3B active parameters"),
     ("minicpm5-2b", "MiniCPM5-2B", r"minicpm5-2b", "OpenBMB's 2B MiniCPM5 model"),
+    ("minicpm5-15b-a2.5b", "MiniCPM5-15B-A2.5B", r"minicpm5-15b", "OpenBMB's mixture-of-experts MiniCPM5 model with 15B total and about 2.5B active parameters"),
     ("step-3.5-flash", "Step-3.5-Flash", r"step-3\.5-flash", "StepFun's large Step 3.5 Flash model"),
     ("deepseek-v4-flash", "DeepSeek-V4-Flash-0731", r"deepseek-v4-flash", "DeepSeek's large V4 Flash model, 0731 release"),
     ("glm-5.3-flash", "GLM-5.3-Flash", r"glm-5\.3-flash", "Z.ai's large GLM 5.3 Flash model"),
@@ -109,6 +110,7 @@ MODEL_ZH = {
     "minicpm-v-4.7-1b": "OpenBMB 的 1B 视觉语言模型",
     "minicpm-v-4.7-35b-a3b": "OpenBMB 的 MoE 视觉语言模型，总参数 35B，激活约 3B",
     "minicpm5-2b": "OpenBMB MiniCPM5 系列的 2B 模型",
+    "minicpm5-15b-a2.5b": "OpenBMB MiniCPM5 系列的 MoE 模型，总参数 15B，激活约 2.5B",
     "step-3.5-flash": "阶跃星辰 Step 3.5 系列的大型模型",
     "deepseek-v4-flash": "DeepSeek V4 系列的大型模型（0731 版）",
     "glm-5.3-flash": "智谱 Z.ai GLM 5.3 系列的大型模型",
@@ -128,9 +130,15 @@ def gpu_count(r):
     return int(n)
 
 
+REAL_PROMPTS = "halo-arena-chat512-v1"  # real tasks, up to 512 output tokens (speculative decoding off / on)
+
+
 def load(path):
+    """Rows for the posts, and the numbers of the real-prompt records. Those records are a
+    different workload: they stay out of the tables and the tutorials, but a story may quote them."""
     bundle = json.load(open(path))
     rows = []
+    real = set()
     unmatched = set()
     for dev, recs in bundle["records"].items():
         for r in recs:
@@ -138,6 +146,16 @@ def load(path):
             m = next((m for m in MODELS if re.search(m[2], key)), None)
             if not m:
                 unmatched.add(key)
+                continue
+            if r["data"].get("profile") == REAL_PROMPTS:
+                for p in r["data"].get("measurements", []):
+                    vs = [p.get("decode_toks_per_s"), p.get("decode_toks_per_s_per_req")]
+                    vs += [t.get("decode_tps_median") for t in (p.get("tasks") or {}).values()]
+                    for v in filter(None, vs):
+                        real |= {f"{v:.1f}", f"{v:,.0f}", f"{v:.0f}"}
+                    rate = (p.get("acceptance") or {}).get("rate")
+                    if rate is not None:
+                        real |= {f"{rate:.2f}", f"{rate * 100:.0f}"}
                 continue
             pts = {p["concurrency"]: p for p in r["data"].get("measurements", []) if p.get("depth", 0) == 0}
             meth = (r["data"].get("methodology") or {}).get("version")
@@ -152,7 +170,7 @@ def load(path):
             ))
     if unmatched:
         raise SystemExit("no model group for:\n" + "\n".join(sorted(unmatched)))
-    return bundle, rows
+    return bundle, rows, real
 
 
 def f1(v):
@@ -900,10 +918,10 @@ def story_texts(slug, lang):
 NUM = re.compile(r"(?<![\w.\-])\d+(?:,\d{3})*(?:\.\d+)?(?![\w])|(?<=-)\d+(?:\.\d+)?(?![\w.])")
 
 
-def check_notes(rows_all):
+def check_notes(rows_all, real):
     """Every number written by hand must be a measurement (rounded), a ratio of two
     measurements of the same model, or an allowed hardware/version fact."""
-    vals = set()
+    vals = set(real)
     by = collections.defaultdict(list)
     for x in rows_all:
         by[x["slug"]].append(x)
@@ -949,8 +967,8 @@ def check_pairs():
 
 
 def main():
-    bundle, rows_all = load(sys.argv[1])
-    check_notes(rows_all)
+    bundle, rows_all, real = load(sys.argv[1])
+    check_notes(rows_all, real)
     check_pairs()
     by = collections.defaultdict(list)
     for x in rows_all:
