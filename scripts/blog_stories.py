@@ -37,7 +37,7 @@ STORIES = {
             ("Radiance：两张 R9700", [
                 "Radiance 是只面向 AMD 显卡的开源推理服务，用 C++ 和 HIP 写成。我们用它的官方 Docker 镜像和作者发布的 Qwen4 IQ8R 权重包：8 位权重，包里带一个 DFlash2 草稿模型；两张卡张量并行，KV 缓存用 int8。",
                 "关闭投机解码时，单请求 187.4 tok/s，32 并发合计 945 tok/s。",
-                "打开 DFlash2 投机解码（引擎默认设置）能快多少，取决于生成的内容。我们另用四个真实任务测了一遍：写代码、写文章、讲解原理、写 SQL，每次最多生成 512 个 token。同样两张卡，关闭投机时单请求 184.6 tok/s，32 并发合计 1,199；打开后是 346.5 和 1,409。分任务看，写代码和写 SQL 的单请求是 449.4 和 484.8 tok/s，写文章只有 204.2。",
+                "打开 DFlash2 投机解码（引擎默认设置）能快多少，取决于生成的内容。我们另用四个真实任务测了一遍：写代码、写文章、讲解原理、写 SQL，每次最多生成 512 个 token。同样用两张卡，在另一台测试机上，关闭投机时单请求 184.6 tok/s，32 并发合计 1,199；打开后是 346.5 和 1,409。分任务看，写代码和写 SQL 的单请求是 449.4 和 484.8 tok/s，写文章只有 204.2。",
                 "榜单的测法反复用同一句话做提示，草稿模型几乎每次都猜中，会把投机解码的提速算得过高，所以打开 DFlash2 的那一组没有放进榜单。真实任务这套测法的提示和生成长度都和榜单不同，两边的数字不能直接比。",
                 "同一套真实任务下，llama.cpp 用 UD-Q4_K_M 加 MTP 草稿：单请求从 59.8 提到 88.9 tok/s，32 并发合计却从 469 降到 378。llama.cpp 的投机解码只对单个用户有用，并发一高反而更慢。",
                 "这一组用 8 位权重，只测了速度，没有测回答质量。"]),
@@ -56,7 +56,7 @@ STORIES = {
                 "这一节两个引擎都用 4 位权重。这些测试只测速度，没有测回答质量。"]),
             ("SGLang RDNA4 版：两张 R9700", [
                 "官方 SGLang 镜像不支持 R9700。社区项目 mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference 在 SGLang 上加了一批 RDNA4 补丁，并为 Qwen4 写好了启动参数。我们按它的 Dockerfile 构建镜像，加载 Qwen 官方 FP8 权重，两张卡张量并行，不开投机解码。",
-                "单请求 64.0 tok/s，32 并发合计 365 tok/s。同样两张卡上，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。",
+                "单请求 64.0 tok/s，32 并发合计 365 tok/s。同样用两张卡，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。SGLang 这组和另外两组不在同一台测试机上，这个比较只能看个大概。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。",
                 "它的启动脚本把选卡参数同时写进两个控制可见显卡的环境变量，卡号不是从 0 开始时会报找不到设备。radeonrun 的配方里已经处理了这个问题。"]),
             ("其他引擎首日的情况", [
                 "Strata：首日最新发布版还不支持 Qwen4。",
@@ -66,7 +66,7 @@ STORIES = {
                 "Strix Halo 上 Q8_0 单请求 33.0 tok/s，UD-Q4_K_M 是 35.2；32 并发合计分别为 118 和 129 tok/s。每个 token 只激活约 3B 参数，量化位宽对速度影响不大。这次没有测回答质量。",
                 "W7900 单卡 UD-Q4_K_M 单请求 53.8 tok/s，双卡 Q8_0 是 49.9；32 并发时双卡合计 236，单卡 211。只服务自己，一张卡就够。",
                 "R9700 上，UD-Q4_K_M 我们先用两张卡测：单请求 52.4 tok/s，32 并发合计 178。后来确认一张卡就够：GGUF 的第二个文件就是那张 n-gram 表，10.7 GiB，llama.cpp 把它留在主机内存里按需读取，进显存的权重只有 22.0 GiB。一张卡是 57.0 和 209，加第二张卡并没有更快。Q8_0 是用四张卡测的：单请求 50.8 tok/s，32 并发合计 176。它的权重文件是 35.6 GiB，两张卡也装得下，不过这个配置我们还没有可以发布的并发数字。",
-                "R9700 的测试用了两台机器，都与其他团队共用。榜单测法下，一张卡的 Radiance 和 llama.cpp 出自同一台机器的同一张卡，Radiance 两张卡和四张卡出自另一台。四张卡的五组真实任务测试用的是同一批卡。两卡 UD-Q4_K_M 第一次测时同机有别人的任务，并发数字偏低；后来等同机空闲重测，换成了现在的数字。Radiance 各组和单卡 llama.cpp 测试期间，我们用的卡上没有其他进程。"]),
+                "R9700 的测试用了两台机器，都与其他团队共用。榜单测法下，一张卡的 Radiance 和 llama.cpp 出自同一台机器的同一张卡；这两个引擎两张卡、四张卡的结果出自另一台，所以 llama.cpp 一张卡和两张卡的并发数字不宜细比。四张卡的五组真实任务测试用的是同一批卡。两卡 UD-Q4_K_M 第一次测时同机有别人的任务，并发数字偏低；后来等同机空闲重测，换成了现在的数字。Radiance 各组和单卡 llama.cpp 测试期间，我们用的卡上没有其他进程。"]),
         ],
         tips=["llama.cpp 要用合入 Qwen4 支持之后的版本，我们用的提交是 59b7165。", "Radiance 和 SGLang RDNA4 版的启动配置都在 radeonrun 的配方里；下面的步骤复现的是 Radiance 那组。", "真实任务的投机解码测试脚本、模型校验值和结果在 radeonrun 的 speculative/qwen4-35b-a3b-r9700 目录。", "四张卡各组和单卡 llama.cpp 的真实任务结果也在榜单的 tg512 视图里。榜单并发 1 的数字是四个任务的总输出除以总用时，比正文里按任务取中位数的单请求数字低。"]),
     en=dict(title="Qwen4-35B-A3B on Radeon: 187.4 tok/s with Radiance on two R9700s; llama.cpp runs on all three devices",
@@ -77,7 +77,7 @@ STORIES = {
             ("Radiance on two R9700s", [
                 "Radiance is an open-source inference server for AMD GPUs only, written in C++ and HIP. We used its official Docker image and the author's Qwen4 IQ8R pack: 8-bit weights with a DFlash2 draft model inside, tensor parallel across two cards, int8 KV cache.",
                 "With speculative decoding off, one request delivered 187.4 tok/s and 32 requests 945 tok/s in total.",
-                "How much DFlash2 speculative decoding (the engine default) helps depends on what is generated. We measured it separately with four real tasks: code, an essay, an explanation and SQL, up to 512 output tokens each. On the same two cards, with speculative decoding off one request delivered 184.6 tok/s and 32 requests 1,199 in total; with it on, 346.5 and 1,409. By task, code and SQL reached 449.4 and 484.8 tok/s for one request, the essay only 204.2.",
+                "How much DFlash2 speculative decoding (the engine default) helps depends on what is generated. We measured it separately with four real tasks: code, an essay, an explanation and SQL, up to 512 output tokens each. Also on two cards, on our other test machine, one request delivered 184.6 tok/s with speculative decoding off and 32 requests 1,199 in total; with it on, 346.5 and 1,409. By task, code and SQL reached 449.4 and 484.8 tok/s for one request, the essay only 204.2.",
                 "The leaderboard benchmark repeats one sentence as the prompt, so a draft model guesses almost every token and the speedup comes out far too high; the DFlash2 run is therefore not on the leaderboard. The real-task prompts and output lengths differ from the leaderboard's, so the two sets of numbers are not directly comparable.",
                 "With the same real tasks, llama.cpp with UD-Q4_K_M and an MTP draft went from 59.8 to 88.9 tok/s for one request, but its total at 32 requests fell from 469 to 378. In llama.cpp, speculative decoding only helps a single user and slows things down under load.",
                 "These runs use 8-bit weights and measured speed, not answer quality."]),
@@ -96,7 +96,7 @@ STORIES = {
                 "Both engines use 4-bit weights in this section. These runs measured speed, not answer quality."]),
             ("The SGLang RDNA4 build on two R9700s", [
                 "The official SGLang images do not support the R9700. The community project mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference adds a set of RDNA4 patches to SGLang and ships launch settings for Qwen4. We built the image from its Dockerfile and loaded Qwen's official FP8 weights, tensor parallel across two cards, speculative decoding off.",
-                "One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. On the same two cards that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp.",
+                "One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. Also on two cards, that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The SGLang run and the other two were on different test machines, so treat this comparison as approximate. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp.",
                 "Its launch script writes the GPU selection into both environment variables that control visible GPUs, so it reports no device when the cards do not start at 0. The radeonrun recipe handles this."]),
             ("The other engines on day one", [
                 "Strata: the latest release on day one did not support Qwen4.",
@@ -106,7 +106,7 @@ STORIES = {
                 "On Strix Halo, Q8_0 delivered 33.0 tok/s for one request and UD-Q4_K_M 35.2; at 32 requests the totals were 118 and 129 tok/s. Only about 3B parameters are active per token, so bit width barely moves speed. These runs did not test answer quality.",
                 "One W7900 with UD-Q4_K_M delivered 53.8 tok/s for one request; two with Q8_0 delivered 49.9. At 32 requests two cards reached 236 in total and one card 211. For a single user, one card is enough.",
                 "On R9700 we first ran UD-Q4_K_M on two cards: 52.4 tok/s for one request and 178 in total at 32. One card turned out to be enough: the second GGUF file is the n-gram table, 10.7 GiB, which llama.cpp leaves in host memory and reads on demand, so only 22.0 GiB of weights go to VRAM. One card delivered 57.0 and 209; the second card did not make it faster. Q8_0 was measured on four cards: 50.8 tok/s for one request and 176 in total at 32. Its weights file is 35.6 GiB, so it also fits on two cards, but we do not have publishable concurrent numbers for that setup yet.",
-                "The R9700 runs used two test machines, both shared with other teams. With the leaderboard benchmark, Radiance and llama.cpp on one card come from the same card of one machine, and Radiance on two and four cards from the other. The five four-card real-task runs used the same four cards. The first two-card UD-Q4_K_M run overlapped with other jobs and its concurrent numbers came out low; we reran it once the machine was idle, and these are the new numbers. During the Radiance runs and the one-card llama.cpp runs no other process used our cards."]),
+                "The R9700 runs used two test machines, both shared with other teams. With the leaderboard benchmark, Radiance and llama.cpp on one card come from the same card of one machine; the two-card and four-card results of these two engines come from the other, so the concurrent numbers of llama.cpp on one and two cards should not be compared closely. The five four-card real-task runs used the same four cards. The first two-card UD-Q4_K_M run overlapped with other jobs and its concurrent numbers came out low; we reran it once the machine was idle, and these are the new numbers. During the Radiance runs and the one-card llama.cpp runs no other process used our cards."]),
         ],
         tips=["llama.cpp needs a build that includes Qwen4 support; we used commit 59b7165.", "The Radiance and SGLang RDNA4 launch settings are both in radeonrun recipes; the steps below reproduce the Radiance run.", "The real-task speculative decoding script, model checksums and results are in radeonrun under speculative/qwen4-35b-a3b-r9700.", "The four-card runs and the one-card llama.cpp pair with real tasks are also on the leaderboard under tg512. Its figure at concurrency 1 is the total output of the four tasks over the total time, lower than the per-task median quoted here."]),
     ),
