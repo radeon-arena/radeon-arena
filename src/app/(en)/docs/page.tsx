@@ -377,7 +377,7 @@ export default function ApiDocsPage() {
               <li>No session, daily or turn cap.</li>
               <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 2 to 3 seconds.</li>
               <li>Request bodies up to 32 MB.</li>
-              <li>Per IP address per hour: 20 requests to <C>POST /oauth/device_authorization</C>; 20 to <C>POST /oauth/token</C>, counting authorization code exchanges and unknown device codes (polling a known device code is paced only by <C>interval</C>); 10 each to <C>POST /a2a/register</C> and <C>POST /a2a/register/verify</C>.</li>
+              <li>Per IP address per hour (an IPv6 /64 counts as one address): 20 requests to <C>POST /oauth/device_authorization</C>; 20 to <C>POST /oauth/token</C>, counting authorization code exchanges and unknown device codes (polling a known device code is paced only by <C>interval</C>); 10 each to <C>POST /a2a/register</C> and <C>POST /a2a/register/verify</C>. A <C>429</C> from the two OAuth endpoints carries <C>Retry-After</C>.</li>
               <li>5 email codes per hour per email address.</li>
             </ul>
           </Section>
@@ -410,6 +410,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.96</C>, <span key="2">Device authorization: the first decision on a request stands, <C>429</C> replies carry <C>Retry-After</C>, a token request without <C>grant_type</C> returns <C>invalid_request</C>, and per-address limits count an IPv6 /64 as one address. Sign-in and approval pages cannot be shown in a frame.</span>],
                 [<C key="1">0.2.94</C>, <span key="2">Device authorization is now the standard OAuth 2.0 device grant (RFC 8628): new <C>POST /oauth/device_authorization</C>, and <C>POST /oauth/token</C> accepts device codes; both are declared in the server metadata and the Agent Card. <C>/api/device/start</C> and <C>/api/device/token</C> are unchanged. A person who is not signed in gets the sign-in page (GitHub or an email code) before an approval or consent page and returns to it afterwards.</span>],
                 [<C key="1">0.2.88</C>, <span key="2">Radiance added to the supported frameworks. New error code <C>removal_too_large</C>.</span>],
                 [<C key="1">0.2.87</C>, "A message can carry screenshots (image file parts, up to 4 of 5 MB each). The request body limit goes from 64 KB to 32 MB."],

@@ -397,7 +397,7 @@ export default function ApiDocsPageZh() {
               <li>不限会话数、每日次数和轮数。</li>
               <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 2 到 3 秒轮询一次。</li>
               <li>请求体最大 32 MB。</li>
-              <li>每个 IP 每小时：<C>POST /oauth/device_authorization</C> 20 次；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。</li>
+              <li>每个 IP 每小时（IPv6 按 /64 算一个地址）：<C>POST /oauth/device_authorization</C> 20 次；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。两个 OAuth 接口返回 <C>429</C> 时带 <C>Retry-After</C>。</li>
               <li>每个邮箱地址每小时 5 个验证码。</li>
             </ul>
           </Section>
@@ -426,6 +426,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.96</C>, <span key="2">设备授权：一个请求以第一次批准或拒绝为准；<C>429</C> 带 <C>Retry-After</C>；换令牌时缺 <C>grant_type</C> 返回 <C>invalid_request</C>；按 IP 的限额把 IPv6 的 /64 算作一个地址。登录页和批准页不能被嵌进别的页面。</span>],
                 [<C key="1">0.2.94</C>, <span key="2">设备授权改为标准的 OAuth 2.0 设备授权（RFC 8628）：新增 <C>POST /oauth/device_authorization</C>，<C>POST /oauth/token</C> 接受设备码；服务器信息和 Agent Card 里都已声明。原有的 <C>/api/device/start</C>、<C>/api/device/token</C> 不变。没登录的使用者打开批准页或授权页时先到登录页（GitHub 或邮箱验证码），登录后回到原页面。</span>],
                 [<C key="1">0.2.88</C>, <span key="2">支持的框架加 Radiance。新错误码 <C>removal_too_large</C>。</span>],
                 [<C key="1">0.2.87</C>, "消息可以附截图（图片文件部件，最多 4 张、每张不超过 5 MB）。请求体上限由 64 KB 提到 32 MB。"],
