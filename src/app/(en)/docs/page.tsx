@@ -147,8 +147,8 @@ export default function ApiDocsPage() {
               body={<span>Form or JSON: <C>client_id</C>, <C>scope=a2a</C> (optional)</span>}
               returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"verification_uri_complete\", \"expires_in\": 600, \"interval\": 5}"}</C></span>}
               errors={[
-                <span key="1"><C>400</C> <C>invalid_request</C> (no <C>client_id</C>) or <C>invalid_scope</C></span>,
-                <span key="2"><C>429</C> <C>slow_down</C></span>,
+                <span key="1"><C>400</C> <C>invalid_request</C> (<C>client_id</C> missing, or not 1 to 100 printable characters without spaces) or <C>invalid_scope</C></span>,
+                <span key="2"><C>429</C> <C>slow_down</C>: too many requests from one IP address</span>,
               ]}
             />
             <Endpoint
@@ -161,20 +161,23 @@ export default function ApiDocsPage() {
                 <span key="3"><C>400</C> <C>access_denied</C>: the person denied the request</span>,
                 <span key="4"><C>400</C> <C>expired_token</C>: the device code expired (10 minutes) or was used</span>,
                 <span key="5"><C>400</C> <C>invalid_grant</C>: unknown device code, or a different <C>client_id</C> than in the request</span>,
+                <span key="6"><C>400</C> <C>invalid_request</C>: <C>device_code</C> or <C>client_id</C> missing</span>,
+                <span key="7"><C>429</C> <C>slow_down</C>: too many unknown device codes from one IP address</span>,
               ]}
             />
             <Code lang="bash">{DEVICE}</Code>
             <p>
               <C>verification_uri_complete</C> carries the user code, for a link or a QR code. The earlier{" "}
               <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (JSON, <C>install_id</C>, <C>428</C>{" "}
-              while pending) keep working; new integrations should use the standard endpoints above.
+              while pending) keep working; new integrations should use the standard endpoints above. A device code is
+              exchanged only on the pair of endpoints that issued it.
             </p>
             <H3>OAuth 2.0</H3>
             <p>
               For third-party agents and apps that sign a person in: the standard authorization code flow, with PKCE
               (<C>S256</C>) required. No registration and no secret: pick any <C>client_id</C>, shown to the person on the
-              consent page. <C>redirect_uri</C> must be https, or http on a loopback address (<C>127.0.0.1</C>,
-              <C>localhost</C>, <C>[::1]</C>, any port). The only scope is <C>a2a</C>. Server metadata is at
+              consent page. <C>redirect_uri</C> must be https, or http on a loopback address (<C>127.0.0.1</C>,{" "}
+              <C>localhost</C>, <C>[::1]</C>, any port). The only scope is <C>a2a</C>. Server metadata is at{" "}
               <C>/.well-known/oauth-authorization-server</C>.
             </p>
             <Endpoint
@@ -182,7 +185,7 @@ export default function ApiDocsPage() {
               body={<span><C>response_type=code</C>, <C>client_id</C>, <C>redirect_uri</C>, <C>code_challenge</C>, <C>code_challenge_method=S256</C>, <C>state</C> (optional), <C>scope=a2a</C> (optional)</span>}
               returns={<span>After the person signs in and approves, a redirect to <C>redirect_uri?code=...&amp;state=...</C>; <C>error=access_denied</C> if they decline</span>}
               errors={[
-                <span key="1">Bad parameters redirect back with <C>error=invalid_request</C>; an invalid <C>redirect_uri</C> only shows an error page and never redirects</span>,
+                <span key="1">Bad parameters redirect back with <C>error=invalid_request</C>, <C>unsupported_response_type</C> or <C>invalid_scope</C>; an invalid <C>client_id</C> or <C>redirect_uri</C> only shows an error page and never redirects</span>,
               ]}
             />
             <Endpoint
@@ -324,7 +327,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Schema", "Describes"]}
               rows={[
-                [<CodeLink key="1" href={API.requestSchema}>request.v1.json</CodeLink>, "The data part you send, one definition per action, with the profile object and language"],
+                [<CodeLink key="1" href={API.requestSchema}>request.v1.json</CodeLink>, "The data part you send, one definition per action, with the state object and language"],
                 [<CodeLink key="1" href={API.replySchema}>reply.v1.json</CodeLink>, <span key="2">The data part of every reply. The top level matches any reply type; each type is under <C>$defs</C>.</span>],
               ]}
             />
@@ -374,6 +377,8 @@ export default function ApiDocsPage() {
               <li>No session, daily or turn cap.</li>
               <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 2 to 3 seconds.</li>
               <li>Request bodies up to 32 MB.</li>
+              <li>Per IP address per hour: 20 requests to <C>POST /oauth/device_authorization</C>; 20 to <C>POST /oauth/token</C>, counting authorization code exchanges and unknown device codes (polling a known device code is paced only by <C>interval</C>); 10 each to <C>POST /a2a/register</C> and <C>POST /a2a/register/verify</C>.</li>
+              <li>5 email codes per hour per email address.</li>
             </ul>
           </Section>
 

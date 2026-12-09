@@ -86,12 +86,12 @@ function steps(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         { title: "下载并安装", body: "Windows：运行安装包，先选语言，同意使用条款，再选安装位置。Linux：解压后运行 ./install.sh。都按当前用户安装，不需要管理员权限。" },
-        { title: "用 GitHub 登录 Radeon Arena", body: "登录在程序弹出的窗口里完成，不用另开浏览器。" },
+        { title: "登录 Radeon Arena", body: "在程序弹出的窗口里用 GitHub 或邮箱验证码登录，不用另开浏览器。" },
         { title: "在 Assistant 里说出需求", body: "比如“想在这台电脑上跑一个写代码的模型”，然后按推荐一步步选。" },
       ]
     : [
         { title: "Download and install", body: "Windows: run the installer, choose a language, accept the terms of use and pick where to install. Linux: unpack the archive and run ./install.sh. Both install for the current user, without administrator rights." },
-        { title: "Sign in to Radeon Arena with GitHub", body: "Sign-in happens in a window the app opens; no separate browser needed." },
+        { title: "Sign in to Radeon Arena", body: "Sign in with GitHub or an email code in a window the app opens; no separate browser needed." },
         { title: "Tell the Assistant what you want", body: "For example, “I want to run a coding model on this PC”, then follow the recommendations." },
       ];
 }

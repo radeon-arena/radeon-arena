@@ -61,7 +61,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Retention and changes</h2>
           <p className="mt-2 text-zinc-400">
-            Web sessions expire after 30 days without activity; credentials from device sign-in lapse after 90 days unused; every signed-in device can be revoked on the account page. We update this page if data collection changes materially. Contact: admin@radeon-arena.com.
+            Web sessions expire after 30 days without activity; credentials from device authorization and OAuth sign-in lapse after 90 days unused; every signed-in device can be revoked on the account page. We update this page if data collection changes materially. Contact: admin@radeon-arena.com.
           </p>
         </section>
       </div>

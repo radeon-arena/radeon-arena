@@ -177,8 +177,8 @@ export default function ApiDocsPageZh() {
               body={<span>表单或 JSON：<C>client_id</C>、<C>scope=a2a</C>（可选）</span>}
               returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"verification_uri_complete\", \"expires_in\": 600, \"interval\": 5}"}</C></span>}
               errors={[
-                <span key="1"><C>400</C> <C>invalid_request</C>（没有 <C>client_id</C>）或 <C>invalid_scope</C></span>,
-                <span key="2"><C>429</C> <C>slow_down</C></span>,
+                <span key="1"><C>400</C> <C>invalid_request</C>（没有 <C>client_id</C>，或它不是 1 到 100 个不含空格的可打印字符）或 <C>invalid_scope</C></span>,
+                <span key="2"><C>429</C> <C>slow_down</C>：同一 IP 请求过多</span>,
               ]}
             />
             <Endpoint
@@ -188,16 +188,19 @@ export default function ApiDocsPageZh() {
               returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
                 <span key="1"><C>400</C> <C>authorization_pending</C>：还没批准，继续轮询</span>,
-                <span key="2"><C>400</C> <C>slow_down</C>：轮询快于 <C>interval</C>，之后每次多等 5 秒</span>,
+                <span key="2"><C>400</C> <C>slow_down</C>：轮询快于 <C>interval</C>，此后把轮询间隔加长 5 秒</span>,
                 <span key="3"><C>400</C> <C>access_denied</C>：使用者拒绝了</span>,
-                <span key="4"><C>400</C> <C>expired_token</C>：设备码已过期（10 分钟）或已用过</span>,
-                <span key="5"><C>400</C> <C>invalid_grant</C>：设备码不存在，或 <C>client_id</C> 与发起时不同</span>,
+                <span key="4"><C>400</C> <C>expired_token</C>：<C>device_code</C> 已过期（10 分钟）或已用过</span>,
+                <span key="5"><C>400</C> <C>invalid_grant</C>：<C>device_code</C> 不存在，或 <C>client_id</C> 与发起时不同</span>,
+                <span key="6"><C>400</C> <C>invalid_request</C>：缺少 <C>device_code</C> 或 <C>client_id</C></span>,
+                <span key="7"><C>429</C> <C>slow_down</C>：同一 IP 提交了过多不存在的 <C>device_code</C></span>,
               ]}
             />
             <Code lang="bash">{DEVICE_ZH}</Code>
             <p>
-              <C>verification_uri_complete</C> 带着设备码，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
+              <C>verification_uri_complete</C> 带着 <C>user_code</C>，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
               <C>POST /api/device/token</C>（JSON、<C>install_id</C>、等待批准时返回 <C>428</C>）继续可用，新接入请用上面的标准接口。
+              <C>device_code</C> 只能在发起它的那一组接口上换令牌。
             </p>
             <H3>OAuth 2.0</H3>
             <p>
@@ -212,7 +215,7 @@ export default function ApiDocsPageZh() {
               body={<span><C>response_type=code</C>、<C>client_id</C>、<C>redirect_uri</C>、<C>code_challenge</C>、<C>code_challenge_method=S256</C>、<C>state</C>（可选）、<C>scope=a2a</C>（可选）</span>}
               returns={<span>使用者登录并同意后跳回 <C>redirect_uri?code=...&amp;state=...</C>；拒绝时带 <C>error=access_denied</C></span>}
               errors={[
-                <span key="1">参数有误时跳回 <C>redirect_uri</C> 并带 <C>error=invalid_request</C>；<C>redirect_uri</C> 本身不合规时只显示错误页，不跳转</span>,
+                <span key="1">参数有误时跳回 <C>redirect_uri</C> 并带 <C>error=invalid_request</C>、<C>unsupported_response_type</C> 或 <C>invalid_scope</C>；<C>client_id</C> 或 <C>redirect_uri</C> 不合规时只显示错误页，不跳转</span>,
               ]}
             />
             <Endpoint
@@ -344,7 +347,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["Schema", "描述的内容"]}
               rows={[
-                [<CodeLink key="1" href={API.requestSchema}>request.v1.json</CodeLink>, "你发送的 data 部件，每个动作一个定义，含 profile 对象和 language"],
+                [<CodeLink key="1" href={API.requestSchema}>request.v1.json</CodeLink>, "你发送的 data 部件，每个动作一个定义，含 state 对象和 language"],
                 [<CodeLink key="1" href={API.replySchema}>reply.v1.json</CodeLink>, <span key="2">每条回复的 data 部件。顶层匹配任意回复类型，各类型在 <C>$defs</C> 下。</span>],
               ]}
             />
@@ -394,6 +397,8 @@ export default function ApiDocsPageZh() {
               <li>不限会话数、每日次数和轮数。</li>
               <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 2 到 3 秒轮询一次。</li>
               <li>请求体最大 32 MB。</li>
+              <li>每个 IP 每小时：<C>POST /oauth/device_authorization</C> 20 次；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。</li>
+              <li>每个邮箱地址每小时 5 个验证码。</li>
             </ul>
           </Section>
 

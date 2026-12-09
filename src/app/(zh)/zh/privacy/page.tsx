@@ -61,7 +61,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">保留期限与变更</h2>
           <p className="mt-2 text-zinc-400">
-            网页会话 30 天无活动过期，设备授权登录的凭据 90 天未用失效；所有登录设备都可在账户页吊销。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
+            网页会话 30 天无活动过期，设备授权和 OAuth 登录的凭据 90 天未用失效；所有登录设备都可在账户页吊销。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
           </p>
         </section>
       </div>
