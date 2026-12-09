@@ -13,7 +13,7 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 - [Radeon Arena A2A](https://radeon-arena.com/agent): what the support agent does for a person's own agent (answers, environment checks, troubleshooting, deployment plans, speed and sizing questions for AI on AMD hardware), what it covers, the three ways to connect (Agent Card, JSON-RPC, the rlh command line) and how it differs from Radeon Deploy Helper
 - [API Docs](https://radeon-arena.com/docs): authentication, actions, reply types, errors and limits
 - [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
-- [OAuth 2.0 metadata](https://radeon-arena.com/.well-known/oauth-authorization-server): authorization code flow with PKCE (S256) for apps that sign a user in; public clients, no registration
+- [OAuth 2.0 metadata](https://radeon-arena.com/.well-known/oauth-authorization-server): authorization code flow with PKCE (S256) for apps that sign a user in, and the device authorization grant (RFC 8628) for clients that cannot receive a redirect; public clients, no registration
 - [Request schema](https://radeon-arena.com/a2a/schemas/request.v1.json): JSON Schema for the data part you send
 - [Reply schema](https://radeon-arena.com/a2a/schemas/reply.v1.json): JSON Schema for the data part of every reply
 - Conversations are kept 24 hours after the last activity; to continue later, send the same contextId without a taskId. Every request carries the `state` file (see the request schema).

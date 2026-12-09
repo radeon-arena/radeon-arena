@@ -129,8 +129,9 @@ export default function ApiDocsPageZh() {
 
           <Section id="authentication" title="鉴权">
             <p>
-              每次请求 <C>/a2a</C> 都要带 <C>Authorization: Bearer &lt;token&gt;</C>。令牌免费，每个安装实例单独一个：生成一个
-              UUID 作为 <C>install_id</C>，然后验证邮箱，或者在浏览器里批准这个安装实例。第三方应用也可以用下面的 OAuth 2.0 让使用者授权，直接拿到令牌。
+              每次请求 <C>/a2a</C> 都要带 <C>Authorization: Bearer &lt;token&gt;</C>。令牌免费，有三种取法：邮箱验证码、设备授权（OAuth
+              2.0 设备授权，RFC 8628）和 OAuth 2.0 授权码流程。后两种是标准流程，接口地址也写在{" "}
+              <C>/.well-known/oauth-authorization-server</C> 和 Agent Card 里。
             </p>
             <p>
               你的应用或智能体不用登录 GitHub，也不经手使用者的密码：使用者把邮箱里收到的验证码告诉你，或者在浏览器里登录并批准一次。账户在使用者第一次验证邮箱或登录时自动建立。
@@ -164,33 +165,40 @@ export default function ApiDocsPageZh() {
             <p>验证码是 6 位数字，10 分钟内有效，输错 5 次作废。可以请使用者把验证码告诉你，也可以改用设备授权。</p>
             <H3>设备授权</H3>
             <p>
-              适合使用者能打开链接的场合：对方在浏览器里登录 Radeon Arena，然后批准这个安装实例。没登录时，批准页（以及下面 OAuth
-              的授权页）会直接转到 GitHub 登录；用邮箱验证码登录的，先在{" "}
-              <a href="/login" className="text-radeon-500 hover:text-radeon-600">radeon-arena.com/login</a> 登录，再打开链接。每个账户都必须有已验证的邮箱：GitHub
-              登录时读取公开邮箱或已验证的主邮箱；GitHub 上没有时，使用者先填写邮箱并用验证码确认，再批准。
+              OAuth 2.0 设备授权（RFC 8628），适合收不到跳转的客户端（命令行、终端里的智能体）：使用者在任何一台设备的浏览器里打开{" "}
+              <C>verification_uri</C>，登录 Radeon Arena，核对或输入 <C>user_code</C>，然后批准或拒绝。不用注册、没有密钥，
+              <C>client_id</C> 自己取一个名字，会显示在批准页上。没登录时先到登录页（GitHub 或邮箱验证码），登录后回到批准页；下面
+              OAuth 的授权页也一样。每个账户都必须有已验证的邮箱：GitHub 登录时读取公开邮箱或已验证的主邮箱；GitHub
+              上没有时，使用者先填写邮箱并用验证码确认，再批准。
             </p>
             <Endpoint
               labels={EP_LABELS}
-              route="POST /api/device/start"
-              body={<span><C>install_id</C>（你生成的 UUID）、<C>label</C>（可选，最多 80 个字符）</span>}
-              returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"expires_in\": 600, \"interval\": 3}"}</C></span>}
+              route="POST /oauth/device_authorization"
+              body={<span>表单或 JSON：<C>client_id</C>、<C>scope=a2a</C>（可选）</span>}
+              returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"verification_uri_complete\", \"expires_in\": 600, \"interval\": 5}"}</C></span>}
               errors={[
-                <span key="1"><C>400</C> <C>install_id must be a UUID</C></span>,
-                <span key="2"><C>409</C> <C>install_id already registered</C></span>,
-                <span key="3"><C>429</C> <C>rate_limited</C></span>,
+                <span key="1"><C>400</C> <C>invalid_request</C>（没有 <C>client_id</C>）或 <C>invalid_scope</C></span>,
+                <span key="2"><C>429</C> <C>slow_down</C></span>,
               ]}
             />
             <Endpoint
               labels={EP_LABELS}
-              route="POST /api/device/token"
-              body={<C>device_code</C>}
-              returns={<span><C>200</C> <C>{"{\"token\", \"token_type\": \"Bearer\", \"install_id\", \"expires_in\"}"}</C></span>}
+              route="POST /oauth/token"
+              body={<span>表单或 JSON：<C>grant_type=urn:ietf:params:oauth:grant-type:device_code</C>、<C>device_code</C>、<C>client_id</C></span>}
+              returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
-                <span key="1"><C>428</C> <C>authorization_pending</C>：还没批准，继续轮询</span>,
-                <span key="2"><C>400</C> <C>expired_token</C>：设备码已过期或已用过</span>,
+                <span key="1"><C>400</C> <C>authorization_pending</C>：还没批准，继续轮询</span>,
+                <span key="2"><C>400</C> <C>slow_down</C>：轮询快于 <C>interval</C>，之后每次多等 5 秒</span>,
+                <span key="3"><C>400</C> <C>access_denied</C>：使用者拒绝了</span>,
+                <span key="4"><C>400</C> <C>expired_token</C>：设备码已过期（10 分钟）或已用过</span>,
+                <span key="5"><C>400</C> <C>invalid_grant</C>：设备码不存在，或 <C>client_id</C> 与发起时不同</span>,
               ]}
             />
             <Code lang="bash">{DEVICE_ZH}</Code>
+            <p>
+              <C>verification_uri_complete</C> 带着设备码，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
+              <C>POST /api/device/token</C>（JSON、<C>install_id</C>、等待批准时返回 <C>428</C>）继续可用，新接入请用上面的标准接口。
+            </p>
             <H3>OAuth 2.0</H3>
             <p>
               适合要替使用者登录的第三方智能体或应用：标准授权码流程，必须用 PKCE（<C>S256</C>）。不用注册、没有密钥，
@@ -413,6 +421,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.94</C>, <span key="2">设备授权改为标准的 OAuth 2.0 设备授权（RFC 8628）：新增 <C>POST /oauth/device_authorization</C>，<C>POST /oauth/token</C> 接受设备码；服务器信息和 Agent Card 里都已声明。原有的 <C>/api/device/start</C>、<C>/api/device/token</C> 不变。没登录的使用者打开批准页或授权页时先到登录页（GitHub 或邮箱验证码），登录后回到原页面。</span>],
                 [<C key="1">0.2.88</C>, <span key="2">支持的框架加 Radiance。新错误码 <C>removal_too_large</C>。</span>],
                 [<C key="1">0.2.87</C>, "消息可以附截图（图片文件部件，最多 4 张、每张不超过 5 MB）。请求体上限由 64 KB 提到 32 MB。"],
                 [<C key="1">0.2.80</C>, <span key="2">分步部署可以先选模型再选框架：<C>start</C> 加 <C>{'guided_first: "model"'}</C>。</span>],

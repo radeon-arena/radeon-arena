@@ -95,9 +95,10 @@ export default function ApiDocsPage() {
 
           <Section id="authentication" title="Authentication">
             <p>
-              Send <C>Authorization: Bearer &lt;token&gt;</C> with every request to <C>/a2a</C>. Tokens are free. Each
-              install gets its own token: generate a UUID as <C>install_id</C>, then verify an email address or approve
-              the install in a browser. Third-party apps can also get a token through OAuth 2.0 below.
+              Send <C>Authorization: Bearer &lt;token&gt;</C> with every request to <C>/a2a</C>. Tokens are free, and
+              there are three ways to get one: an email code, device authorization (the OAuth 2.0 device grant, RFC
+              8628) and the OAuth 2.0 authorization code flow. The last two are standard flows; their endpoints are
+              also listed in <C>/.well-known/oauth-authorization-server</C> and in the Agent Card.
             </p>
             <p>
               Your application or agent does not sign in to GitHub and never handles the person&apos;s password: the person
@@ -131,35 +132,43 @@ export default function ApiDocsPage() {
             <p>The code has 6 digits and expires after 10 minutes. Five wrong attempts invalidate it. Ask the person for the code, or use device authorization.</p>
             <H3>Device authorization</H3>
             <p>
-              Use this when a person can open a link. They sign in to Radeon Arena in a browser and approve the install.
-              If they are not signed in, the approval page (like the OAuth consent page below) goes straight to GitHub
-              sign-in; a person who uses an email code signs in at{" "}
-              <a href="/login" className="text-radeon-500 hover:text-radeon-600">radeon-arena.com/login</a> first, then
-              opens the link.
+              The OAuth 2.0 device authorization grant (RFC 8628), for clients that cannot receive a redirect (command
+              lines, agents in a terminal). The person opens <C>verification_uri</C> in a browser on any device, signs
+              in to Radeon Arena, checks or enters <C>user_code</C>, and approves or denies. No registration and no
+              secret: pick any <C>client_id</C>, shown to the person on the approval page. A person who is not signed
+              in gets the sign-in page first (GitHub or an email code) and returns to the approval page afterwards; the
+              OAuth consent page below works the same way.
               Every account needs a verified email address: GitHub sign-in uses the account&apos;s public or verified
               primary email, and if GitHub has none, the person enters an email address and confirms it with a code
               before approving.
             </p>
             <Endpoint
-              route="POST /api/device/start"
-              body={<span><C>install_id</C> (a UUID you generate), <C>label</C> (optional, up to 80 characters)</span>}
-              returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"expires_in\": 600, \"interval\": 3}"}</C></span>}
+              route="POST /oauth/device_authorization"
+              body={<span>Form or JSON: <C>client_id</C>, <C>scope=a2a</C> (optional)</span>}
+              returns={<span><C>200</C> <C>{"{\"device_code\", \"user_code\", \"verification_uri\", \"verification_uri_complete\", \"expires_in\": 600, \"interval\": 5}"}</C></span>}
               errors={[
-                <span key="1"><C>400</C> <C>install_id must be a UUID</C></span>,
-                <span key="2"><C>409</C> <C>install_id already registered</C></span>,
-                <span key="3"><C>429</C> <C>rate_limited</C></span>,
+                <span key="1"><C>400</C> <C>invalid_request</C> (no <C>client_id</C>) or <C>invalid_scope</C></span>,
+                <span key="2"><C>429</C> <C>slow_down</C></span>,
               ]}
             />
             <Endpoint
-              route="POST /api/device/token"
-              body={<C>device_code</C>}
-              returns={<span><C>200</C> <C>{"{\"token\", \"token_type\": \"Bearer\", \"install_id\", \"expires_in\"}"}</C></span>}
+              route="POST /oauth/token"
+              body={<span>Form or JSON: <C>grant_type=urn:ietf:params:oauth:grant-type:device_code</C>, <C>device_code</C>, <C>client_id</C></span>}
+              returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
-                <span key="1"><C>428</C> <C>authorization_pending</C>: not approved yet, poll again</span>,
-                <span key="2"><C>400</C> <C>expired_token</C>: the device code expired or was used</span>,
+                <span key="1"><C>400</C> <C>authorization_pending</C>: not approved yet, poll again</span>,
+                <span key="2"><C>400</C> <C>slow_down</C>: polling faster than <C>interval</C>; wait 5 seconds longer from now on</span>,
+                <span key="3"><C>400</C> <C>access_denied</C>: the person denied the request</span>,
+                <span key="4"><C>400</C> <C>expired_token</C>: the device code expired (10 minutes) or was used</span>,
+                <span key="5"><C>400</C> <C>invalid_grant</C>: unknown device code, or a different <C>client_id</C> than in the request</span>,
               ]}
             />
             <Code lang="bash">{DEVICE}</Code>
+            <p>
+              <C>verification_uri_complete</C> carries the user code, for a link or a QR code. The earlier{" "}
+              <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (JSON, <C>install_id</C>, <C>428</C>{" "}
+              while pending) keep working; new integrations should use the standard endpoints above.
+            </p>
             <H3>OAuth 2.0</H3>
             <p>
               For third-party agents and apps that sign a person in: the standard authorization code flow, with PKCE
@@ -396,6 +405,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.94</C>, <span key="2">Device authorization is now the standard OAuth 2.0 device grant (RFC 8628): new <C>POST /oauth/device_authorization</C>, and <C>POST /oauth/token</C> accepts device codes; both are declared in the server metadata and the Agent Card. <C>/api/device/start</C> and <C>/api/device/token</C> are unchanged. A person who is not signed in gets the sign-in page (GitHub or an email code) before an approval or consent page and returns to it afterwards.</span>],
                 [<C key="1">0.2.88</C>, <span key="2">Radiance added to the supported frameworks. New error code <C>removal_too_large</C>.</span>],
                 [<C key="1">0.2.87</C>, "A message can carry screenshots (image file parts, up to 4 of 5 MB each). The request body limit goes from 64 KB to 32 MB."],
                 [<C key="1">0.2.80</C>, <span key="2">A step-by-step deployment can choose the model before the framework: <C>start</C> takes <C>{'guided_first: "model"'}</C>.</span>],

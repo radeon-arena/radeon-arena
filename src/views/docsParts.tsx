@@ -126,20 +126,18 @@ export const POLL = `curl -s https://radeon-arena.com/a2a \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc": "2.0", "id": 2, "method": "GetTask", "params": {"id": "TASK_ID"}}'`;
 
-export const DEVICE = `INSTALL_ID=$(python3 -c 'import uuid; print(uuid.uuid4())')
-curl -s https://radeon-arena.com/api/device/start \\
-  -H 'Content-Type: application/json' \\
-  -d "{\\"install_id\\":\\"$INSTALL_ID\\",\\"label\\":\\"my agent\\"}"
+export const DEVICE = `curl -s https://radeon-arena.com/oauth/device_authorization -d client_id=my-agent
 # => {"device_code": "radc_...", "user_code": "ABCD-EFGH",
-#     "verification_uri": "https://radeon-arena.com/device?code=ABCD-EFGH",
-#     "expires_in": 600, "interval": 3}
+#     "verification_uri": "https://radeon-arena.com/device",
+#     "verification_uri_complete": "https://radeon-arena.com/device?code=ABCD-EFGH",
+#     "expires_in": 600, "interval": 5}
 
-# Show verification_uri to the person, then poll every 3 seconds:
-curl -s https://radeon-arena.com/api/device/token \\
-  -H 'Content-Type: application/json' \\
-  -d '{"device_code": "radc_..."}'
-# => 428 {"error": "authorization_pending"} until approved, then
-#    {"token": "...", "token_type": "Bearer", "install_id": "...", "expires_in": 7776000}`;
+# Show verification_uri and user_code to the person, then poll every 5 seconds:
+curl -s https://radeon-arena.com/oauth/token \\
+  -d grant_type=urn:ietf:params:oauth:grant-type:device_code \\
+  -d device_code=radc_... -d client_id=my-agent
+# => 400 {"error": "authorization_pending"} until approved, then
+#    {"access_token": "...", "token_type": "Bearer", "scope": "a2a", "expires_in": 7776000}`;
 
 export const FOLLOW_UP = `{"jsonrpc": "2.0", "id": 3, "method": "SendMessage", "params": {
   "message": {"messageId": "...", "role": "ROLE_USER",
@@ -307,11 +305,11 @@ jsonschema.validate(data, reply_schema)  # raises ValidationError if the reply d
 // and values sent to the API are unchanged.
 export const REGISTER_ZH = REGISTER.replace("# After the code arrives:", "# 收到验证码后：");
 export const DEVICE_ZH = DEVICE.replace(
-  "# Show verification_uri to the person, then poll every 3 seconds:",
-  "# 把 verification_uri 给使用者打开，然后每 3 秒轮询一次：",
+  "# Show verification_uri and user_code to the person, then poll every 5 seconds:",
+  "# 把 verification_uri 和 user_code 给使用者，然后每 5 秒轮询一次：",
 ).replace(
-  '# => 428 {"error": "authorization_pending"} until approved, then',
-  '# => 批准前返回 428 {"error": "authorization_pending"}，批准后返回',
+  '# => 400 {"error": "authorization_pending"} until approved, then',
+  '# => 批准前返回 400 {"error": "authorization_pending"}，批准后返回',
 );
 export const FOLLOW_UP_ZH = FOLLOW_UP.replace("Use a smaller quantization.", "换个小一点的量化。");
 export const VALIDATE_ZH = VALIDATE.replace("# task is the result of GetTask", "# task 是 GetTask 的返回结果").replace(
