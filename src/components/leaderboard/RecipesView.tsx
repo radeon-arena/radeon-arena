@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { resolveCommand } from "@/lib/command";
 import { useEffect, useMemo, useState } from "react";
-import { hwLabel } from "@/lib/hardware";
+import { HARDWARE, hwLabel } from "@/lib/hardware";
 import { loadGithubData, recordNav, type Bundle } from "@/lib/githubData";
 import { ModelNavigator, tagNav } from "./ModelNavigator";
 import { useNavUrl } from "./useNavUrl";
@@ -148,6 +148,20 @@ export function RecipesView({ hw }: { hw: string }) {
     [bundle, hw],
   );
 
+  // Device row of the navigator: recipe count on each device.
+  const devices = useMemo(
+    () =>
+      HARDWARE.filter((h) => !h.disabled).map((h) => ({
+        key: h.key,
+        label: h.short,
+        title: h.label,
+        n: (bundle?.records?.[h.key] ?? []).length,
+        href: lp(lang, `/${h.key}/recipes/`),
+        active: h.key === hw,
+      })),
+    [bundle, hw, lang],
+  );
+
   // Device is in the path; brand, model and framework go in the query string (shareable link).
   useNavUrl(hw, records, { brand, model: modelFilter, runtime }, { brand: setBrand, model: setModelFilter, runtime: setRuntime });
 
@@ -228,8 +242,8 @@ export function RecipesView({ hw }: { hw: string }) {
         </div>
       </div>
 
-      {records.length > 0 && (
-        <ModelNavigator zh={zh} entries={records} noun={["条配方", "recipe"]} brand={brand} model={modelFilter} runtime={runtime} onBrand={setBrand} onModel={setModelFilter} onRuntime={setRuntime} />
+      {bundle && (
+        <ModelNavigator zh={zh} entries={records} noun={["条配方", "recipe"]} brand={brand} model={modelFilter} runtime={runtime} onBrand={setBrand} onModel={setModelFilter} onRuntime={setRuntime} devices={devices} />
       )}
 
       {error ? (

@@ -88,7 +88,8 @@ export function LeaderboardShell({ hw, tab, lang }: { hw: string; tab: TabKey; l
           <h1 className="text-3xl font-bold tracking-tight text-radeon-400">{title}</h1>
           <p className="mt-1 text-sm text-zinc-400">{subtitle}</p>
         </div>
-        <HardwareSwitch hw={hw} tab={tab} lang={lang} />
+        {/* Leaderboard and recipes pick the device in the navigator below (first filter row). */}
+        {tab !== "leaderboard" && tab !== "recipes" && <HardwareSwitch hw={hw} tab={tab} lang={lang} />}
       </div>
 
       <div className="mt-6">

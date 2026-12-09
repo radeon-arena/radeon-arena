@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import type { SnapshotEntry } from "@/lib/types";
 import { brandOf, canonicalModel, modelKey, officialRepo, releasedAt, type Brand } from "@/lib/modelBrand";
@@ -40,7 +41,15 @@ type Props = {
   onBrand: (id: string) => void;
   onModel: (key: string) => void;
   onRuntime: (rt: string) => void;
+  /** Device row (first filter). `href` is the same tab on that device; the current selection is appended. */
+  devices?: NavDevice[];
 };
+
+export type NavDevice = { key: string; label: string; title: string; n: number; href: string; active: boolean };
+
+const CHIP_BASE = "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors";
+const CHIP_ON = "border-radeon-500 bg-radeon-500 text-ink-950";
+const CHIP_OFF = "border-ink-600 bg-ink-900 text-zinc-200 hover:border-radeon-700 hover:text-radeon-200";
 
 function count<T>(items: T[], key: (t: T) => string): Map<string, number> {
   const m = new Map<string, number>();
@@ -93,7 +102,7 @@ function BrandMark({ brand }: { brand: Brand }) {
 
 const ALL_BRANDS_MARK: Brand = { id: "all", hf: "", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
 
-export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, model, runtime, onBrand, onModel, onRuntime }: Props) {
+export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, model, runtime, onBrand, onModel, onRuntime, devices }: Props) {
   const [brandsOpen, setBrandsOpen] = useState(true);
   const [modelsOpen, setModelsOpen] = useState(true);
   const [brandQuery, setBrandQuery] = useState("");
@@ -127,8 +136,39 @@ export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, m
   const shownBrands = q ? brands.filter((b) => `${b.brand.zh} ${b.brand.en} ${b.brand.hf} ${b.brand.ms ?? ""}`.toLowerCase().includes(q)) : brands;
   const unit = (rows: number, ms: number) => (zh ? `${ms} 个模型 · ${rows} ${noun[0]}` : `${ms} model${ms > 1 ? "s" : ""} · ${rows} ${noun[1]}${rows > 1 ? "s" : ""}`);
 
+  const selectionQuery = useMemo(() => {
+    const q = new URLSearchParams();
+    if (brand !== "all") q.set("brand", brand);
+    if (model !== "all") q.set("model", model);
+    if (runtime !== "all") q.set("framework", runtime);
+    const qs = q.toString();
+    return qs ? `?${qs}` : "";
+  }, [brand, model, runtime]);
+
   return (
     <div className="card space-y-4 p-4">
+      {/* Device: a link to the same tab on another device, keeping the selection */}
+      {devices && devices.length > 0 && (
+        <div>
+          <span className="mb-2 block text-xs font-medium text-zinc-500">{zh ? "设备" : "Device"}</span>
+          <div className="flex flex-wrap gap-2">
+            {devices.map((d) => (
+              <Link
+                key={d.key}
+                href={`${d.href}${selectionQuery}`}
+                title={d.title}
+                aria-current={d.active ? "page" : undefined}
+                data-device={d.key}
+                className={`${CHIP_BASE} ${d.active ? CHIP_ON : CHIP_OFF}`}
+              >
+                {d.label}
+                <span className={`rounded-full px-1.5 text-xs tabular-nums ${d.active ? "bg-ink-950/15" : "bg-ink-800 text-zinc-400"}`}>{d.n}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Level 1: brand */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[200px] flex-1 sm:max-w-sm">

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LeaderboardSnapshot, SnapshotEntry } from "@/lib/types";
 import { fmtTps, fmtMs } from "@/lib/format";
-import { hwMatches, hwLabel } from "@/lib/hardware";
+import { HARDWARE, hwMatches, hwLabel } from "@/lib/hardware";
+import { lp } from "@/lib/i18n";
 import { loadGithubData } from "@/lib/githubData";
 import { BenchmarkModal } from "./BenchmarkModal";
 import { VerificationBadge } from "./VerificationBadge";
@@ -126,7 +127,8 @@ function paginationRange(page: number, totalPages: number): number[] {
 }
 
 export function LeaderboardView({ hw }: { hw: string }) {
-  const zh = useLang() === "zh";
+  const lang = useLang();
+  const zh = lang === "zh";
   const gpus = (n: number) => (zh ? `${n} 卡` : n === 1 ? "1 GPU" : `${n} GPUs`);
   const [snap, setSnap] = useState<LeaderboardSnapshot | null>(null);
   const [error, setError] = useState(false);
@@ -202,6 +204,19 @@ export function LeaderboardView({ hw }: { hw: string }) {
 
   const navList = useMemo(() => withNav(list), [list]);
 
+  // Device row of the navigator: result count of the selected test on each device.
+  const devices = useMemo(() => {
+    const all = snap && rawName ? snap.entriesByTest[rawName] ?? [] : [];
+    return HARDWARE.filter((h) => !h.disabled).map((h) => ({
+      key: h.key,
+      label: h.short,
+      title: h.label,
+      n: all.filter((e) => hwMatches(h.key, e.gpu)).length,
+      href: lp(lang, `/${h.key}/leaderboard/`),
+      active: h.key === hw,
+    }));
+  }, [snap, rawName, hw, lang]);
+
   // Device is in the path; brand, model and framework go in the query string (shareable link).
   useNavUrl(
     hw,
@@ -267,6 +282,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
         onBrand={setBrandFilter}
         onModel={setModelFilter}
         onRuntime={setRuntimeFilter}
+        devices={devices}
       />
 
       {/* Test Type + Concurrency */}
