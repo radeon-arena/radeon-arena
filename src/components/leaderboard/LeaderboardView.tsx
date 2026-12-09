@@ -201,10 +201,38 @@ export function LeaderboardView({ hw }: { hw: string }) {
 
   const navList = useMemo(() => withNav(list), [list]);
 
+  // The device is in the path; brand, model and framework live in the query string so a
+  // filtered view can be shared by copying the address bar.
+  const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
-    setBrandFilter("all");
-    setModelFilter("all");
+    const q = new URLSearchParams(window.location.search);
+    setBrandFilter(q.get("brand") || "all");
+    setModelFilter(q.get("model") || "all");
+    setRuntimeFilter(q.get("framework") || "all");
+    setUrlRead(true);
   }, [hw]);
+
+  useEffect(() => {
+    if (!urlRead) return;
+    const q = new URLSearchParams(window.location.search);
+    const put = (k: string, v: string) => (v === "all" ? q.delete(k) : q.set(k, v));
+    put("brand", brandFilter);
+    put("model", modelFilter);
+    put("framework", runtimeFilter);
+    const qs = q.toString();
+    const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, "", next);
+    }
+  }, [urlRead, brandFilter, modelFilter, runtimeFilter]);
+
+  // A shared link may name something this device or test does not have: fall back to all.
+  useEffect(() => {
+    if (!urlRead || !navList.length) return;
+    if (brandFilter !== "all" && !navList.some((e) => e.brandId === brandFilter)) setBrandFilter("all");
+    if (modelFilter !== "all" && !navList.some((e) => e.modelKey === modelFilter)) setModelFilter("all");
+    if (runtimeFilter !== "all" && !navList.some((e) => e.runtime === runtimeFilter)) setRuntimeFilter("all");
+  }, [urlRead, navList, brandFilter, modelFilter, runtimeFilter]);
 
   const runtimeOptions = useMemo(() => [...new Set(list.map((e) => e.runtime))].sort(), [list]);
   const clusterOptions = useMemo(
