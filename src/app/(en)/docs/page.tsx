@@ -203,7 +203,7 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>
-              Request bodies are limited to 64 KB. Call the API from a server or a local process: <C>/a2a</C> does not
+              Request bodies are limited to 32 MB. Call the API from a server or a local process: <C>/a2a</C> does not
               send CORS headers, so browsers on other origins cannot call it.
             </p>
             <H3>SendMessage</H3>
@@ -240,7 +240,7 @@ export default function ApiDocsPage() {
               rows={[
                 [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">start</C>, "New", <span key="3"><C>state</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks</span>],
+                [<C key="1">start</C>, "New", <span key="3"><C>state</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment; add <C>{'guided_first: "model"'}</C> to choose the model before the framework</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks (models when the model comes first)</span>],
                 [<C key="1">remove</C>, "New", <span key="3"><C>need</C> (required: the user’s words, up to 2,000), <C>deployments</C> (required: the client’s records of local deployments, each <C>service</C>, <C>label</C>, <C>base_url</C>, <C>model</C>, <C>record</C>: plan and step commands, <C>footprint</C>, the steps and fixes that ran, the server process; no API key), <C>state</C> (required)</span>, <span key="4">The agent works out what to remove and asks with <C>radeonrun.need_info/v1</C> when it is not clear; otherwise <C>radeonrun.plan/v1</C> with <C>purpose</C> <C>remove</C>. Then as in a deployment task</span>],
                 [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>state</C> (required, with <C>situation</C>)</span>, "The next reply of the same kind"],
                 [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question), <C>state</C> (required, with <C>situation</C>)</span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
@@ -328,7 +328,7 @@ export default function ApiDocsPage() {
               head={["Status", "When"]}
               rows={[
                 [<C key="1">401</C>, <span key="2">Missing or invalid token. Body: <C>{"{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32001, \"message\": \"unauthorized\"}}"}</C></span>],
-                [<C key="1">413</C>, "Body over 64 KB"],
+                [<C key="1">413</C>, "Body over 32 MB"],
                 [<C key="1">429</C>, <span key="2">Over 60 POST requests per minute from one IP address. <C>Retry-After: 60</C>.</span>],
               ]}
             />
@@ -342,6 +342,7 @@ export default function ApiDocsPage() {
                 [<C key="1">server_busy</C>, <span key="2">The agent is busy. Retry after <C>retry_after</C> seconds.</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> without a question</span>],
                 [<C key="1">invalid_removal</C>, <span key="2"><C>remove</C> without the user’s words or the deployment records</span>],
+                [<C key="1">removal_too_large</C>, <span key="2">The deployment records sent with <C>remove</C> are over 120,000 characters</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> or <C>report_issue</C> without error text</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> is not <C>en</C> or <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2">The hardware or software part of <C>state</C> is not an object, or lists more than 16 GPUs</span>],
@@ -363,7 +364,7 @@ export default function ApiDocsPage() {
               <li>30 messages per minute per account. Follow-ups count; <C>GetTask</C> polls do not.</li>
               <li>No session, daily or turn cap.</li>
               <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 2 to 3 seconds.</li>
-              <li>Request bodies up to 64 KB.</li>
+              <li>Request bodies up to 32 MB.</li>
             </ul>
           </Section>
 
@@ -395,11 +396,16 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.88</C>, <span key="2">Radiance added to the supported frameworks. New error code <C>removal_too_large</C>.</span>],
+                [<C key="1">0.2.87</C>, "A message can carry screenshots (image file parts, up to 4 of 5 MB each). The request body limit goes from 64 KB to 32 MB."],
+                [<C key="1">0.2.80</C>, <span key="2">A step-by-step deployment can choose the model before the framework: <C>start</C> takes <C>{'guided_first: "model"'}</C>.</span>],
+                [<C key="1">0.2.74</C>, <span key="2">Strata added to the supported frameworks. New <C>GET /a2a/frameworks</C> returns the supported frameworks, without a sign-in.</span>],
                 [<C key="1">0.2.73</C>, <span key="2">The request schema now lists the state-file fields already in use: GPU <C>gtt_gb</C>, <C>pci_slot</C> and <C>hip_index</C>, <C>software.user_groups</C>, and <C>label</C> and <C>footprint</C> in <C>deployments</C>.</span>],
                 [<C key="1">0.2.72</C>, <span key="2">New action <C>remove</C>: the user’s words plus the local deployment records; the agent works out what to remove, asks when it is not clear, and returns a removal plan (<C>{'purpose: "remove"'}</C>, <C>removes</C>). Deployment plans carry <C>footprint</C>; <C>deployments</C> in the state file may carry <C>label</C> and <C>footprint</C>, and the agent asks whether to reuse or reinstall and what to do with the old service when the user changes the model or framework. New error code <C>invalid_removal</C>.</span>],
                 [<C key="1">0.2.70</C>, <span key="2">The agent recommends and does not decide for the user: without a chosen framework it recommends the best fit and asks the user to confirm; when the ways to run it differ clearly it lists what each needs; before installing it proposes default folders unless the user named them. It asks with <C>radeonrun.need_info/v1</C>.</span>],
                 [<C key="1">0.2.68</C>, <span key="2">GPUs in the state file gain <C>pci_slot</C> and <C>hip_index</C> (HIP numbers follow KFD order); a card the user names is matched by <C>pci_slot</C>.</span>],
                 [<C key="1">0.2.66</C>, <span key="2">New <C>software.user_groups</C> and GPU <C>gtt_gb</C> (Linux) in the state file: no group is added twice, and kernel parameters or a reboot only when a model does not fit.</span>],
+                [<C key="1">0.2.63</C>, "New OAuth 2.0 authorization code flow (PKCE required): a third-party app can get a token once the person approves."],
                 [<C key="1">0.2.60</C>, <span key="2">New <C>log</C> in the state file: what was done and how it ended, including rollback, fork and stopped.</span>],
                 [<C key="1">0.2.58</C>, <span key="2"><C>state</C> must carry every field (more are allowed; unknown values are <C>null</C>); <C>framework</C>, <C>model</C> and <C>quantization</C> in <C>situation</C> may be a string or a list.</span>],
                 [<C key="1">0.2.56</C>, <span key="2">Every request carries the state file <C>state</C> (hardware and software versions, memory, disk, running services, situation and notes), replacing <C>profile</C> and <C>current_state</C>; new error code <C>invalid_state</C>.</span>],

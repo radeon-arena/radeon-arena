@@ -235,7 +235,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>
-              请求体最大 64 KB。请从服务器或本地进程调用：<C>/a2a</C> 不返回 CORS 头，其他域名的网页无法直接调用。
+              请求体最大 32 MB。请从服务器或本地进程调用：<C>/a2a</C> 不返回 CORS 头，其他域名的网页无法直接调用。
             </p>
             <H3>SendMessage</H3>
             <Table
@@ -270,7 +270,7 @@ export default function ApiDocsPageZh() {
               rows={[
                 [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">start</C>, "新任务", <span key="3"><C>state</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省</span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架的 <C>radeonrun.options/v1</C></span>],
+                [<C key="1">start</C>, "新任务", <span key="3"><C>state</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省；要先选模型再选框架时再加 <C>{'guided_first: "model"'}</C></span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架（先选模型时为推荐模型）的 <C>radeonrun.options/v1</C></span>],
                 [<C key="1">remove</C>, "新任务", <span key="3"><C>need</C>（必填：用户的原话，最多 2,000）、<C>deployments</C>（必填：客户端记下的本机部署，每项 <C>service</C>、<C>label</C>、<C>base_url</C>、<C>model</C>、<C>record</C>：方案和每步命令、<C>footprint</C>、实际执行过的步骤和修复、服务进程；不含 API Key）、<C>state</C>（必填）</span>, <span key="4">Agent 判断要移除什么，不清楚时返回 <C>radeonrun.need_info/v1</C> 询问；否则返回 <C>purpose</C> 为 <C>remove</C> 的 <C>radeonrun.plan/v1</C>。之后同部署任务</span>],
                 [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, "同类型的下一条回复"],
                 [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
@@ -349,7 +349,7 @@ export default function ApiDocsPageZh() {
               head={["状态码", "何时出现"]}
               rows={[
                 [<C key="1">401</C>, <span key="2">缺少令牌或令牌无效。响应体：<C>{"{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32001, \"message\": \"unauthorized\"}}"}</C></span>],
-                [<C key="1">413</C>, "请求体超过 64 KB"],
+                [<C key="1">413</C>, "请求体超过 32 MB"],
                 [<C key="1">429</C>, <span key="2">同一 IP 每分钟超过 60 个 POST 请求，带 <C>Retry-After: 60</C>。</span>],
               ]}
             />
@@ -363,6 +363,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">server_busy</C>, <span key="2">助手繁忙，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> 没有带问题</span>],
                 [<C key="1">invalid_removal</C>, <span key="2"><C>remove</C> 没有带用户原话或部署记录</span>],
+                [<C key="1">removal_too_large</C>, <span key="2"><C>remove</C> 带的本机部署记录超过 120,000 个字符</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2"><C>state</C> 里的软硬件部分不是对象，或超过 16 块 GPU</span>],
@@ -384,7 +385,7 @@ export default function ApiDocsPageZh() {
               <li>每个账户每分钟 30 条消息。追问计入，<C>GetTask</C> 轮询不计入。</li>
               <li>不限会话数、每日次数和轮数。</li>
               <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 2 到 3 秒轮询一次。</li>
-              <li>请求体最大 64 KB。</li>
+              <li>请求体最大 32 MB。</li>
             </ul>
           </Section>
 
@@ -412,11 +413,16 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.88</C>, <span key="2">支持的框架加 Radiance。新错误码 <C>removal_too_large</C>。</span>],
+                [<C key="1">0.2.87</C>, "消息可以附截图（图片文件部件，最多 4 张、每张不超过 5 MB）。请求体上限由 64 KB 提到 32 MB。"],
+                [<C key="1">0.2.80</C>, <span key="2">分步部署可以先选模型再选框架：<C>start</C> 加 <C>{'guided_first: "model"'}</C>。</span>],
+                [<C key="1">0.2.74</C>, <span key="2">支持的框架加 Strata。新增 <C>GET /a2a/frameworks</C>，返回支持的框架列表，无需登录。</span>],
                 [<C key="1">0.2.73</C>, <span key="2">请求 Schema 补上状态文件已在用的字段：GPU 的 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>，<C>software.user_groups</C>，<C>deployments</C> 的 <C>label</C> 和 <C>footprint</C>。</span>],
                 [<C key="1">0.2.72</C>, <span key="2">新动作 <C>remove</C>：用户原话加本机部署记录，Agent 判断要移除什么、不清楚就问，返回移除方案（<C>{'purpose: "remove"'}</C>、<C>removes</C>）。部署方案带 <C>footprint</C>；状态文件 <C>deployments</C> 可带 <C>label</C> 和 <C>footprint</C>，更换模型或框架时 Agent 问复用还是重装、旧服务怎么处理。新错误码 <C>invalid_removal</C>。</span>],
                 [<C key="1">0.2.70</C>, <span key="2">Agent 只推荐、不替用户决定：用户没选框架时推荐最合适的并请用户确认；几种运行方式差别明显时列出各自要做的事；要安装而用户没说位置时给出默认目录请用户确认。这些都通过 <C>radeonrun.need_info/v1</C> 询问。</span>],
                 [<C key="1">0.2.68</C>, <span key="2">状态文件的 GPU 新增 <C>pci_slot</C> 和 <C>hip_index</C>（HIP 编号按 KFD 顺序），用户指定的卡按 <C>pci_slot</C> 对应。</span>],
                 [<C key="1">0.2.66</C>, <span key="2">状态文件新增 <C>software.user_groups</C> 和 GPU 的 <C>gtt_gb</C>（Linux）：已在组里不再加组，模型放得下就不改内核参数、不重启。</span>],
+                [<C key="1">0.2.63</C>, "新增 OAuth 2.0 授权码流程（必须用 PKCE），第三方应用可以让使用者授权后直接拿到令牌。"],
                 [<C key="1">0.2.60</C>, <span key="2">状态文件新增 <C>log</C>（对话过程日志，每条记做了什么和结果，含回退、分叉、停止）。</span>],
                 [<C key="1">0.2.58</C>, <span key="2"><C>state</C> 的字段一个不能少（可以多，未知为 <C>null</C>）；<C>situation</C> 的 <C>framework</C>、<C>model</C>、<C>quantization</C> 可为字符串或列表。</span>],
                 [<C key="1">0.2.56</C>, <span key="2">请求改为每次都带状态文件 <C>state</C>（软硬件版本型号、内存、磁盘、已运行的服务、当前情况和备注），取代 <C>profile</C> 和 <C>current_state</C>；新增错误码 <C>invalid_state</C>。</span>],
