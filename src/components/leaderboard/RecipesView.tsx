@@ -5,7 +5,7 @@ import { resolveCommand } from "@/lib/command";
 import { useEffect, useMemo, useState } from "react";
 import { HARDWARE, hwLabel } from "@/lib/hardware";
 import { loadGithubData, recordNav, type Bundle } from "@/lib/githubData";
-import { ModelNavigator, tagNav } from "./ModelNavigator";
+import { DeviceRow, ModelNavigator, tagNav } from "./ModelNavigator";
 import { useNavUrl } from "./useNavUrl";
 import { useLang } from "@/components/LangProvider";
 import { lp } from "@/lib/i18n";
@@ -155,7 +155,7 @@ export function RecipesView({ hw }: { hw: string }) {
         key: h.key,
         label: h.short,
         title: h.label,
-        n: (bundle?.records?.[h.key] ?? []).length,
+        n: bundle ? (bundle.records?.[h.key] ?? []).length : undefined,
         href: lp(lang, `/${h.key}/recipes/`),
         active: h.key === hw,
       })),
@@ -242,6 +242,11 @@ export function RecipesView({ hw }: { hw: string }) {
         </div>
       </div>
 
+      {!bundle && (
+        <div className="card p-4">
+          <DeviceRow zh={zh} devices={devices} />
+        </div>
+      )}
       {bundle && (
         <ModelNavigator zh={zh} entries={records} noun={["条配方", "recipe"]} brand={brand} model={modelFilter} runtime={runtime} onBrand={setBrand} onModel={setModelFilter} onRuntime={setRuntime} devices={devices} />
       )}

@@ -8,7 +8,7 @@ import { lp } from "@/lib/i18n";
 import { loadGithubData } from "@/lib/githubData";
 import { BenchmarkModal } from "./BenchmarkModal";
 import { VerificationBadge } from "./VerificationBadge";
-import { ModelNavigator, withNav } from "./ModelNavigator";
+import { DeviceRow, ModelNavigator, withNav } from "./ModelNavigator";
 import { useNavUrl } from "./useNavUrl";
 import { useLang } from "@/components/LangProvider";
 
@@ -211,7 +211,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
       key: h.key,
       label: h.short,
       title: h.label,
-      n: all.filter((e) => hwMatches(h.key, e.gpu)).length,
+      n: snap && rawName ? all.filter((e) => hwMatches(h.key, e.gpu)).length : undefined,
       href: lp(lang, `/${h.key}/leaderboard/`),
       active: h.key === hw,
     }));
@@ -267,8 +267,19 @@ export function LeaderboardView({ hw }: { hw: string }) {
   const showingEnd = rows.length ? Math.min(page * PAGE_SIZE, rows.length) : 0;
   const pageNumbers = paginationRange(page, totalPages);
 
-  if (error) return <p className="py-12 text-center text-zinc-500">{zh ? "榜单数据加载失败。" : "Failed to load leaderboard snapshot."}</p>;
-  if (!snap) return <p className="py-12 text-center text-zinc-500">{zh ? "正在加载榜单数据…" : "Loading leaderboard snapshot…"}</p>;
+  if (error || !snap) {
+    // Keep the device row usable while the data loads or if it failed.
+    return (
+      <div className="space-y-4">
+        <div className="card p-4">
+          <DeviceRow zh={zh} devices={devices} />
+        </div>
+        <p className="py-12 text-center text-zinc-500">
+          {error ? (zh ? "榜单数据加载失败。" : "Failed to load leaderboard snapshot.") : zh ? "正在加载榜单数据…" : "Loading leaderboard snapshot…"}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

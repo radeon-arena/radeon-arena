@@ -45,7 +45,8 @@ type Props = {
   devices?: NavDevice[];
 };
 
-export type NavDevice = { key: string; label: string; title: string; n: number; href: string; active: boolean };
+/** `n` is omitted while the data is still loading. */
+export type NavDevice = { key: string; label: string; title: string; n?: number; href: string; active: boolean };
 
 const CHIP_BASE = "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors";
 const CHIP_ON = "border-radeon-500 bg-radeon-500 text-ink-950";
@@ -102,6 +103,32 @@ function BrandMark({ brand }: { brand: Brand }) {
 
 const ALL_BRANDS_MARK: Brand = { id: "all", hf: "", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
 
+/** Device chips: links to the same tab on another device. Also shown on its own while data loads. */
+export function DeviceRow({ zh, devices, query = "" }: { zh: boolean; devices: NavDevice[]; query?: string }) {
+  return (
+    <div>
+      <span className="mb-2 block text-xs font-medium text-zinc-500">{zh ? "设备" : "Device"}</span>
+      <div className="flex flex-wrap gap-2">
+        {devices.map((d) => (
+          <Link
+            key={d.key}
+            href={`${d.href}${query}`}
+            title={d.title}
+            aria-current={d.active ? "page" : undefined}
+            data-device={d.key}
+            className={`${CHIP_BASE} ${d.active ? CHIP_ON : CHIP_OFF}`}
+          >
+            {d.label}
+            {d.n !== undefined && (
+              <span className={`rounded-full px-1.5 text-xs tabular-nums ${d.active ? "bg-ink-950/15" : "bg-ink-800 text-zinc-400"}`}>{d.n}</span>
+            )}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, model, runtime, onBrand, onModel, onRuntime, devices }: Props) {
   const [brandsOpen, setBrandsOpen] = useState(true);
   const [modelsOpen, setModelsOpen] = useState(true);
@@ -147,27 +174,7 @@ export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, m
 
   return (
     <div className="card space-y-4 p-4">
-      {/* Device: a link to the same tab on another device, keeping the selection */}
-      {devices && devices.length > 0 && (
-        <div>
-          <span className="mb-2 block text-xs font-medium text-zinc-500">{zh ? "设备" : "Device"}</span>
-          <div className="flex flex-wrap gap-2">
-            {devices.map((d) => (
-              <Link
-                key={d.key}
-                href={`${d.href}${selectionQuery}`}
-                title={d.title}
-                aria-current={d.active ? "page" : undefined}
-                data-device={d.key}
-                className={`${CHIP_BASE} ${d.active ? CHIP_ON : CHIP_OFF}`}
-              >
-                {d.label}
-                <span className={`rounded-full px-1.5 text-xs tabular-nums ${d.active ? "bg-ink-950/15" : "bg-ink-800 text-zinc-400"}`}>{d.n}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      {devices && devices.length > 0 && <DeviceRow zh={zh} devices={devices} query={selectionQuery} />}
 
       {/* Level 1: brand */}
       <div className="flex flex-wrap items-center gap-3">
