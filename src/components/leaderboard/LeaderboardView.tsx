@@ -219,7 +219,7 @@ export function LeaderboardView({ hw }: { hw: string }) {
     if (brandFilter !== "all") r = r.filter((e) => e.brandId === brandFilter);
     if (modelFilter !== "all") r = r.filter((e) => e.modelKey === modelFilter);
     const q = search.trim().toLowerCase();
-    if (q) r = r.filter((e) => `${e.modelName} ${e.modelFullPath}`.toLowerCase().includes(q));
+    if (q) r = r.filter((e) => `${e.modelLabel} ${e.modelName} ${e.modelFullPath}`.toLowerCase().includes(q));
     if (runtimeFilter !== "all") r = r.filter((e) => e.runtime === runtimeFilter);
     if (clusterFilter !== "all") r = r.filter((e) => String(e.clusterSize) === clusterFilter);
     if (quantFilter !== "all") r = r.filter((e) => e.quantization === quantFilter);
@@ -415,12 +415,14 @@ export function LeaderboardView({ hw }: { hw: string }) {
                       onClick={() => setOpenId(e.benchmarkId)}
                       className="inline-flex items-center gap-1 text-left font-medium text-radeon-300 hover:text-radeon-200 hover:underline"
                     >
-                      {e.modelName}
-                      <svg viewBox="0 0 24 24" className="h-3 w-3 opacity-60" fill="none" stroke="currentColor" strokeWidth="2">
+                      {/* The model only: quantization and runtime have their own columns. */}
+                      {e.modelLabel}
+                      <svg viewBox="0 0 24 24" className="h-3 w-3 shrink-0 opacity-60" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M9 5h10v10M19 5 5 19" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
-                    <VerificationBadge status={e.verificationStatus} />
+                    {/* Every result is first-party unless marked otherwise, so only the other statuses get a badge. */}
+                    {e.verificationStatus && e.verificationStatus !== "self" ? <VerificationBadge status={e.verificationStatus} /> : null}
                   </div>
                 </td>
                 <td className={`px-4 py-2.5 ${wrapIfLong(`${e.runtime} ${e.backend ?? ""}`)}`}>
