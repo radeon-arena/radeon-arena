@@ -77,7 +77,7 @@ src/
     sitemap.ts                 # both languages, with hreflang
   views/                       # page bodies shared by both languages (home, device tabs, blog)
   components/
-    SiteLayout, Header, Footer, LangSwitch, LangProvider, Carousel, leaderboard views
+    SiteLayout, Header, Footer, LangSwitch, LangProvider, HomeNewModels (home page panel), leaderboard views
     leaderboard/ModelNavigator.tsx  # brand / model / framework navigator (leaderboard and recipes pages)
     leaderboard/useNavUrl.ts        # keeps the navigator selection in the address bar
   lib/
@@ -100,6 +100,15 @@ src/
 3. The workflow commits `results/<device>/<recipe>.json` plus regenerated `results/index.json` and `results/bundle.json`.
 4. The radeon-arena build downloads that bundle into `public/data/bundle.json`.
 5. The static site reads `/data/bundle.json` and aggregates the leaderboard in the browser.
+
+## Home page
+
+`src/views/HomeView.tsx` introduces the whole site, not only the leaderboard:
+
+- **Hero**: what the site is for, next to `HomeNewModels`, a live panel with one tab per device. It lists the five most recently released models on the board (release date from `RELEASED` in `src/lib/modelBrand.ts`) with their best single-request `tg128` speed; a row opens the leaderboard filtered to that model.
+- **Where to start**: the four things on the site (leaderboard, recipes, Radeon Deploy Helper, Radeon Arena A2A), each introduced by what the visitor wants to do. Keep the wording in step with the pages it links to and do not describe anything that is not live.
+- **Where the numbers come from**: the projects in `PROJECTS` (`src/lib/site.ts`).
+- **From the blog**: the three newest posts from `allPosts()`.
 
 ## Brand / model / framework navigator
 
