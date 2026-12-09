@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import type { SnapshotEntry } from "@/lib/types";
-import { brandOf, canonicalModel, modelKey, officialRepo, type Brand } from "@/lib/modelBrand";
+import { brandOf, canonicalModel, modelKey, officialRepo, releasedAt, type Brand } from "@/lib/modelBrand";
 
 export type NavEntry = SnapshotEntry & { brandId: string; modelKey: string; modelLabel: string };
 
@@ -105,7 +105,10 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
   const models = useMemo(() => {
     const n = count(inBrand, (e) => e.modelKey);
     const label = new Map(inBrand.map((e) => [e.modelKey, e.modelLabel]));
-    return [...n.entries()].map(([key, c]) => ({ key, label: label.get(key) ?? key, n: c })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+    // newest release first; models without a known date go last
+    return [...n.entries()]
+      .map(([key, c]) => ({ key, label: label.get(key) ?? key, n: c, released: releasedAt(label.get(key) ?? key) }))
+      .sort((a, b) => b.released.localeCompare(a.released) || a.label.localeCompare(b.label));
   }, [inBrand]);
 
   const inModel = useMemo(() => (model === "all" ? inBrand : inBrand.filter((e) => e.modelKey === model)), [inBrand, model]);

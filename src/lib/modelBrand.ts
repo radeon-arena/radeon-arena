@@ -128,3 +128,52 @@ export function brandOf(model: string): Brand {
 export function officialRepo(model: string): string | undefined {
   return OFFICIAL[modelKey(model)]?.[1];
 }
+
+// Official repo -> release date: the day the publisher created the repo on Hugging Face
+// (`createdAt` from the Hugging Face API, read on 2026-12-09).
+const RELEASED: Record<string, string> = {
+  "meta-llama/Llama-3.1-8B-Instruct": "2024-07-18",
+  "Qwen/Qwen3-4B": "2025-04-27",
+  "Qwen/Qwen3-8B": "2025-04-27",
+  "Qwen/Qwen3-14B": "2025-04-27",
+  "Qwen/Qwen3-30B-A3B": "2025-04-27",
+  "Qwen/Qwen3-32B": "2025-04-27",
+  "stepfun-ai/Step-3.5-Flash": "2026-02-01",
+  "google/gemma-4-31B-it": "2026-03-11",
+  "google/gemma-4-26B-A4B-it": "2026-03-11",
+  "Qwen/Qwen3.6-35B-A3B": "2026-04-15",
+  "Qwen/Qwen3.6-27B": "2026-04-21",
+  "XiaomiMiMo/MiMo-V2.5": "2026-04-27",
+  "google/diffusiongemma-26B-A4B-it": "2026-06-09",
+  "deepseek-ai/DeepSeek-V4-Flash-0731": "2026-07-31",
+  "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": "2026-08-01",
+  "inclusionAI/Ling-3.0-flash": "2026-08-02",
+  "Qwen/Qwen3.8-27B": "2026-08-05",
+  "ibm-granite/granite-4.2-8b": "2026-08-07",
+  "ibm-granite/granite-4.2-30b": "2026-08-07",
+  "inclusionAI/Ling-3.0-tiny": "2026-08-10",
+  "ornith-ai/Ornith-1.5-35B-A3B": "2026-08-18",
+  "Qwen/Qwen3.8-Flash-Next": "2026-08-24",
+  "zai-org/GLM-5.3-Flash": "2026-08-25",
+  "openbmb/MiniCPM5-2B": "2026-09-06",
+  "XiaomiMiMo/MiMo-V2.6-Flash-RL": "2026-09-21",
+  "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B": "2026-09-21",
+  "ukisai/Swift1.5-Qwen3.8-Flash-Next": "2026-09-22",
+  "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16": "2026-10-05",
+  "openbmb/MiniCPM-V-4.7-1B": "2026-10-06",
+  "openbmb/MiniCPM-V-4.7-35B-A3B": "2026-10-07",
+  "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB": "2026-10-07",
+  "LiquidAI/LFM2.5-24B-A2B": "2026-10-12",
+  "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16": "2026-10-12",
+  "LiquidAI/LFM3-1.7B": "2026-10-23",
+  "thinkingmachines/Inkling-2-Mini": "2026-11-17",
+  "tencent/Hy4-flash": "2026-11-17",
+  "openbmb/MiniCPM5-15B-A2.5B": "2026-11-18",
+  "Qwen/Qwen4-35B-A3B": "2026-12-03",
+};
+
+/** Release date (YYYY-MM-DD) of a canonical model's official repo; "" when unlisted. */
+export function releasedAt(model: string): string {
+  const repo = officialRepo(model);
+  return (repo && RELEASED[repo]) || "";
+}
