@@ -138,7 +138,6 @@ export function LeaderboardView({ hw }: { hw: string }) {
   const [modelFilter, setModelFilter] = useState("all");
   const [clusterFilter, setClusterFilter] = useState<string>("all");
   const [quantFilter, setQuantFilter] = useState("all");
-  const [verifyFilter, setVerifyFilter] = useState("all");
   const [sortKey, setSortKey] = useState<"rank" | "tps">("rank");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -223,17 +222,16 @@ export function LeaderboardView({ hw }: { hw: string }) {
     if (runtimeFilter !== "all") r = r.filter((e) => e.runtime === runtimeFilter);
     if (clusterFilter !== "all") r = r.filter((e) => String(e.clusterSize) === clusterFilter);
     if (quantFilter !== "all") r = r.filter((e) => e.quantization === quantFilter);
-    if (verifyFilter !== "all") r = r.filter((e) => (e.verificationStatus ?? "self") === verifyFilter);
     const sorted = [...r].sort((a, b) => {
       const v = sortKey === "rank" ? a.rank - b.rank : (b.tokensPerSec ?? 0) - (a.tokensPerSec ?? 0);
       return sortDir === "asc" ? v : -v;
     });
     return sorted;
-  }, [navList, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
+  }, [navList, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, sortKey, sortDir]);
 
   useEffect(() => {
     setPage(1);
-  }, [rawName, hw, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, verifyFilter, sortKey, sortDir]);
+  }, [rawName, hw, brandFilter, modelFilter, search, runtimeFilter, clusterFilter, quantFilter, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
 
@@ -359,13 +357,6 @@ export function LeaderboardView({ hw }: { hw: string }) {
           {quantOptions.map((qz) => (
             <option key={qz} value={qz}>{qz}</option>
           ))}
-        </select>
-        <select value={verifyFilter} onChange={(e) => setVerifyFilter(e.target.value)} className="rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-sm text-zinc-200">
-          <option value="all">{zh ? "全部状态" : "All Status"}</option>
-          <option value="verified">{zh ? "✓ 已验证" : "✓ Verified"}</option>
-          <option value="self">{zh ? "★ 本站实测" : "★ First-party"}</option>
-          <option value="pending">{zh ? "… 待验证" : "… Pending"}</option>
-          <option value="failed">{zh ? "⚠ 复现未通过" : "⚠ Repro-failed"}</option>
         </select>
         <select value={sortKey} onChange={(e) => setSortKey(e.target.value as "rank" | "tps")} className="rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-sm text-zinc-200">
           <option value="rank">{zh ? "排名" : "Rank"}</option>
