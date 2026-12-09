@@ -80,7 +80,7 @@ function Chip({ active, onClick, children, count: n, title }: { active: boolean;
 // Official logos: each publisher's Hugging Face organisation avatar, copied to public/brand-logos/.
 const LOGOS = new Set(["qwen", "deepseek", "zai", "xiaomi", "openbmb", "inclusionai", "tencent", "stepfun", "liquid", "thinkingmachines", "google", "ibm", "meta", "nvidia", "ornith", "ukisai"]);
 
-function BrandMark({ brand }: { brand: Brand }) {
+export function BrandMark({ brand }: { brand: Brand }) {
   if (LOGOS.has(brand.id)) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={`/brand-logos/${brand.id}.webp`} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-md bg-white object-contain" />;

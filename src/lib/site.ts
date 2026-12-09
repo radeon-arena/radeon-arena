@@ -4,9 +4,6 @@ export const SITE = {
   name: "Radeon Arena",
   tagline: "LLM benchmarks and developer support for AMD Radeon",
   taglineZh: "AMD Radeon 大模型性能榜单与开发者支持",
-  description:
-    "Compare Large Language Model performance on AMD Radeon GPUs. Real benchmarks, real hardware, real results.",
-  descriptionZh: "比较大模型在 AMD Radeon 显卡上的推理性能。真实跑分，真实硬件，真实结果。",
   github: "https://github.com/radeon-arena/radeon-arena",
   blog: "https://rocm.blogs.amd.com/",
   twitter: "https://x.com/amdradeon",
