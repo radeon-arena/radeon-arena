@@ -78,12 +78,15 @@ src/
   views/                       # page bodies shared by both languages (home, device tabs, blog)
   components/
     SiteLayout, Header, Footer, LangSwitch, LangProvider, Carousel, leaderboard views
+    leaderboard/ModelNavigator.tsx  # brand / model / framework navigator (leaderboard and recipes pages)
+    leaderboard/useNavUrl.ts        # keeps the navigator selection in the address bar
   lib/
     i18n.ts                    # Lang, lp() for /zh paths, t() for strings
     blog.tsx                   # hand-written posts (POSTS and POSTS_ZH)
     blogModels.tsx             # generated model and engine posts, both languages
     blogUi.tsx                 # blog typography and the BlogPost type
     githubData.ts              # reads /data/bundle.json in the browser
+    modelBrand.ts              # model -> official publisher, official repo and release date
     benchmarkMapping.ts         # maps raw radeonrun rows -> Benchmark[]
     aggregate.ts                # snapshot/carousel aggregation
     scoring.ts                  # users/orgs leaderboard scoring
@@ -97,6 +100,22 @@ src/
 3. The workflow commits `results/<device>/<recipe>.json` plus regenerated `results/index.json` and `results/bundle.json`.
 4. The radeon-arena build downloads that bundle into `public/data/bundle.json`.
 5. The static site reads `/data/bundle.json` and aggregates the leaderboard in the browser.
+
+## Brand / model / framework navigator
+
+The leaderboard and the recipes page of every device (`/{hw}/leaderboard`, `/{hw}/recipes`) start with the same navigator: brand cards, then model chips, then framework chips. A selection filters the table or the recipe list below it and is kept in the address bar as `?brand=&model=&framework=`, so a filtered view can be shared; a value the page does not have falls back to all.
+
+- **Brand** is the official publisher of the original weights on Hugging Face / ModelScope, not a guess from the model name. Requantized or re-uploaded repos (unsloth, bartowski, ggml-org, ...) do not count; a fine-tune belongs to whoever published it.
+- **Model** is the canonical name after stripping packaging and quantization suffixes (`canonicalModel()` in `src/lib/modelBrand.ts`). Models are listed newest first, by the creation date of the official repo on Hugging Face.
+- **Framework** is the engine name shown on the leaderboard (llama.cpp, vLLM, SGLang, Strata, Radiance).
+
+When a new model enters the bundle, register it in `src/lib/modelBrand.ts`, otherwise it shows under "Unlisted":
+
+1. `OFFICIAL`: canonical lowercase model name -> `[brand id, official Hugging Face repo]`.
+2. `RELEASED`: official repo -> `createdAt` date from the Hugging Face API.
+3. A new publisher also needs an entry in `BRANDS`, its Hugging Face organization avatar as `public/brand-logos/<brand id>.webp` (200 px), and its id in `LOGOS` in `ModelNavigator.tsx`.
+
+Then open the three device pages of both tabs in a local build and check that no "Unlisted" card appears.
 
 ## Languages
 
