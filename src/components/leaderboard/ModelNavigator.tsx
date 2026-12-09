@@ -4,27 +4,36 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { SnapshotEntry } from "@/lib/types";
 import { brandOf, canonicalModel, modelKey, officialRepo, releasedAt, type Brand } from "@/lib/modelBrand";
 
-export type NavEntry = SnapshotEntry & { brandId: string; modelKey: string; modelLabel: string };
+/** What the navigator needs from a row; leaderboard entries and recipe records both provide it. */
+export type NavFields = { brandId: string; modelKey: string; modelLabel: string };
+export type NavItem = NavFields & { runtime: string };
+export type NavEntry = SnapshotEntry & NavFields;
 
-/** Attach brand and canonical model to every entry (display label: the most capitalised variant). */
-export function withNav(entries: SnapshotEntry[]): NavEntry[] {
+/** Attach brand and canonical model to every item (display label: the most capitalised variant). */
+export function tagNav<T>(items: T[], get: (item: T) => { repo: string; name: string }): (T & NavFields)[] {
   const labels = new Map<string, string>();
-  const tagged = entries.map((e) => {
-    // The weights repo is in modelUrl (https://huggingface.co/<org>/<repo>); modelFullPath is a site-made label.
-    const repo = (e.modelUrl ?? "").replace(/^https?:\/\/huggingface\.co\//, "");
-    const model = canonicalModel(repo, e.modelName);
+  const upper = (s: string) => (s.match(/[A-Z]/g) ?? []).length;
+  const tagged = items.map((item) => {
+    const { repo, name } = get(item);
+    const model = canonicalModel(repo, name);
     const key = modelKey(model);
-    const upper = (s: string) => (s.match(/[A-Z]/g) ?? []).length;
     const cur = labels.get(key);
     if (!cur || upper(model) > upper(cur)) labels.set(key, model);
-    return { ...e, brandId: brandOf(model).id, modelKey: key, modelLabel: model };
+    return { ...item, brandId: brandOf(model).id, modelKey: key, modelLabel: model };
   });
   return tagged.map((e) => ({ ...e, modelLabel: labels.get(e.modelKey) ?? e.modelLabel }));
 }
 
+export function withNav(entries: SnapshotEntry[]): NavEntry[] {
+  // The weights repo is in modelUrl (https://huggingface.co/<org>/<repo>); modelFullPath is a site-made label.
+  return tagNav(entries, (e) => ({ repo: (e.modelUrl ?? "").replace(/^https?:\/\/huggingface\.co\//, ""), name: e.modelName }));
+}
+
 type Props = {
   zh: boolean;
-  entries: NavEntry[];
+  entries: NavItem[];
+  /** What one row is called: [zh, en singular]. */
+  noun?: [string, string];
   brand: string;
   model: string;
   runtime: string;
@@ -84,7 +93,7 @@ function BrandMark({ brand }: { brand: Brand }) {
 
 const ALL_BRANDS_MARK: Brand = { id: "all", hf: "", zh: "全部品牌", en: "All brands", color: "#ed1c24" };
 
-export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, onModel, onRuntime }: Props) {
+export function ModelNavigator({ zh, entries, noun = ["条", "result"], brand, model, runtime, onBrand, onModel, onRuntime }: Props) {
   const [brandsOpen, setBrandsOpen] = useState(true);
   const [modelsOpen, setModelsOpen] = useState(true);
   const [brandQuery, setBrandQuery] = useState("");
@@ -116,7 +125,7 @@ export function ModelNavigator({ zh, entries, brand, model, runtime, onBrand, on
 
   const q = brandQuery.trim().toLowerCase();
   const shownBrands = q ? brands.filter((b) => `${b.brand.zh} ${b.brand.en} ${b.brand.hf} ${b.brand.ms ?? ""}`.toLowerCase().includes(q)) : brands;
-  const unit = (rows: number, ms: number) => (zh ? `${ms} 个模型 · ${rows} 条` : `${ms} model${ms > 1 ? "s" : ""} · ${rows} result${rows > 1 ? "s" : ""}`);
+  const unit = (rows: number, ms: number) => (zh ? `${ms} 个模型 · ${rows} ${noun[0]}` : `${ms} model${ms > 1 ? "s" : ""} · ${rows} ${noun[1]}${rows > 1 ? "s" : ""}`);
 
   return (
     <div className="card space-y-4 p-4">

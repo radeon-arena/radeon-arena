@@ -74,6 +74,27 @@ function logicalRuntime(launchRuntime: string | undefined, recipeContainer: stri
   return String(launchRuntime ?? recipeContainer ?? metaContainer ?? "llamacpp").toLowerCase();
 }
 
+export function engineNameOf(runtimeRaw: string): string {
+  return runtimeRaw.includes("strata") ? "Strata" : runtimeRaw.includes("radiance") ? "Radiance" : runtimeRaw.includes("sglang") ? "SGLang" : runtimeRaw.includes("vllm") ? "vLLM" : "llama.cpp";
+}
+
+/** Weights repo, model name and engine of one bundle record, derived the same way as the leaderboard rows. */
+export function recordNav(rec: Bundle["records"][string][number]): { repo: string; name: string; engine: string } {
+  const data = (rec.data ?? {}) as any;
+  const recipe = (rec.recipe ?? {}) as Record<string, any>;
+  const meta = data.meta ?? {};
+  const modelAxis = (rec.model ?? {}) as Record<string, any>;
+  const launchAxis = (rec.launch ?? {}) as Record<string, any>;
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  const modelPath = str(modelAxis.source) ?? str(recipe.source) ?? str(recipe.model) ?? str(meta.model) ?? "";
+  const modelName = str(modelAxis.name) || modelPath.split("/").filter(Boolean).pop() || String(meta.recipe ?? rec.file).replace(/^results\/[^/]+\//, "").replace(/\.json$/, "");
+  return {
+    repo: modelPath && !modelPath.startsWith("/models/") ? modelPath : "",
+    name: String(recipe.name ?? modelName),
+    engine: engineNameOf(logicalRuntime(str(launchAxis.runtime), str(recipe.container), str(meta.container))),
+  };
+}
+
 function buildFlags(device: string, engineName: string): string | undefined {
   if (engineName !== "llama.cpp") return undefined;
   const arch = DEVICE_ARCH[device];

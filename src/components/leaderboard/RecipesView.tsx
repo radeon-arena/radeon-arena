@@ -4,7 +4,8 @@ import Link from "next/link";
 import { resolveCommand } from "@/lib/command";
 import { useEffect, useMemo, useState } from "react";
 import { hwLabel } from "@/lib/hardware";
-import { loadGithubData, type Bundle } from "@/lib/githubData";
+import { loadGithubData, recordNav, type Bundle } from "@/lib/githubData";
+import { ModelNavigator, tagNav } from "./ModelNavigator";
 import { useLang } from "@/components/LangProvider";
 import { lp } from "@/lib/i18n";
 
@@ -131,6 +132,8 @@ export function RecipesView({ hw }: { hw: string }) {
   const [query, setQuery] = useState("");
   const [runtime, setRuntime] = useState("all");
   const [quant, setQuant] = useState("all");
+  const [brand, setBrand] = useState("all");
+  const [modelFilter, setModelFilter] = useState("all");
 
   useEffect(() => {
     loadGithubData()
@@ -138,23 +141,20 @@ export function RecipesView({ hw }: { hw: string }) {
       .catch(() => setError(true));
   }, []);
 
-  const records = useMemo(() => (bundle?.records?.[hw] ?? []) as BundleRecord[], [bundle, hw]);
+  // Same brand / model / framework grouping as the leaderboard.
+  const records = useMemo(
+    () => tagNav((bundle?.records?.[hw] ?? []) as BundleRecord[], (r) => recordNav(r)).map((r) => ({ ...r, runtime: recordNav(r).engine })),
+    [bundle, hw],
+  );
 
   const facets = useMemo(() => {
-    const runtimes = new Set<string>();
     const quants = new Set<string>();
     for (const record of records) {
       const recipe = (record.recipe ?? {}) as Record<string, any>;
       const meta = ((record.data as any)?.meta ?? {}) as Record<string, any>;
-      const model = modelAxis(record, recipe, meta);
-      const launch = launchAxis(record, recipe, meta);
-      runtimes.add(text(launch.container, text(launch.runtime, "unknown")));
-      quants.add(text(model.quantization, "Unknown"));
+      quants.add(text(modelAxis(record, recipe, meta).quantization, "Unknown"));
     }
-    return {
-      runtimes: [...runtimes].sort(),
-      quants: [...quants].sort(),
-    };
+    return { runtimes: [...new Set(records.map((r) => r.runtime))].sort(), quants: [...quants].sort() };
   }, [records]);
 
   const filtered = useMemo(() => {
@@ -165,15 +165,20 @@ export function RecipesView({ hw }: { hw: string }) {
       const model = modelAxis(record, recipe, meta);
       const launch = launchAxis(record, recipe, meta);
       const benchmark = benchmarkAxis(record, ((record.data as any) ?? {}) as Record<string, any>);
-      const container = text(launch.container, text(launch.runtime, "unknown"));
       const quantization = text(model.quantization, "Unknown");
       const haystack = [record.recipe_file, recipe.name, model.name, model.description, model.path, model.source, launch.command, launch.image, benchmark.profile, benchmark.profileFile]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return (runtime === "all" || container === runtime) && (quant === "all" || quantization === quant) && (!q || haystack.includes(q));
+      return (
+        (brand === "all" || record.brandId === brand) &&
+        (modelFilter === "all" || record.modelKey === modelFilter) &&
+        (runtime === "all" || record.runtime === runtime) &&
+        (quant === "all" || quantization === quant) &&
+        (!q || haystack.includes(q))
+      );
     });
-  }, [records, query, runtime, quant]);
+  }, [records, query, brand, modelFilter, runtime, quant]);
 
   return (
     <div className="space-y-5">
@@ -210,7 +215,7 @@ export function RecipesView({ hw }: { hw: string }) {
           />
           <select value={runtime} onChange={(event) => setRuntime(event.target.value)} className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-zinc-200 outline-none focus:ring-2 focus:ring-radeon-500/30">
             <option value="all">{zh ? "全部引擎" : "All runtimes"}</option>
-            {facets.runtimes.map((item) => <option key={item} value={item}>{runtimeLabel(item)}</option>)}
+            {facets.runtimes.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           <select value={quant} onChange={(event) => setQuant(event.target.value)} className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-zinc-200 outline-none focus:ring-2 focus:ring-radeon-500/30">
             <option value="all">{zh ? "全部量化格式" : "All quantization"}</option>
@@ -218,6 +223,10 @@ export function RecipesView({ hw }: { hw: string }) {
           </select>
         </div>
       </div>
+
+      {records.length > 0 && (
+        <ModelNavigator zh={zh} entries={records} noun={["条配方", "recipe"]} brand={brand} model={modelFilter} runtime={runtime} onBrand={setBrand} onModel={setModelFilter} onRuntime={setRuntime} />
+      )}
 
       {error ? (
         <div className="card p-7 text-sm text-red-200">{zh ? "配方数据加载失败。" : "Failed to load recipe data."}</div>
