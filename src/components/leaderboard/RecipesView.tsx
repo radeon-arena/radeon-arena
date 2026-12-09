@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { hwLabel } from "@/lib/hardware";
 import { loadGithubData, recordNav, type Bundle } from "@/lib/githubData";
 import { ModelNavigator, tagNav } from "./ModelNavigator";
+import { useNavUrl } from "./useNavUrl";
 import { useLang } from "@/components/LangProvider";
 import { lp } from "@/lib/i18n";
 
@@ -146,6 +147,9 @@ export function RecipesView({ hw }: { hw: string }) {
     () => tagNav((bundle?.records?.[hw] ?? []) as BundleRecord[], (r) => recordNav(r)).map((r) => ({ ...r, runtime: recordNav(r).engine })),
     [bundle, hw],
   );
+
+  // Device is in the path; brand, model and framework go in the query string (shareable link).
+  useNavUrl(hw, records, { brand, model: modelFilter, runtime }, { brand: setBrand, model: setModelFilter, runtime: setRuntime });
 
   const facets = useMemo(() => {
     const quants = new Set<string>();
