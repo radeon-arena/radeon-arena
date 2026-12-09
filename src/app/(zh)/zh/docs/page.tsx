@@ -134,7 +134,7 @@ export default function ApiDocsPageZh() {
               <C>/.well-known/oauth-authorization-server</C> 和 Agent Card 里。
             </p>
             <p>
-              你的应用或智能体不用登录 GitHub，也不经手使用者的密码：使用者把邮箱里收到的验证码告诉你，或者在浏览器里登录并批准一次。账户在使用者第一次验证邮箱或登录时自动建立。
+              你的应用或智能体不用登录 GitHub，也不经手使用者的密码：使用者把邮箱里收到的验证码告诉你，或者在浏览器里登录并授权一次。账户在使用者第一次验证邮箱或登录时自动建立。
             </p>
             <H3>邮箱验证码</H3>
             <Endpoint
@@ -166,10 +166,10 @@ export default function ApiDocsPageZh() {
             <H3>设备授权</H3>
             <p>
               OAuth 2.0 设备授权（RFC 8628），适合收不到跳转的客户端（命令行、终端里的智能体）：使用者在任何一台设备的浏览器里打开{" "}
-              <C>verification_uri</C>，登录 Radeon Arena，核对或输入 <C>user_code</C>，然后批准或拒绝。不用注册、没有密钥，
-              <C>client_id</C> 自己取一个名字，会显示在批准页上。没登录时先到登录页（GitHub 或邮箱验证码），登录后回到批准页；下面
-              OAuth 的授权页也一样。每个账户都必须有已验证的邮箱：GitHub 登录时读取公开邮箱或已验证的主邮箱；GitHub
-              上没有时，使用者先填写邮箱并用验证码确认，再批准。
+              <C>verification_uri</C>，登录 Radeon Arena，核对或输入 <C>user_code</C>，然后授权或拒绝。不用注册、没有密钥，
+              <C>client_id</C> 自己取一个名字，会显示在“授权设备”页上。没登录时先到登录页（GitHub 或邮箱验证码），登录后回到这一页；下面
+              OAuth 的“授权应用”页也一样。每个账户都必须有已验证的邮箱：GitHub 登录时读取公开邮箱或已验证的主邮箱；GitHub
+              上没有时，使用者先填写邮箱并用验证码确认，再授权。
             </p>
             <Endpoint
               labels={EP_LABELS}
@@ -187,7 +187,7 @@ export default function ApiDocsPageZh() {
               body={<span>表单或 JSON：<C>grant_type=urn:ietf:params:oauth:grant-type:device_code</C>、<C>device_code</C>、<C>client_id</C></span>}
               returns={<span><C>200</C> <C>{"{\"access_token\", \"token_type\": \"Bearer\", \"scope\": \"a2a\", \"expires_in\"}"}</C></span>}
               errors={[
-                <span key="1"><C>400</C> <C>authorization_pending</C>：还没批准，继续轮询</span>,
+                <span key="1"><C>400</C> <C>authorization_pending</C>：使用者还没授权，继续轮询</span>,
                 <span key="2"><C>400</C> <C>slow_down</C>：轮询快于 <C>interval</C>，此后把轮询间隔加长 5 秒</span>,
                 <span key="3"><C>400</C> <C>access_denied</C>：使用者拒绝了</span>,
                 <span key="4"><C>400</C> <C>expired_token</C>：<C>device_code</C> 已过期（10 分钟）或已用过</span>,
@@ -199,13 +199,13 @@ export default function ApiDocsPageZh() {
             <Code lang="bash">{DEVICE_ZH}</Code>
             <p>
               <C>verification_uri_complete</C> 带着 <C>user_code</C>，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
-              <C>POST /api/device/token</C>（JSON、<C>install_id</C>、等待批准时返回 <C>428</C>）继续可用，新接入请用上面的标准接口。
+              <C>POST /api/device/token</C>（JSON、<C>install_id</C>、等待授权时返回 <C>428</C>）继续可用，新接入请用上面的标准接口。
               <C>device_code</C> 只能在发起它的那一组接口上换令牌。
             </p>
             <H3>OAuth 2.0</H3>
             <p>
               适合要替使用者登录的第三方智能体或应用：标准授权码流程，必须用 PKCE（<C>S256</C>）。不用注册、没有密钥，
-              <C>client_id</C> 自己取一个名字，会显示在授权页上；<C>redirect_uri</C> 必须是 https，或本机回环地址上的
+              <C>client_id</C> 自己取一个名字，会显示在“授权应用”页上；<C>redirect_uri</C> 必须是 https，或本机回环地址上的
               http（<C>127.0.0.1</C>、<C>localhost</C>、<C>[::1]</C>，端口任意）。授权范围只有 <C>a2a</C>。服务器信息在
               <C>/.well-known/oauth-authorization-server</C>。
             </p>
@@ -213,7 +213,7 @@ export default function ApiDocsPageZh() {
               labels={EP_LABELS}
               route="GET /oauth/authorize"
               body={<span><C>response_type=code</C>、<C>client_id</C>、<C>redirect_uri</C>、<C>code_challenge</C>、<C>code_challenge_method=S256</C>、<C>state</C>（可选）、<C>scope=a2a</C>（可选）</span>}
-              returns={<span>使用者登录并同意后跳回 <C>redirect_uri?code=...&amp;state=...</C>；拒绝时带 <C>error=access_denied</C></span>}
+              returns={<span>使用者登录并授权后跳回 <C>redirect_uri?code=...&amp;state=...</C>；拒绝时带 <C>error=access_denied</C></span>}
               errors={[
                 <span key="1">参数有误时跳回 <C>redirect_uri</C> 并带 <C>error=invalid_request</C>、<C>unsupported_response_type</C> 或 <C>invalid_scope</C>；<C>client_id</C> 或 <C>redirect_uri</C> 不合规时只显示错误页，不跳转</span>,
               ]}
@@ -232,7 +232,7 @@ export default function ApiDocsPageZh() {
             <H3>令牌有效期</H3>
             <p>
               设备授权和 OAuth 得到的令牌 90 天不用就失效；邮箱验证得到的令牌不会按时间失效。三种方式得到的令牌都可以在
-              <a href="/me" className="text-radeon-500 hover:text-radeon-600">账户</a>页吊销。
+              <a href="/me" className="text-radeon-500 hover:text-radeon-600">账户</a>页撤销。
             </p>
           </Section>
 
@@ -338,7 +338,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">radeonrun.refused/v1</C>, <span key="2"><C>reason</C>（<C>off_topic</C>）、<C>message</C></span>],
               ]}
             />
-            <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可撤销。客户端应在用户一次性授权前展示风险。</p>
+            <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可恢复。客户端应在使用者一次性授权前展示风险。</p>
             <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已部署的服务；带 <C>footprint</C> 时，Agent 会在更换模型或框架时问复用还是重装、旧服务怎么处理）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注）和 <C>log</C>（对话过程日志：每次请求、执行的步骤、回退、分叉、停止，各记做了什么和结果，正在进行的那条结果为空；回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
           </Section>
 
@@ -397,7 +397,7 @@ export default function ApiDocsPageZh() {
               <li>不限会话数、每日次数和轮数。</li>
               <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 2 到 3 秒轮询一次。</li>
               <li>请求体最大 32 MB。</li>
-              <li>每个 IP 每小时（IPv6 按 /64 算一个地址）：<C>POST /oauth/device_authorization</C> 20 次；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。两个 OAuth 接口返回 <C>429</C> 时带 <C>Retry-After</C>。</li>
+              <li>每个 IP 每小时（IPv6 按 /64 算一个地址）：<C>POST /oauth/device_authorization</C> 20 次（只计参数合规的请求）；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。两个 OAuth 接口返回 <C>429</C> 时带 <C>Retry-After</C>。</li>
               <li>每个邮箱地址每小时 5 个验证码。</li>
             </ul>
           </Section>
@@ -426,8 +426,9 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
-                [<C key="1">0.2.96</C>, <span key="2">设备授权：一个请求以第一次批准或拒绝为准；<C>429</C> 带 <C>Retry-After</C>；换令牌时缺 <C>grant_type</C> 返回 <C>invalid_request</C>；按 IP 的限额把 IPv6 的 /64 算作一个地址。登录页和批准页不能被嵌进别的页面。</span>],
-                [<C key="1">0.2.94</C>, <span key="2">设备授权改为标准的 OAuth 2.0 设备授权（RFC 8628）：新增 <C>POST /oauth/device_authorization</C>，<C>POST /oauth/token</C> 接受设备码；服务器信息和 Agent Card 里都已声明。原有的 <C>/api/device/start</C>、<C>/api/device/token</C> 不变。没登录的使用者打开批准页或授权页时先到登录页（GitHub 或邮箱验证码），登录后回到原页面。</span>],
+                [<C key="1">0.2.97</C>, <span key="2">参数不合规的 <C>POST /oauth/device_authorization</C> 和 <C>POST /oauth/token</C> 请求不再计入按 IP 的限额。</span>],
+                [<C key="1">0.2.96</C>, <span key="2">设备授权：一个请求以第一次授权或拒绝为准；<C>429</C> 带 <C>Retry-After</C>；换令牌时缺 <C>grant_type</C> 返回 <C>invalid_request</C>；按 IP 的限额把 IPv6 的 /64 算作一个地址。登录页、“授权设备”页和“授权应用”页不能被嵌进别的页面。</span>],
+                [<C key="1">0.2.94</C>, <span key="2">设备授权改为标准的 OAuth 2.0 设备授权（RFC 8628）：新增 <C>POST /oauth/device_authorization</C>，<C>POST /oauth/token</C> 接受 <C>device_code</C>；服务器信息和 Agent Card 里都已声明。原有的 <C>/api/device/start</C>、<C>/api/device/token</C> 不变。没登录的使用者打开“授权设备”页或“授权应用”页时先到登录页（GitHub 或邮箱验证码），登录后回到原页面。</span>],
                 [<C key="1">0.2.88</C>, <span key="2">支持的框架加 Radiance。新错误码 <C>removal_too_large</C>。</span>],
                 [<C key="1">0.2.87</C>, "消息可以附截图（图片文件部件，最多 4 张、每张不超过 5 MB）。请求体上限由 64 KB 提到 32 MB。"],
                 [<C key="1">0.2.80</C>, <span key="2">分步部署可以先选模型再选框架：<C>start</C> 加 <C>{'guided_first: "model"'}</C>。</span>],
@@ -451,7 +452,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">0.2.11</C>, <span key="2">分步部署：<C>start</C> 加 <C>guided: true</C>，先后用 <C>radeonrun.options/v1</C> 推荐框架和模型，新动作 <C>choose</C>。选择是自由文本，从不限于推荐项。</span>],
                 [<C key="1">0.2.10</C>, "账户页和登录邮件按网站语言显示中文。"],
                 [<C key="1">0.2.9</C>, "更正已知问题 KI-0014：这个报错表示镜像或程序没有为本卡架构编译，或镜像的 ROCm 与主机驱动不配套。"],
-                [<C key="1">0.2.8</C>, "每个账户都必须有已验证的邮箱。GitHub 登录读取公开邮箱或已验证的主邮箱；没有时，使用者先用验证码确认邮箱，才能批准设备。不收集手机号。"],
+                [<C key="1">0.2.8</C>, "每个账户都必须有已验证的邮箱。GitHub 登录读取公开邮箱或已验证的主邮箱；没有时，使用者先用验证码确认邮箱，才能授权设备。不收集手机号。"],
                 [<C key="1">0.2.4</C>, "知识库还收录 AMD 公开文档（ROCm 文档与博客、ROCm CLI、AMD Skills、AMD AI Playbooks 等），每天更新。这些条目的引用链接到原始页面。"],
                 [<C key="1">0.2.2</C>, <span key="2">部署方案以跑通接口为目标，不再引用实测 tok/s，也不再包含跑分或调优步骤。</span>],
                 [<C key="1">0.2.1</C>, <span key="2">方案引用的跑分数据每 15 分钟从已发布的榜单刷新。<C>based_on</C> 里的配方 id 跨设备唯一：与 Strix Halo 结果同名的其他设备结果加设备后缀，如 <C>qwen3-14b-bf16-llamacpp-w7900</C>。</span>],

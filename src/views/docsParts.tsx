@@ -309,7 +309,7 @@ export const DEVICE_ZH = DEVICE.replace(
   "# 把 verification_uri 和 user_code 给使用者，然后每 5 秒轮询一次：",
 ).replace(
   '# => 400 {"error": "authorization_pending"} until approved, then',
-  '# => 批准前返回 400 {"error": "authorization_pending"}，批准后返回',
+  '# => 授权前返回 400 {"error": "authorization_pending"}，授权后返回',
 );
 export const FOLLOW_UP_ZH = FOLLOW_UP.replace("Use a smaller quantization.", "换个小一点的量化。");
 export const VALIDATE_ZH = VALIDATE.replace("# task is the result of GetTask", "# task 是 GetTask 的返回结果").replace(

@@ -161,7 +161,7 @@ function reasons(lang: Lang): Item[] {
         },
         {
           title: "免费",
-          body: "注册 Radeon Arena 账号就能用。每个账号每分钟 30 条消息，不限会话数、每日次数和轮数。",
+          body: "注册 Radeon Arena 账户就能用。每个账户每分钟 30 条消息，不限会话数、每日次数和轮数。",
         },
       ]
     : [
@@ -215,7 +215,7 @@ function compare(lang: Lang): Row[] {
         { label: "界面", a2a: "你的 agent", helper: "Windows、Linux 桌面应用" },
         { label: "对话用的大模型", a2a: "你的 agent 自己的，哪家都行", helper: "Radeon Arena 在线模型，可换成你自己的" },
         { label: "谁执行命令", a2a: "你的 agent", helper: "部署助手：命令先给你看，你确认后执行" },
-        { label: "账号", a2a: "需要登录 Radeon Arena", helper: "需要登录 Radeon Arena" },
+        { label: "账户", a2a: "需要登录 Radeon Arena", helper: "需要登录 Radeon Arena" },
       ]
     : [
         { label: "Best for", a2a: "People already working with an agent", helper: "People who want an app that works once installed" },
@@ -231,7 +231,7 @@ function notes(lang: Lang): Item[] {
     ? [
         { title: "名称", body: "Agent Card 和 API 文档里叫 AMD GPU Support Agent（AMD GPU 支持助手），是同一个服务。" },
         { title: "协议", body: "A2A 1.0，基于 HTTPS 的 JSON-RPC 2.0。请求和回复都是结构化 JSON，各有一份 JSON Schema。不支持流式输出和推送通知，用 GetTask 轮询。" },
-        { title: "登录", body: <>免费账号，须有已验证的邮箱。令牌可以通过邮箱验证码、设备授权（使用者打开链接批准）或 OAuth 2.0（授权码加 PKCE）取得，步骤见 <AuthDocs lang={lang} />。</> },
+        { title: "登录", body: <>免费账户，须有已验证的邮箱。令牌可以通过邮箱验证码、设备授权（使用者打开链接授权）或 OAuth 2.0（授权码加 PKCE）取得，步骤见 <AuthDocs lang={lang} />。</> },
         { title: "语言", body: "回复可选中文或英文。" },
         { title: "截图", body: "消息可以附截图（PNG、JPEG、WebP、GIF），最多 4 张，每张不超过 5 MB。" },
         { title: "数据", body: "对话保留 24 小时（自最后一次活动起），之后账户下只留时间、结果、所用配方和软硬件版本型号。请不要发送机密或个人信息。详见隐私政策。" },

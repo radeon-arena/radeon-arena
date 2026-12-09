@@ -25,7 +25,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">会话、设备与部署记录</h2>
           <p className="mt-2 text-zinc-400">
-            网页会话令牌和设备令牌只存哈希，网页会话使用 Secure、HttpOnly Cookie。每次部署、问答或排障，账户下只留时间、结果、所用配方和软硬件版本型号。在账户页可导出数据、吊销设备、删除账户（同时删除这些记录）。
+            网页会话令牌和设备令牌只存哈希，网页会话使用 Secure、HttpOnly Cookie。每次部署、问答或排障，账户下只留时间、结果、所用配方和软硬件版本型号。在账户页可导出数据、撤销设备、删除账户（同时删除这些记录）。
           </p>
         </section>
         <section>
@@ -61,7 +61,7 @@ export default function PrivacyPageZh() {
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">保留期限与变更</h2>
           <p className="mt-2 text-zinc-400">
-            网页会话 30 天无活动过期，设备授权和 OAuth 登录的凭据 90 天未用失效；所有登录设备都可在账户页吊销。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
+            网页会话 30 天无活动过期，设备授权和 OAuth 登录的凭据 90 天未用失效；所有登录设备都可在账户页撤销。收集方式有重大变化时更新本页。联系：admin@radeon-arena.com。
           </p>
         </section>
       </div>
