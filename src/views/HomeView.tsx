@@ -16,7 +16,7 @@ function ways(lang: Lang): Way[] {
           ask: "哪个模型在我的显卡上跑得快？",
           name: "榜单",
           href: lp(lang, "/strix/leaderboard"),
-          body: "Strix Halo、Radeon AI PRO R9700、Radeon PRO W7900 上的实测推理速度。按品牌、模型、推理框架筛选，筛选结果写在网址里，复制就能分享。",
+          body: "Strix Halo、Radeon AI PRO R9700、Radeon PRO W7900 上的实测推理速度，目前收录的是大语言模型。按品牌、模型、推理框架筛选，筛选结果写在网址里，复制就能分享。",
           go: "打开榜单",
         },
         {
@@ -37,7 +37,7 @@ function ways(lang: Lang): Way[] {
           ask: "让我的 agent 自己去问。",
           name: "Radeon Arena A2A",
           href: lp(lang, API.a2a),
-          body: "装环境、部署模型、排查报错、检查配置、调性能，你的 agent 带上本机的软硬件信息来问，拿回针对这台机器的回答、修法和方案。免费，用 GitHub 或邮箱验证码登录。",
+          body: "装环境、部署模型、排查报错、检查配置、调性能，你的 agent 带上本机的软硬件信息来问，拿回针对这台机器的回答、修法和方案。回答附出处，依据本站实测、AMD 官方资料和各项目文档、第三方跑分和社区报告。免费，用 GitHub 或邮箱验证码登录。",
           go: "了解 Radeon Arena A2A",
         },
       ]
@@ -46,7 +46,7 @@ function ways(lang: Lang): Way[] {
           ask: "Which model runs fast on my GPU?",
           name: "Leaderboard",
           href: lp(lang, "/strix/leaderboard"),
-          body: "Measured inference speed on Strix Halo, Radeon AI PRO R9700 and Radeon PRO W7900. Filter by brand, model and framework; the filter is kept in the address, so a view can be shared by copying it.",
+          body: "Measured inference speed on Strix Halo, Radeon AI PRO R9700 and Radeon PRO W7900; the board holds large language models today. Filter by brand, model and framework; the filter is kept in the address, so a view can be shared by copying it.",
           go: "Open the leaderboard",
         },
         {
@@ -67,7 +67,7 @@ function ways(lang: Lang): Way[] {
           ask: "My agent should ask for itself.",
           name: "Radeon Arena A2A",
           href: lp(lang, API.a2a),
-          body: "Drivers and ROCm, deploying models, tracking down errors, checking a configuration, tuning speed: your agent sends the machine's hardware and software details and gets back answers, fixes and plans written for that machine. Free; sign in with GitHub or an email code.",
+          body: "Drivers and ROCm, deploying models, tracking down errors, checking a configuration, tuning speed: your agent sends the machine's hardware and software details and gets back answers, fixes and plans written for that machine. Answers cite their sources: this site's measurements, official AMD and project documentation, third-party benchmarks and community reports. Free; sign in with GitHub or an email code.",
           go: "About Radeon Arena A2A",
         },
       ];
@@ -83,13 +83,13 @@ export function HomeView({ lang }: { lang: Lang }) {
       <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
         <div className="max-w-2xl">
           <h1 className="text-5xl font-bold leading-[1.05] tracking-tight text-zinc-50 sm:text-6xl">
-            {t(lang, "Run local LLMs on AMD Radeon", "在 AMD Radeon 上跑本地大模型")}
+            {t(lang, "Run AI locally on AMD Radeon", "在 AMD Radeon 上跑本地 AI")}
           </h1>
           <p className="mt-6 text-xl leading-8 text-zinc-300">
             {t(
               lang,
-              "Measured speeds for the models we test, the recipe behind each number, a desktop app that installs a model for you, and an assistant your agent can call.",
-              "我们测过的模型的实测速度，每个数字背后的部署配方，替你把模型装好的桌面程序，还有给你的 agent 调用的助手。",
+              "Radeon Arena's own measurements, official AMD documentation and what the communities have found, in one place. Check the leaderboard, follow a recipe, let the helper set a model up for you, or have your agent ask.",
+              "Radeon Arena 的实测数据、AMD 官方资料和各社区的经验，汇在一处。查榜单，照配方部署，让部署助手替你把模型装好，或者让你的 agent 直接来问。",
             )}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -125,32 +125,55 @@ export function HomeView({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* How the numbers are produced */}
-      <section aria-labelledby="home-how" className="mt-24 grid gap-x-10 gap-y-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-        <div>
-          <h2 id="home-how" className={h2}>
-            {t(lang, "Where the numbers come from", "数字是怎么来的")}
-          </h2>
-          <p className="mt-3 text-base leading-7 text-zinc-400">
-            {t(
-              lang,
-              "Every number on the leaderboard was measured on real Radeon hardware with AMD ROCm, using pinned engine images and recipes from radeonrun. The site only collects and shows the results.",
-              "榜单上的每个数字都是在真实的 Radeon 硬件上用 AMD ROCm 实测的，引擎镜像和配方来自 radeonrun 并固定版本。网站本身只收集和展示结果。",
-            )}
-          </p>
+      {/* Where the information on the site comes from */}
+      <section aria-labelledby="home-how" className="mt-24">
+        <h2 id="home-how" className={h2}>
+          {t(lang, "Where the information comes from", "信息从哪里来")}
+        </h2>
+        <div className="mt-6 grid gap-x-10 gap-y-8 border-t border-ink-700 pt-7 md:grid-cols-3">
+          <div>
+            <h3 className="text-base font-semibold text-zinc-50">{t(lang, "Radeon Arena measurements", "Radeon Arena 实测")}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-zinc-400">
+              {t(
+                lang,
+                "Every number on the leaderboard was measured on real Radeon hardware with AMD ROCm, using pinned engine images and recipes from radeonrun, so it can be reproduced.",
+                "榜单上的每个数字都是在真实的 Radeon 硬件上用 AMD ROCm 实测的，引擎镜像和配方来自 radeonrun 并固定版本，可以照着复现。",
+              )}
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-zinc-50">{t(lang, "Official AMD material", "AMD 官方资料")}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-zinc-400">
+              {t(
+                lang,
+                "The assistant's knowledge base takes in official AMD documentation and the documentation of each project every day.",
+                "助手的知识库每天收录 AMD 官方资料和各项目的文档。",
+              )}
+            </p>
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-zinc-50">{t(lang, "Communities", "各个社区")}</h3>
+            <p className="mt-1.5 text-sm leading-6 text-zinc-400">
+              {t(
+                lang,
+                "Third-party benchmarks and community reports are in the knowledge base too. Newly released models are scanned daily, and for what it does not hold, the assistant searches GitHub, Hugging Face and recent community threads.",
+                "第三方跑分和社区报告也在知识库里。每天扫描新发布的模型；知识库里没有的，助手去查 GitHub、Hugging Face 和社区近期的讨论。",
+              )}
+            </p>
+          </div>
         </div>
-        <dl className="grid content-start gap-x-8 gap-y-5 sm:grid-cols-2">
-          {Object.values(PROJECTS).map((p) => (
-            <div key={p.name}>
-              <dt>
-                <a href={p.url} className={link}>
-                  {p.name}
-                </a>
-              </dt>
-              <dd className="mt-1 text-sm leading-6 text-zinc-400">{t(lang, p.blurb, p.blurbZh)}</dd>
-            </div>
+        <p className="mt-8 text-sm leading-6 text-zinc-500">
+          {t(lang, "Built on", "基于")}{" "}
+          {Object.values(PROJECTS).map((p, i) => (
+            <span key={p.name}>
+              {i > 0 && t(lang, ", ", "、")}
+              <a href={p.url} className={link}>
+                {p.name}
+              </a>
+            </span>
           ))}
-        </dl>
+          {t(lang, ".", "。")}
+        </p>
       </section>
 
       {/* Latest posts from the site's own blog */}

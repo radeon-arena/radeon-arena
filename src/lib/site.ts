@@ -2,8 +2,8 @@
 // All external links point to real, public, working resources.
 export const SITE = {
   name: "Radeon Arena",
-  tagline: "LLM benchmarks and developer support for AMD Radeon",
-  taglineZh: "AMD Radeon 大模型性能榜单与开发者支持",
+  tagline: "Local AI on AMD Radeon: benchmarks, deployment and developer support",
+  taglineZh: "AMD Radeon 本地 AI：性能榜单、部署与开发者支持",
   github: "https://github.com/radeon-arena/radeon-arena",
   blog: "https://rocm.blogs.amd.com/",
   twitter: "https://x.com/amdradeon",

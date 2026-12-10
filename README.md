@@ -107,7 +107,9 @@ src/
 
 - **Hero**: what the site is for, next to `HomeNewModels`, a live panel with one tab per device. It lists the five most recently released models on the board (release date from `RELEASED` in `src/lib/modelBrand.ts`) with their best single-request `tg128` speed; a row opens the leaderboard filtered to that model.
 - **Where to start**: the four things on the site (leaderboard, recipes, Radeon Deploy Helper, Radeon Arena A2A), each introduced by what the visitor wants to do. Keep the wording in step with the pages it links to and do not describe anything that is not live.
-- **Where the numbers come from**: the projects in `PROJECTS` (`src/lib/site.ts`).
+- **Where the information comes from**: Radeon Arena measurements, official AMD material and the communities (same facts as the A2A page), then the projects in `PROJECTS` (`src/lib/site.ts`).
+
+The site is about running AI on Radeon in general, not only LLMs, and its information is not only our own measurements: keep the hero, the page title and the description that broad. Name a model type on the page only once the site has it.
 - **From the blog**: the three newest posts from `allPosts()`.
 
 ## Brand / model / framework navigator
