@@ -11,15 +11,15 @@ import { FRAMEWORKS, FrameworkTable } from "@/views/Frameworks";
 // The packages come from the GitHub Release built by CI and are uploaded next to
 // the static site under /downloads/. Update these values together with the files.
 export const HELPER_INSTALLER = {
-  version: "0.3.0",
-  file: "RadeonLocalHelper-Setup-0.3.0.exe",
+  version: "0.3.1",
+  file: "RadeonLocalHelper-Setup-0.3.1.exe",
   sizeMB: "4.5",
-  sha256: "0a32c26ccf1113ddddb335d2298f023184e82c719dfa4374284ca8dbe9158ead",
+  sha256: "cfdfb43c054b020ffdb17daa0f88941d2d507c6a766e15e637dba3e9731358a3",
 };
 export const HELPER_LINUX = {
-  file: "RadeonLocalHelper-0.3.0-linux-x86_64.tar.gz",
-  sizeMB: "5.2",
-  sha256: "53fc80f8719316b18b96b28859d0ad3bf915c2f5a8c0f0b1c31189e46684a40c",
+  file: "RadeonLocalHelper-0.3.1-linux-x86_64.tar.gz",
+  sizeMB: "5.3",
+  sha256: "e42755cbd529b75c4a96278a91907e482dcd00304738486f1087b1642ea4b964",
 };
 
 export function localHelperMetadata(lang: Lang): Metadata {
@@ -39,7 +39,7 @@ export function localHelperMetadata(lang: Lang): Metadata {
 
 type Item = { title: string; body: string };
 
-// Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01) and
+// Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01; steps follow 0.3.1, 12-10) and
 // radeon_mcp/a2a/bench_sync.py (speed figures are Radeon Arena runs on the same GPU model, or
 // estimates from memory bandwidth; nothing is measured on the user's PC before deployment).
 function features(lang: Lang): Item[] {
@@ -86,13 +86,13 @@ function steps(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         { title: "下载并安装", body: "Windows：运行安装包，先选语言，同意使用条款，再选安装位置。Linux：解压后运行 ./install.sh。都按当前用户安装，不需要管理员权限。" },
-        { title: "登录 Radeon Arena", body: "在程序弹出的窗口里用 GitHub 或邮箱验证码登录，不用另开浏览器。" },
-        { title: "在 Assistant 里说出需求", body: "比如“想在这台电脑上跑一个写代码的模型”，然后按推荐一步步选。" },
+        { title: "在首页点“一键部署”", body: "程序不登录也能打开。第一次点“一键部署”时弹出登录框，用 GitHub 或邮箱验证码登录 Radeon Arena，不用另开浏览器。" },
+        { title: "选模型，再选框架", body: "按推荐一步步选，也可以在 Assistant 里直接说需求，比如“想在这台电脑上跑一个写代码的模型”。装好后出了问题，点首页的“故障排查”。" },
       ]
     : [
         { title: "Download and install", body: "Windows: run the installer, choose a language, accept the terms of use and pick where to install. Linux: unpack the archive and run ./install.sh. Both install for the current user, without administrator rights." },
-        { title: "Sign in to Radeon Arena", body: "Sign in with GitHub or an email code in a window the app opens; no separate browser needed." },
-        { title: "Tell the Assistant what you want", body: "For example, “I want to run a coding model on this PC”, then follow the recommendations." },
+        { title: "Click One-click deploy on Home", body: "The app opens without signing in. The first time you click One-click deploy, a sign-in box appears: sign in to Radeon Arena with GitHub or an email code, no separate browser needed." },
+        { title: "Pick a model, then a framework", body: "Follow the recommendations step by step, or tell the Assistant what you want, for example “I want to run a coding model on this PC”. If something breaks later, click Troubleshoot on Home." },
       ];
 }
 

@@ -10,7 +10,7 @@ import { FrameworkTable } from "@/views/Frameworks";
 // Field-level reference stays on /docs. The app built on the same agent is /local-helper.
 // Facts behind this copy: the Agent Card, /docs, the agent's scope and evidence rules
 // (radeon_mcp/a2a/llm.py: check_scope, analyze_issue, answer_question) and
-// radeon-local-helper v0.3.0 for rlh.
+// radeon-local-helper v0.3.1 for rlh.
 
 export function a2aMetadata(lang: Lang): Metadata {
   const title = "Radeon Arena A2A";
