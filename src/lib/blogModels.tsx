@@ -1605,13 +1605,13 @@ export const MODEL_POSTS: BlogPost[] = [
     slug: "model-qwen4-35b-a3b",
     title: "Qwen4-35B-A3B on Radeon: 187.4 tok/s with Radiance on two R9700s; llama.cpp runs on all three devices",
     date: "2026-12-10",
-    readingMinutes: 12,
+    readingMinutes: 15,
     tags: ["Model", "Qwen4-35B-A3B", "R9700", "Strix Halo", "W7900", "Radiance", "SGLang", "Strata", "llama.cpp", "vLLM"],
     excerpt: "On two R9700s, Radiance with IQ8R delivered 187.4 tok/s for one request; llama.cpp with UD-Q4_K_M on the same two cards delivered 52.4. llama.cpp runs on Strix Halo, W7900 and R9700.",
     content: (
       <>
-      <Lead>{"On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700; only llama.cpp ran it then, having merged Qwen4 support the day before. Readers later suggested Radiance, and we added it on two R9700s, followed by the community SGLang RDNA4 build. We later added one-card and four-card runs, following two readers' setups on Reddit."}</Lead>
-      <P>{"For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the SGLang RDNA4 build with the official FP8 weights delivered 64.0 and 365; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. Four cards with Radiance delivered 198.7 and 1,153. On a single R9700, Radiance with 4-bit IQ4R-V4 delivered 108.4 and 709, and llama.cpp with UD-Q4_K_M 57.0 and 209. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo."}</P>
+      <Lead>{"On release day we tried llama.cpp, vLLM, SGLang and Strata with Qwen4-35B-A3B on Strix Halo, W7900 and R9700; only llama.cpp ran it then, having merged Qwen4 support the day before. Readers later suggested Radiance, and we added it on two R9700s, followed by the community SGLang RDNA4 build. We later added one-card and four-card runs, following two readers' setups on Reddit. Later still, Radiance, Strata and vLLM came to run on Strix Halo and W7900, and we added those two devices as well."}</Lead>
+      <P>{"For one request, two R9700s with Radiance and IQ8R delivered 187.4 tok/s and 945 in total at 32; the SGLang RDNA4 build with the official FP8 weights delivered 64.0 and 365; the same two cards with llama.cpp and UD-Q4_K_M delivered 52.4 and 178. Four cards with Radiance delivered 198.7 and 1,153. On a single R9700, Radiance with 4-bit IQ4R-V4 delivered 108.4 and 709, and llama.cpp with UD-Q4_K_M 57.0 and 209. llama.cpp delivered 53.8 tok/s on one W7900 and 35.2 on Strix Halo; Radiance with IQ4R-V4 delivered 98.6 and 45.5 on those two devices."}</P>
       <H2>{"Radiance on two R9700s"}</H2>
       <P>{"Radiance is an open-source inference server for AMD GPUs only, written in C++ and HIP. We used its official Docker image and the author's Qwen4 IQ8R pack: 8-bit weights with a DFlash2 draft model inside, tensor parallel across two cards, int8 KV cache."}</P>
       <P>{"With speculative decoding off, one request delivered 187.4 tok/s and 32 requests 945 tok/s in total."}</P>
@@ -1638,13 +1638,26 @@ export const MODEL_POSTS: BlogPost[] = [
       <P>{"Then the four real tasks above. With the draft layer off, one request delivered 81.2 tok/s with UD-Q4_K_XL and 83.7 with Ultra; with the MTP draft layer on, 140.1 and 134.8. In total at 32 requests, UD-Q4_K_XL delivered 154 with it off and 160 with it on, Ultra 82 and 123. UD-Q4_K_XL does not use the draft layer while it serves several requests at once, so under load on and off are about the same."}</P>
       <P>{"On the same card with the same real tasks, llama.cpp delivered 62.8 without and 94.8 with its MTP draft head. Radiance's 115.2 and 239.3 were measured on our other test machine."}</P>
       <P>{"Two things to note. With the draft layer off, the engine still makes a few guesses that do not need the draft layer for UD-Q4_K_XL, so that run is not entirely free of speculation. And Strata builds the draft layer for UD-Q4_K_XL only when it downloads the model itself: with MODEL_PATH pointing at existing files and DRAFTING=mtp, it starts with Drafting: off and runs at the same speed as without."}</P>
+      <H2>{"W7900 and Strix Halo: Radiance is fastest, and Strata and vLLM now run too"}</H2>
+      <P>{"On day one only llama.cpp ran on these two devices. Newer Radiance and Strata releases and the vLLM nightly image have since added Qwen4 support, and we ran each with the leaderboard benchmark, speculative decoding off."}</P>
+      <P>{"On one W7900, Radiance with IQ4R-V4 delivered 98.6 tok/s for one request and 520 in total at 32; Strata with UD-Q4_K_XL 60.7 and 95; llama.cpp with UD-Q4_K_M 53.8 and 211; vLLM with the official FP8 weights 17.6 and 67. On two W7900s, Radiance with 8-bit IQ8R delivered 36.1 and 439, and vLLM 20.8 and 191. For one request, Radiance on one card with 4-bit weights is much faster than on two cards with 8-bit weights."}</P>
+      <P>{"On Strix Halo, Radiance with IQ4R-V4 delivered 45.5 and 218, llama.cpp with UD-Q4_K_M 35.2 and 129, Strata with UD-Q4_K_XL 35.8 and 56, and vLLM 14.8 and 78."}</P>
+      <P>{"Three things to note. On Strix Halo, Radiance needs the environment variable RADIANCE_HC_WRITE_READ=0 at startup or loading fails; the one-card W7900 run sets it too, and the radeonrun launch settings already include it. Strata serves at most 4 requests at once, so its total stops growing after 4 concurrent requests. vLLM ran with default settings, untuned; the VRAM of one W7900 only lets it serve about a dozen requests at once, so its total does not rise with more."}</P>
+      <H2>{"Speculative decoding on W7900 and Strix Halo: much faster for one request, not always under load"}</H2>
+      <P>{"Then the four real tasks above, with drafting off and on. On W7900, Radiance cannot load DFlash2 with its default settings: the KV cache has to change from int8 to bf16, and the limit on requests served at once from 32 to 16. We used 3 draft tokens. The W7900 runs below, off and on, all use these settings."}</P>
+      <P>{"One W7900 with IQ4R-V4: one request rose from 106.2 tok/s to 192.7, and the total at 4 from 287 to 341; at 16 it fell from 654 to 500, and at 32 it was 658 against 524. 55% of the draft tokens were accepted. The limit of 16 has another cost: with drafting off and the default settings, the total at 32 is 831."}</P>
+      <P>{"Two W7900s with IQ8R: one request rose from 37.3 to 73.5, the total at 16 from 357 to 563 and at 32 from 359 to 552, faster at every level. With drafting off and the default settings, though, the total at 32 is 633, above the run with drafting on."}</P>
+      <P>{"On Strix Halo, DFlash2 loads with the engine default. One request rose from 49.7 to 123.2 and the total at 4 from 128 to 155; at 16 it fell from 274 to 243, and at 32 from 354 to 309. Only 33% of the draft tokens were accepted; code ran at 159.2 tok/s for one request, the essay at just 70.0."}</P>
+      <P>{"Strata with UD-Q4_K_XL and the MTP draft layer on: one request rose from 68.1 to 117.8 on one W7900 and from 46.7 to 73.1 on Strix Halo. The total at 32 is about the same on and off: 122 and 124 on W7900, and 89 for both runs on Strix Halo. As on R9700, Strata builds the draft layer only when it downloads the model itself."}</P>
+      <P>{"With the same tasks, llama.cpp with its MTP draft head: on one W7900, one request rose from 61.2 to 94.8 and the total at 32 fell from 387 to 285; on Strix Halo, one request rose from 41.4 to 58.1 and the total at 32 fell from 239 to 190."}</P>
+      <P>{"For one or two users, speculative decoding is worth turning on in all three engines. To serve 16 or more requests at once, Radiance and llama.cpp on one W7900 or Strix Halo are faster with it off, and for Strata it makes no difference. These runs measured speed, not answer quality."}</P>
       <H2>{"The SGLang RDNA4 build on two R9700s"}</H2>
       <P>{"The official SGLang images do not support the R9700. The community project mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference adds a set of RDNA4 patches to SGLang and ships launch settings for Qwen4. We built the image from its Dockerfile and loaded Qwen's official FP8 weights, tensor parallel across two cards, speculative decoding off."}</P>
       <P>{"One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. Also on two cards, that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The SGLang run and the other two were on different test machines, so treat this comparison as approximate. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp."}</P>
       <P>{"Its launch script writes the GPU selection into both environment variables that control visible GPUs, so it reports no device when the cards do not start at 0. The radeonrun recipe handles this."}</P>
       <H2>{"The other engines on day one"}</H2>
-      <P>{"Strata: the latest release on day one did not support Qwen4. Later releases do; the results on one R9700 are in the section \"One R9700 with Strata\" above, and the Strix Halo and W7900 results are on the leaderboard."}</P>
-      <P>{"vLLM: the official ROCm image loads the FP8 weights on Strix Halo, then fails after compilation with device kernel image is invalid; some kernels in the image have no gfx1151 build. The image notes only cover Instinct MI350X/MI355X, so we did not try W7900 or R9700."}</P>
+      <P>{"Strata: the latest release on day one did not support Qwen4. Later releases do; the results on one R9700 are in the section \"One R9700 with Strata\" above, and the Strix Halo and W7900 results are in the two sections above."}</P>
+      <P>{"vLLM: the official ROCm image loads the FP8 weights on Strix Halo, then fails after compilation with device kernel image is invalid; some kernels in the image have no gfx1151 build. The image notes only cover Instinct MI350X/MI355X, so we did not try W7900 or R9700 on day one. The later nightly image runs on both Strix Halo and W7900, with the results above; R9700 has not been tried yet."}</P>
       <P>{"SGLang: the official AMD image is for MI350X/MI355X only; the R9700 results come from the community build above."}</P>
       <H2>{"llama.cpp: 8-bit costs little, and one card is enough for 4-bit"}</H2>
       <P>{"On Strix Halo, Q8_0 delivered 33.0 tok/s for one request and UD-Q4_K_M 35.2; at 32 requests the totals were 118 and 129 tok/s. Only about 3B parameters are active per token, so bit width barely moves speed. These runs did not test answer quality."}</P>
@@ -1703,6 +1716,7 @@ export const MODEL_POSTS: BlogPost[] = [
         <li>{"The Radiance and SGLang RDNA4 launch settings are both in radeonrun recipes; the steps below reproduce the Radiance run."}</li>
         <li>{"The real-task speculative decoding script, model checksums and results are in radeonrun under speculative/qwen4-35b-a3b-r9700."}</li>
         <li>{"The four-card runs and the one-card llama.cpp pair with real tasks are also on the leaderboard under tg512. Its figure at concurrency 1 is the total output of the four tasks over the total time, lower than the per-task median quoted here."}</li>
+        <li>{"The real-task results for W7900 and Strix Halo are under tg512 on the leaderboard as well."}</li>
         <li>{"Multi-card setups need every card visible: set HIP_VISIBLE_DEVICES to 0,1 or 0,1,2,3 to match the card count."}</li>
         <li>{"If you get a permission error on /dev/kfd, add your user to the render and video groups and log in again."}</li>
       </UL>
@@ -5288,13 +5302,13 @@ export const MODEL_POSTS_ZH: BlogPost[] = [
     slug: "model-qwen4-35b-a3b",
     title: "Qwen4-35B-A3B 在 Radeon 上：两张 R9700 用 Radiance 单请求 187.4 tok/s，llama.cpp 三种设备都能跑",
     date: "2026-12-10",
-    readingMinutes: 8,
+    readingMinutes: 10,
     tags: ["模型", "Qwen4-35B-A3B", "R9700", "Strix Halo", "W7900", "Radiance", "SGLang", "Strata", "llama.cpp", "vLLM"],
     excerpt: "两张 R9700 上 Radiance 跑 IQ8R 单请求 187.4 tok/s，同样两张卡 llama.cpp 跑 UD-Q4_K_M 是 52.4。llama.cpp 在 Strix Halo、W7900、R9700 上都能跑。",
     content: (
       <>
-      <Lead>{"Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata，当时能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。之后有读者推荐 Radiance，我们在两张 R9700 上补测了它，又补测了社区维护的 SGLang RDNA4 版。后来又照 Reddit 上两位读者的用法，补测了一张卡和四张卡。"}</Lead>
-      <P>{"单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；SGLang RDNA4 版跑官方 FP8 权重是 64.0 和 365；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。四张卡时 Radiance 是 198.7 和 1,153。只用一张 R9700 时，Radiance 跑 4 位的 IQ4R-V4 是 108.4 和 709，llama.cpp 跑 UD-Q4_K_M 是 57.0 和 209。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2。"}</P>
+      <Lead>{"Qwen4-35B-A3B 发布当天，我们在 Strix Halo、W7900 和 R9700 上试了 llama.cpp、vLLM、SGLang 和 Strata，当时能跑的只有 llama.cpp，它前一天刚合入 Qwen4 支持。之后有读者推荐 Radiance，我们在两张 R9700 上补测了它，又补测了社区维护的 SGLang RDNA4 版。后来又照 Reddit 上两位读者的用法，补测了一张卡和四张卡。再往后，Radiance、Strata 和 vLLM 在 Strix Halo 和 W7900 上也能跑了，我们把这两种设备也补上了。"}</Lead>
+      <P>{"单请求时，两张 R9700 用 Radiance 跑 IQ8R 是 187.4 tok/s，32 并发合计 945；SGLang RDNA4 版跑官方 FP8 权重是 64.0 和 365；同样两张卡用 llama.cpp 跑 UD-Q4_K_M 是 52.4 和 178。四张卡时 Radiance 是 198.7 和 1,153。只用一张 R9700 时，Radiance 跑 4 位的 IQ4R-V4 是 108.4 和 709，llama.cpp 跑 UD-Q4_K_M 是 57.0 和 209。llama.cpp 在一张 W7900 上单请求 53.8 tok/s，Strix Halo 上 35.2；Radiance 跑 IQ4R-V4 在这两种设备上是 98.6 和 45.5。"}</P>
       <H2>{"Radiance：两张 R9700"}</H2>
       <P>{"Radiance 是只面向 AMD 显卡的开源推理服务，用 C++ 和 HIP 写成。我们用它的官方 Docker 镜像和作者发布的 Qwen4 IQ8R 权重包：8 位权重，包里带一个 DFlash2 草稿模型；两张卡张量并行，KV 缓存用 int8。"}</P>
       <P>{"关闭投机解码时，单请求 187.4 tok/s，32 并发合计 945 tok/s。"}</P>
@@ -5321,13 +5335,26 @@ export const MODEL_POSTS_ZH: BlogPost[] = [
       <P>{"再用上面四个真实任务测。关闭草稿层时，UD-Q4_K_XL 单请求 81.2 tok/s，Ultra 是 83.7；打开 MTP 草稿层后是 140.1 和 134.8。32 并发合计，UD-Q4_K_XL 关和开是 154 和 160，Ultra 是 82 和 123。UD-Q4_K_XL 同时处理多个请求时不用草稿层，所以并发下开不开差不多。"}</P>
       <P>{"同一张卡、同样的真实任务，llama.cpp 关和开 MTP 草稿头是 62.8 和 94.8。Radiance 的 115.2 和 239.3 是在另一台测试机上测的。"}</P>
       <P>{"有两点要注意。UD-Q4_K_XL 关闭草稿层后，引擎仍会做少量不靠草稿层的猜测，这一组不算完全没有投机。另外，UD-Q4_K_XL 的草稿层要让 Strata 自己下载模型才会建：用 MODEL_PATH 指向已有的文件再设 DRAFTING=mtp，启动后显示 Drafting: off，速度和不开一样。"}</P>
+      <H2>{"W7900 和 Strix Halo：Radiance 最快，Strata 和 vLLM 也能跑了"}</H2>
+      <P>{"首日在这两种设备上只有 llama.cpp 能跑。后来 Radiance 和 Strata 的新版本、vLLM 的每日构建镜像都支持了 Qwen4，我们用榜单测法各测了一遍，都不开投机解码。"}</P>
+      <P>{"一张 W7900 上，Radiance 跑 IQ4R-V4 单请求 98.6 tok/s，32 并发合计 520；Strata 跑 UD-Q4_K_XL 是 60.7 和 95；llama.cpp 跑 UD-Q4_K_M 是 53.8 和 211；vLLM 跑官方 FP8 权重是 17.6 和 67。两张 W7900 上，Radiance 跑 8 位的 IQ8R 是 36.1 和 439，vLLM 是 20.8 和 191。Radiance 用一张卡跑 4 位权重，单请求比两张卡跑 8 位权重快得多。"}</P>
+      <P>{"Strix Halo 上，Radiance 跑 IQ4R-V4 是 45.5 和 218，llama.cpp 跑 UD-Q4_K_M 是 35.2 和 129，Strata 跑 UD-Q4_K_XL 是 35.8 和 56，vLLM 是 14.8 和 78。"}</P>
+      <P>{"有三点要注意。Radiance 在 Strix Halo 上启动时要设环境变量 RADIANCE_HC_WRITE_READ=0，否则加载会失败；一张 W7900 的那组也设了这个变量，radeonrun 的启动配置里已经写好。Strata 一次最多同时处理 4 个请求，合计到 4 并发后就不再涨。vLLM 用的是默认参数，没有调优；一张 W7900 的显存只够它同时处理十来个请求，所以并发再高合计也上不去。"}</P>
+      <H2>{"W7900 和 Strix Halo 开投机解码：单请求快得多，并发高了不一定"}</H2>
+      <P>{"再用上面四个真实任务测关和开。W7900 上 Radiance 的 DFlash2 按默认设置加载不了：要把 KV 缓存从 int8 改成 bf16，同时处理的请求数上限从 32 降到 16。草稿用 3 个。下面 W7900 的关和开都按这个设置测。"}</P>
+      <P>{"一张 W7900 跑 IQ4R-V4：单请求从 106.2 tok/s 提到 192.7，4 并发合计从 287 提到 341；16 并发却从 654 降到 500，32 并发是 658 和 524。草稿有 55% 被采纳。上限降到 16 还有一个代价：不开投机、按默认设置时，32 并发合计是 831。"}</P>
+      <P>{"两张 W7900 跑 IQ8R：单请求从 37.3 提到 73.5，16 并发合计从 357 提到 563，32 并发从 359 提到 552，各档都更快。不过不开投机、按默认设置时，32 并发合计是 633，比打开后还高。"}</P>
+      <P>{"Strix Halo 上 DFlash2 用引擎默认设置就能加载。单请求从 49.7 提到 123.2，4 并发合计从 128 提到 155；16 并发从 274 降到 243，32 并发从 354 降到 309。草稿只有 33% 被采纳，写代码单请求 159.2 tok/s，写文章只有 70.0。"}</P>
+      <P>{"Strata 跑 UD-Q4_K_XL 开 MTP 草稿层：一张 W7900 单请求从 68.1 提到 117.8，Strix Halo 从 46.7 提到 73.1。32 并发合计开不开差不多，W7900 是 122 和 124，Strix Halo 两组都是 89。和 R9700 上一样，草稿层要让 Strata 自己下载模型才会建。"}</P>
+      <P>{"同样的任务下 llama.cpp 加 MTP 草稿头：一张 W7900 单请求从 61.2 提到 94.8，32 并发合计从 387 降到 285；Strix Halo 单请求从 41.4 提到 58.1，32 并发合计从 239 降到 190。"}</P>
+      <P>{"只有一两个人用，三个引擎都值得打开投机解码。要同时服务 16 个以上请求，一张 W7900 或 Strix Halo 上的 Radiance 和 llama.cpp 不开更快，Strata 开不开都一样。这些测试只测速度，没有测回答质量。"}</P>
       <H2>{"SGLang RDNA4 版：两张 R9700"}</H2>
       <P>{"官方 SGLang 镜像不支持 R9700。社区项目 mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference 在 SGLang 上加了一批 RDNA4 补丁，并为 Qwen4 写好了启动参数。我们按它的 Dockerfile 构建镜像，加载 Qwen 官方 FP8 权重，两张卡张量并行，不开投机解码。"}</P>
       <P>{"单请求 64.0 tok/s，32 并发合计 365 tok/s。同样用两张卡，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。SGLang 这组和另外两组不在同一台测试机上，这个比较只能看个大概。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。"}</P>
       <P>{"它的启动脚本把选卡参数同时写进两个控制可见显卡的环境变量，卡号不是从 0 开始时会报找不到设备。radeonrun 的配方里已经处理了这个问题。"}</P>
       <H2>{"其他引擎首日的情况"}</H2>
-      <P>{"Strata：首日最新发布版还不支持 Qwen4。后来的版本已经支持，一张 R9700 上的结果见上面“一张 R9700：Strata”一节，Strix Halo 和 W7900 的结果在榜单里。"}</P>
-      <P>{"vLLM：官方 ROCm 镜像在 Strix Halo 上能加载 FP8 权重，启动编译后报 device kernel image is invalid，镜像里有的内核没有 gfx1151 版本。镜像说明只验证了 Instinct MI350X/MI355X，W7900 和 R9700 没有再试。"}</P>
+      <P>{"Strata：首日最新发布版还不支持 Qwen4。后来的版本已经支持，一张 R9700 上的结果见上面“一张 R9700：Strata”一节，Strix Halo 和 W7900 的结果见上面两节。"}</P>
+      <P>{"vLLM：官方 ROCm 镜像在 Strix Halo 上能加载 FP8 权重，启动编译后报 device kernel image is invalid，镜像里有的内核没有 gfx1151 版本。镜像说明只验证了 Instinct MI350X/MI355X，首日没有再试 W7900 和 R9700。后来的每日构建镜像在 Strix Halo 和 W7900 上都能跑，结果见上面；R9700 还没有试。"}</P>
       <P>{"SGLang：官方 AMD 镜像只提供 MI350X/MI355X 版本；R9700 上的结果来自上面的社区版。"}</P>
       <H2>{"llama.cpp：8 位几乎不慢，4 位一张卡就够"}</H2>
       <P>{"Strix Halo 上 Q8_0 单请求 33.0 tok/s，UD-Q4_K_M 是 35.2；32 并发合计分别为 118 和 129 tok/s。每个 token 只激活约 3B 参数，量化位宽对速度影响不大。这次没有测回答质量。"}</P>
@@ -5386,6 +5413,7 @@ export const MODEL_POSTS_ZH: BlogPost[] = [
         <li>{"Radiance 和 SGLang RDNA4 版的启动配置都在 radeonrun 的配方里；下面的步骤复现的是 Radiance 那组。"}</li>
         <li>{"真实任务的投机解码测试脚本、模型校验值和结果在 radeonrun 的 speculative/qwen4-35b-a3b-r9700 目录。"}</li>
         <li>{"四张卡各组和单卡 llama.cpp 的真实任务结果也在榜单的 tg512 视图里。榜单并发 1 的数字是四个任务的总输出除以总用时，比正文里按任务取中位数的单请求数字低。"}</li>
+        <li>{"W7900 和 Strix Halo 的真实任务结果同样在榜单的 tg512 视图里。"}</li>
         <li>{"多卡配置要让容器看到所有卡：命令里的 HIP_VISIBLE_DEVICES 写成 0,1 或 0,1,2,3，和卡数一致。"}</li>
         <li>{"权重下载慢，先设置 HF_ENDPOINT=https://hf-mirror.com；提示没有权限访问 /dev/kfd，把当前用户加进 render 和 video 组后重新登录。"}</li>
       </UL>
