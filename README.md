@@ -128,6 +128,8 @@ When a new model enters the bundle, register it in `src/lib/modelBrand.ts`, othe
 
 Then open the three device pages of both tabs in a local build and check that no "Unlisted" card appears.
 
+The recipes page also has a sort order (`SORTS` in `RecipesView.tsx`), kept in `?sort=`: `overall` (default, left out of the address: newest models first, then fastest single request within a model), `single` (speed at concurrency 1), `peak` (the best measured point shown on the card), `released` (model release date) and `updated` (`generated_at` of the result file). Models without a release date sort last.
+
 ## Languages
 
 - Client components read the language with `useLang()`; server pages get a `lang` prop. Internal links go through `lp(lang, path)` so Chinese pages stay under `/zh`.

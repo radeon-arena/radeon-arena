@@ -5,6 +5,7 @@ import { resolveCommand } from "@/lib/command";
 import { useEffect, useMemo, useState } from "react";
 import { HARDWARE, hwLabel } from "@/lib/hardware";
 import { loadGithubData, recordNav, type Bundle } from "@/lib/githubData";
+import { releasedAt } from "@/lib/modelBrand";
 import { DeviceRow, ModelNavigator, tagNav } from "./ModelNavigator";
 import { useNavUrl } from "./useNavUrl";
 import { useLang } from "@/components/LangProvider";
@@ -117,6 +118,34 @@ function bestMeasurement(record: BundleRecord): Record<string, any> | null {
   return best;
 }
 
+/** Fastest single-request point (concurrency 1) of a record; 0 when it has none. */
+function singleRequestSpeed(record: BundleRecord): number {
+  const measurements = ((record.data as any)?.measurements ?? []) as Record<string, any>[];
+  let best = 0;
+  for (const m of measurements) {
+    if (m.concurrency === 1 && typeof m.decode_toks_per_s === "number" && m.decode_toks_per_s > best) best = m.decode_toks_per_s;
+  }
+  return best;
+}
+
+// Sort orders of the recipe list. The choice is kept in ?sort= (the default is left out).
+const SORTS = [
+  { key: "overall", zh: "综合排序", en: "Overall" },
+  { key: "single", zh: "单请求速度", en: "Single-request speed" },
+  { key: "peak", zh: "最高吞吐", en: "Peak throughput" },
+  { key: "released", zh: "模型发布时间", en: "Model release date" },
+  { key: "updated", zh: "结果更新时间", en: "Result date" },
+] as const;
+type SortKey = (typeof SORTS)[number]["key"];
+const DEFAULT_SORT: SortKey = "overall";
+const SORT_HINT: Record<SortKey, [string, string]> = {
+  overall: ["新发布的模型在前，同一模型里单请求快的在前", "Newest models first; within a model, fastest single request first"],
+  single: ["按并发 1 的生成速度，从快到慢", "By generation speed at concurrency 1, fastest first"],
+  peak: ["按“最佳测点”的总吞吐，从高到低", "By the total throughput of the best measured point, highest first"],
+  released: ["按模型官方仓库的发布日期，从新到旧", "By the release date of the model's official repo, newest first"],
+  updated: ["按结果文件的生成时间，从新到旧", "By when the result file was generated, newest first"],
+};
+
 function imageRef(recipe: Record<string, any>, meta: Record<string, any>): string {
   if (typeof meta.image === "string" && meta.image) return meta.image;
   const container = text(recipe.container, text(meta.container, ""));
@@ -135,6 +164,20 @@ export function RecipesView({ hw }: { hw: string }) {
   const [quant, setQuant] = useState("all");
   const [brand, setBrand] = useState("all");
   const [modelFilter, setModelFilter] = useState("all");
+  const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
+
+  // The sort order is part of the shareable address, like the navigator selection.
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("sort");
+    if (SORTS.some((o) => o.key === v)) setSort(v as SortKey);
+  }, []);
+  const chooseSort = (v: SortKey) => {
+    setSort(v);
+    const url = new URL(window.location.href);
+    if (v === DEFAULT_SORT) url.searchParams.delete("sort");
+    else url.searchParams.set("sort", v);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  };
 
   useEffect(() => {
     loadGithubData()
@@ -198,6 +241,27 @@ export function RecipesView({ hw }: { hw: string }) {
     });
   }, [records, query, brand, modelFilter, runtime, quant]);
 
+  const sorted = useMemo(() => {
+    const rows = filtered.map((record) => ({
+      record,
+      single: singleRequestSpeed(record),
+      peak: (bestMeasurement(record)?.decode_toks_per_s as number | undefined) ?? 0,
+      released: releasedAt(record.modelLabel), // "" when the model is not registered: sorts last
+      updated: text((record.data as any)?.generated_at, ""),
+      label: record.modelLabel,
+    }));
+    const byName = (a: (typeof rows)[number], b: (typeof rows)[number]) => a.label.localeCompare(b.label);
+    const cmp: Record<SortKey, (a: (typeof rows)[number], b: (typeof rows)[number]) => number> = {
+      overall: (a, b) => b.released.localeCompare(a.released) || byName(a, b) || b.single - a.single || b.peak - a.peak,
+      single: (a, b) => b.single - a.single || b.peak - a.peak || byName(a, b),
+      peak: (a, b) => b.peak - a.peak || b.single - a.single || byName(a, b),
+      released: (a, b) => b.released.localeCompare(a.released) || byName(a, b),
+      updated: (a, b) => b.updated.localeCompare(a.updated) || byName(a, b),
+    };
+    // Array.prototype.sort is stable, so ties keep the bundle order.
+    return rows.sort(cmp[sort]).map((r) => r.record);
+  }, [filtered, sort]);
+
   return (
     <div className="space-y-5">
       <div className="card p-6">
@@ -224,7 +288,7 @@ export function RecipesView({ hw }: { hw: string }) {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 md:grid-cols-[1fr_180px_220px]">
+        <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_170px_200px_200px]">
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -238,6 +302,15 @@ export function RecipesView({ hw }: { hw: string }) {
           <select value={quant} onChange={(event) => setQuant(event.target.value)} className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-zinc-200 outline-none focus:ring-2 focus:ring-radeon-500/30">
             <option value="all">{zh ? "全部量化格式" : "All quantization"}</option>
             {facets.quants.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+          <select
+            value={sort}
+            onChange={(event) => chooseSort(event.target.value as SortKey)}
+            aria-label={zh ? "排序" : "Sort by"}
+            title={SORT_HINT[sort][zh ? 0 : 1]}
+            className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-zinc-200 outline-none focus:ring-2 focus:ring-radeon-500/30"
+          >
+            {SORTS.map((o) => <option key={o.key} value={o.key}>{zh ? `排序：${o.zh}` : `Sort: ${o.en}`}</option>)}
           </select>
         </div>
       </div>
@@ -259,7 +332,10 @@ export function RecipesView({ hw }: { hw: string }) {
         <div className="card p-7 text-sm text-zinc-400">{zh ? "没有符合筛选条件的配方。" : "No recipes match the current filters."}</div>
       ) : (
         <div className="grid gap-4">
-          {filtered.map((record) => {
+          <p className="text-sm text-zinc-500">
+            {zh ? `${sorted.length} 条配方 · ${SORT_HINT[sort][0]}` : `${sorted.length} recipe${sorted.length === 1 ? "" : "s"} · ${SORT_HINT[sort][1]}`}
+          </p>
+          {sorted.map((record) => {
             const recipe = (record.recipe ?? {}) as Record<string, any>;
             const data = (record.data as any) ?? {};
             const meta = (data.meta ?? {}) as Record<string, any>;
@@ -268,6 +344,7 @@ export function RecipesView({ hw }: { hw: string }) {
             const benchmark = benchmarkAxis(record, data);
             const defaults = launch.defaults as Record<string, any>;
             const best = bestMeasurement(record);
+            const single = singleRequestSpeed(record);
             const container = text(launch.container, text(launch.runtime, "unknown"));
             const quantization = text(model.quantization, "Unknown");
             const recipeFile = text(record.recipe_file, "");
@@ -320,6 +397,11 @@ export function RecipesView({ hw }: { hw: string }) {
                     {best ? (
                       <>
                         <div className="mt-2 text-3xl font-semibold text-zinc-100">{numberText(best.decode_toks_per_s)} <span className="text-sm font-normal text-zinc-500">tok/s</span></div>
+                        {single > 0 && (
+                          <div data-single={single} className="mt-1 text-sm text-zinc-400">
+                            {zh ? "单请求" : "Single request"} <span className="font-semibold text-zinc-200">{single}</span> tok/s
+                          </div>
+                        )}
                         <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-zinc-400">
                           <div className="rounded-md bg-ink-900 p-2">C{numberText(best.concurrency)}</div>
                           <div className="rounded-md bg-ink-900 p-2">pp{numberText(best.pp)} / tg{numberText(best.tg)}</div>
