@@ -54,12 +54,18 @@ STORIES = {
                 "同样用上面四个真实任务测单卡的 Radiance：关闭投机时单请求 115.2 tok/s；按模型卡每次草稿 3 个 token，单请求 239.3，32 并发合计 1,349；引擎默认设置（一次草稿 7 个）单请求 267.0，32 并发却只有 1,173，写文章时还比草稿 3 个慢。只用一张卡，草稿 3 个更稳。",
                 "llama.cpp 单卡加官方 MTP 草稿头：单请求从 62.8 提到 94.8 tok/s，32 并发合计从 411 降到 246。和两张卡时一样，它的投机解码只帮到单个用户。这一对是在另一台测试机上测的。",
                 "这一节两个引擎都用 4 位权重。这些测试只测速度，没有测回答质量。"]),
+            ("一张 R9700：Strata", [
+                "Strata 在 Qwen4 发布几天后加了支持。Reddit 上有读者问，一张 R9700 用 Strata 跑 Qwen4 该有多快。我们用它的官方 Docker 镜像在一张卡上测了两种权重：Unsloth 的 UD-Q4_K_XL，和 Strata 自己的 Ultra 版。上下文设为 32768，其余用 Strata 的默认设置。",
+                "榜单测法下，关闭草稿层时 UD-Q4_K_XL 单请求 71.1 tok/s，32 并发合计 112；Ultra 是 73.6 和 73。同时处理几个请求由 Strata 自己定：UD-Q4_K_XL 是 4 个，Ultra 只有 1 个，所以 Ultra 的合计不随并发增加。",
+                "再用上面四个真实任务测。关闭草稿层时，UD-Q4_K_XL 单请求 81.2 tok/s，Ultra 是 83.7；打开 MTP 草稿层后是 140.1 和 134.8。32 并发合计，UD-Q4_K_XL 关和开是 154 和 160，Ultra 是 82 和 123。UD-Q4_K_XL 同时处理多个请求时不用草稿层，所以并发下开不开差不多。",
+                "同一张卡、同样的真实任务，llama.cpp 关和开 MTP 草稿头是 62.8 和 94.8。Radiance 的 115.2 和 239.3 是在另一台测试机上测的。",
+                "有两点要注意。UD-Q4_K_XL 关闭草稿层后，引擎仍会做少量不靠草稿层的猜测，这一组不算完全没有投机。另外，UD-Q4_K_XL 的草稿层要让 Strata 自己下载模型才会建：用 MODEL_PATH 指向已有的文件再设 DRAFTING=mtp，启动后显示 Drafting: off，速度和不开一样。"]),
             ("SGLang RDNA4 版：两张 R9700", [
                 "官方 SGLang 镜像不支持 R9700。社区项目 mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference 在 SGLang 上加了一批 RDNA4 补丁，并为 Qwen4 写好了启动参数。我们按它的 Dockerfile 构建镜像，加载 Qwen 官方 FP8 权重，两张卡张量并行，不开投机解码。",
                 "单请求 64.0 tok/s，32 并发合计 365 tok/s。同样用两张卡，它比 llama.cpp 的 UD-Q4_K_M 单请求快约 22%，32 并发合计约为 2 倍；比关闭投机解码的 Radiance 慢。SGLang 这组和另外两组不在同一台测试机上，这个比较只能看个大概。三者权重不同：SGLang 用 FP8，Radiance 用 8 位 IQ8R，llama.cpp 用 4 位。",
                 "它的启动脚本把选卡参数同时写进两个控制可见显卡的环境变量，卡号不是从 0 开始时会报找不到设备。radeonrun 的配方里已经处理了这个问题。"]),
             ("其他引擎首日的情况", [
-                "Strata：首日最新发布版还不支持 Qwen4。",
+                "Strata：首日最新发布版还不支持 Qwen4。后来的版本已经支持，一张 R9700 上的结果见上面“一张 R9700：Strata”一节，Strix Halo 和 W7900 的结果在榜单里。",
                 "vLLM：官方 ROCm 镜像在 Strix Halo 上能加载 FP8 权重，启动编译后报 device kernel image is invalid，镜像里有的内核没有 gfx1151 版本。镜像说明只验证了 Instinct MI350X/MI355X，W7900 和 R9700 没有再试。",
                 "SGLang：官方 AMD 镜像只提供 MI350X/MI355X 版本；R9700 上的结果来自上面的社区版。"]),
             ("llama.cpp：8 位几乎不慢，4 位一张卡就够", [
@@ -94,12 +100,18 @@ STORIES = {
                 "With the same four real tasks on one card with Radiance: 115.2 tok/s for one request with drafting off; with 3 draft tokens (the model card setting) 239.3 for one request and 1,349 in total at 32; with the engine default (7 draft tokens) 267.0 for one request but only 1,173 at 32, and slower than 3 tokens on prose. On one card, 3 draft tokens is the steadier choice.",
                 "llama.cpp on one card with the official MTP draft head: one request went from 62.8 to 94.8 tok/s, and the total at 32 requests fell from 411 to 246. As on two cards, its speculative decoding only helps a single user. This pair was measured on our other test machine.",
                 "Both engines use 4-bit weights in this section. These runs measured speed, not answer quality."]),
+            ("One R9700 with Strata", [
+                "Strata added Qwen4 support a few days after the release. A reader on Reddit asked how fast Qwen4 should be with Strata on one R9700. We used its official Docker image on one card with two sets of weights: Unsloth's UD-Q4_K_XL and Strata's own Ultra build. The context was set to 32768; everything else is Strata's default.",
+                "With the leaderboard benchmark and the draft layer off, UD-Q4_K_XL delivered 71.1 tok/s for one request and 112 in total at 32; Ultra delivered 73.6 and 73. Strata decides how many requests it serves at once: 4 for UD-Q4_K_XL and only 1 for Ultra, so Ultra's total does not grow with concurrency.",
+                "Then the four real tasks above. With the draft layer off, one request delivered 81.2 tok/s with UD-Q4_K_XL and 83.7 with Ultra; with the MTP draft layer on, 140.1 and 134.8. In total at 32 requests, UD-Q4_K_XL delivered 154 with it off and 160 with it on, Ultra 82 and 123. UD-Q4_K_XL does not use the draft layer while it serves several requests at once, so under load on and off are about the same.",
+                "On the same card with the same real tasks, llama.cpp delivered 62.8 without and 94.8 with its MTP draft head. Radiance's 115.2 and 239.3 were measured on our other test machine.",
+                "Two things to note. With the draft layer off, the engine still makes a few guesses that do not need the draft layer for UD-Q4_K_XL, so that run is not entirely free of speculation. And Strata builds the draft layer for UD-Q4_K_XL only when it downloads the model itself: with MODEL_PATH pointing at existing files and DRAFTING=mtp, it starts with Drafting: off and runs at the same speed as without."]),
             ("The SGLang RDNA4 build on two R9700s", [
                 "The official SGLang images do not support the R9700. The community project mattbucci/2x-R9700-RDNA4-GFX1201-sglang-inference adds a set of RDNA4 patches to SGLang and ships launch settings for Qwen4. We built the image from its Dockerfile and loaded Qwen's official FP8 weights, tensor parallel across two cards, speculative decoding off.",
                 "One request delivered 64.0 tok/s, 32 requests 365 tok/s in total. Also on two cards, that is about 22% faster than llama.cpp with UD-Q4_K_M for one request and about 2 times its total at 32, and slower than Radiance with speculative decoding off. The SGLang run and the other two were on different test machines, so treat this comparison as approximate. The weights differ: FP8 for SGLang, 8-bit IQ8R for Radiance, 4-bit for llama.cpp.",
                 "Its launch script writes the GPU selection into both environment variables that control visible GPUs, so it reports no device when the cards do not start at 0. The radeonrun recipe handles this."]),
             ("The other engines on day one", [
-                "Strata: the latest release on day one did not support Qwen4.",
+                "Strata: the latest release on day one did not support Qwen4. Later releases do; the results on one R9700 are in the section \"One R9700 with Strata\" above, and the Strix Halo and W7900 results are on the leaderboard.",
                 "vLLM: the official ROCm image loads the FP8 weights on Strix Halo, then fails after compilation with device kernel image is invalid; some kernels in the image have no gfx1151 build. The image notes only cover Instinct MI350X/MI355X, so we did not try W7900 or R9700.",
                 "SGLang: the official AMD image is for MI350X/MI355X only; the R9700 results come from the community build above."]),
             ("llama.cpp: 8-bit costs little, and one card is enough for 4-bit", [
