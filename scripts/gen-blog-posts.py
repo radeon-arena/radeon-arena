@@ -27,7 +27,16 @@ DEV_LONG = {"strix": "Strix Halo (Radeon 8060S)", "r9700": "Radeon AI PRO R9700"
 DEV_LONG_ZH = {"strix": "Radeon 8060S（Strix Halo）", "r9700": "Radeon AI PRO R9700", "w7900": "Radeon PRO W7900"}
 ENG = {"llamacpp": "llama.cpp", "vllm": "vLLM", "vllm-main": "vLLM (main)", "strata": "Strata", "radiance": "Radiance", "sglang": "SGLang"}
 # Engines reproduced through a radeonrun recipe (their images are third-party and pinned there).
-RECIPE_ENGINES = ("Strata", "Radiance", "SGLang")
+# llama.cpp built for Vulkan is listed as its own engine: same GGUF, another backend and image,
+# and the from-source build shown for ROCm rows does not apply to it.
+VULKAN = "llama.cpp (Vulkan)"
+RECIPE_ENGINES = ("Strata", "Radiance", "SGLang", VULKAN)
+
+
+def engine_name(launch):
+    if launch["runtime"] == "llamacpp" and launch.get("backend") == "Vulkan":
+        return VULKAN
+    return ENG.get(launch["runtime"], launch["runtime"])
 FULL = ("BF16", "F16")
 
 # slug, display name, regex on model id + source, one-line description (no numbers beyond the name)
@@ -160,7 +169,7 @@ def load(path):
             pts = {p["concurrency"]: p for p in r["data"].get("measurements", []) if p.get("depth", 0) == 0}
             meth = (r["data"].get("methodology") or {}).get("version")
             rows.append(dict(
-                slug=m[0], dev=dev, gpus=gpu_count(r), engine=ENG.get(r["launch"]["runtime"], r["launch"]["runtime"]),
+                slug=m[0], dev=dev, gpus=gpu_count(r), engine=engine_name(r["launch"]),
                 quant=r["model"].get("quantization") or "", source=r["model"].get("source") or "",
                 c1=pts.get(1, {}).get("decode_toks_per_s"), c32=pts.get(32, {}).get("decode_toks_per_s"),
                 curve={c: p["decode_toks_per_s"] for c, p in sorted(pts.items())},
@@ -743,7 +752,7 @@ ENGINE_INTRO = {
         "Every result is tied to a pinned image, never a moving tag; the image and full serve command for each row are on the device's Recipes page. On R9700 the servers use --attention-backend TRITON_ATTN.",
     ],
     "llamacpp": [
-        "llama.cpp runs GGUF on all three devices with the ROCm/HIP backend. Some recipes request full GPU offload with -ngl 999; others keep expert weights in system RAM. Strata also supports GGUF, so the file format alone does not identify the engine.",
+        "llama.cpp runs GGUF on all three devices with the ROCm/HIP backend. A few R9700 rows use llama.cpp's Vulkan backend instead (Mesa RADV, no ROCm in the image) and are marked Vulkan; they were measured with a newer llama.cpp than the ROCm rows of the same models, so part of the difference between the two is the llama.cpp version, not the backend. Some recipes request full GPU offload with -ngl 999; others keep expert weights in system RAM. Strata also supports GGUF, so the file format alone does not identify the engine.",
         "Every result is tied to a pinned image, never a moving tag. The Strix Halo models measured in July used an older llama.cpp build than the models added in November, so compare across those two groups with care. Each row's image and command are on the device's Recipes page.",
     ],
 }
@@ -754,7 +763,7 @@ ENGINE_INTRO_ZH = {
         "每条结果都绑定固定版本的镜像，不用会变的标签；每一行的镜像和完整启动命令都在对应设备的“部署配方”页上。R9700 上的服务加了 --attention-backend TRITON_ATTN。",
     ],
     "llamacpp": [
-        "三种设备都用 llama.cpp 的 ROCm/HIP 后端跑过 GGUF。有的配方用 -ngl 999 请求将所有层放入显存，有的配方将部分专家权重留在主机内存。Strata 也能读取 GGUF，只看文件格式不能判断用的是哪个引擎。",
+        "三种设备都用 llama.cpp 的 ROCm/HIP 后端跑过 GGUF。R9700 上另有几条用的是 llama.cpp 的 Vulkan 后端（Mesa RADV 驱动，镜像里没有 ROCm），引擎一栏标着 Vulkan；这几条所用的 llama.cpp 比同模型 ROCm 那几条新，两者的差距有一部分来自 llama.cpp 版本，不全是后端的差别。有的配方用 -ngl 999 请求将所有层放入显存，有的配方将部分专家权重留在主机内存。Strata 也能读取 GGUF，只看文件格式不能判断用的是哪个引擎。",
         "每条结果都绑定固定版本的镜像，不用会变的标签。Strix Halo 上 7 月测的模型所用的 llama.cpp 版本，比 11 月新增模型所用的旧，跨这两批比较时要留意。每一行的镜像和命令都在对应设备的“部署配方”页上。",
     ],
 }

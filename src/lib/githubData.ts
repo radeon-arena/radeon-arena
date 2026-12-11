@@ -95,8 +95,9 @@ export function recordNav(rec: Bundle["records"][string][number]): { repo: strin
   };
 }
 
-function buildFlags(device: string, engineName: string): string | undefined {
+function buildFlags(device: string, engineName: string, backend?: string): string | undefined {
   if (engineName !== "llama.cpp") return undefined;
+  if (backend === "Vulkan") return "-DGGML_VULKAN=ON";
   const arch = DEVICE_ARCH[device];
   return arch ? `-DGGML_HIP=ON (${arch})` : "-DGGML_HIP=ON";
 }
@@ -142,7 +143,7 @@ function rowsFromBundle(bundle: Bundle): RawRun[] {
           run_date: runDate,
           host: { slug: `radeonrun-${device}`, name: device === "strix" ? "Strix Halo" : gpu, vendor: "AMD", chip: gpu, vram_gb: device === "strix" ? 128 : undefined },
           model: { slug: String(recipe.name ?? modelName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name: String(recipe.name ?? modelName), params_b: null, quantization: quant, source_url: modelPath && !modelPath.startsWith("/models/") ? `https://huggingface.co/${modelPath}` : undefined },
-          engine: { slug: engineSlug, name: engineName, version: tag, commit: String(launchAxis.image_commit ?? meta.image_commit ?? tag ?? ""), backend, build_flags: buildFlags(device, engineName) },
+          engine: { slug: engineSlug, name: engineName, version: tag, commit: String(launchAxis.image_commit ?? meta.image_commit ?? tag ?? ""), backend, build_flags: buildFlags(device, engineName, backend) },
           command: resolveCommand(
             typeof launchAxis.command === "string" ? launchAxis.command : typeof meta.command === "string" ? meta.command : typeof recipe.command === "string" ? recipe.command : "",
             { ...(recipe.defaults ?? {}), ...(launchAxis.defaults ?? {}) },
