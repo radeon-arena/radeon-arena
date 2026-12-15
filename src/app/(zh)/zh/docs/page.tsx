@@ -329,9 +329,9 @@ export default function ApiDocsPageZh() {
               head={["schema", "字段"]}
               rows={[
                 [<C key="1">radeonrun.answer/v1</C>, <span key="2"><C>answer</C>（Markdown）、<C>confidence</C>（<C>high</C>、<C>medium</C>、<C>low</C> 或 null）、<C>citations</C> [<C>uri</C>, <C>citation</C>, <C>title</C>]、<C>sources</C> [<C>url</C>, <C>note</C>]</span>],
-                [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>、<C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>]、<C>verified</C>（已知问题时为 true）、<C>issue_id</C>、<C>confidence</C>、<C>sources</C>、<C>also_matched</C>、<C>step_id</C>；同一方案步骤失败三次后另有 <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>]</span>],
+                [<C key="1">radeonrun.fix/v1</C>, <span key="2"><C>diagnosis</C>、<C>fixes</C> [<C>id</C>, <C>label</C>, <C>steps</C>, <C>new_plan</C>]、<C>verified</C>（已知问题时为 true）、<C>issue_id</C>、<C>confidence</C>、<C>sources</C>、<C>step_id</C>；同一方案步骤失败三次后另有 <C>escalate</C> [<C>message</C>, <C>url</C>, <C>draft</C>]</span>],
                 [<C key="1">radeonrun.plan/v1</C>, <span key="2"><C>title</C>、<C>summary</C>、<C>engine</C>、<C>model</C>、<C>quantization</C>、<C>method</C>、<C>steps</C> [<C>id</C>, <C>title</C>, <C>run</C>, <C>expect</C>, <C>needs_admin</C>, <C>risk</C>]、<C>endpoint</C> [<C>base_url</C>, <C>model</C>, <C>api_key</C>]、<C>footprint</C> [<C>kind</C>, <C>target</C>, <C>note</C>]（方案在本机创建或改动的东西，供客户端记录，以后更换或移除时用）、<C>notes</C>、<C>based_on</C>（Radeon Arena 配方 id）、<C>sources</C>；移除方案另有 <C>{'purpose: "remove"'}</C> 和 <C>removes</C> [<C>service</C>, <C>kind</C>, <C>target</C>]，<C>endpoint</C> 为空</span>],
-                [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>、<C>step_id</C>。在同一任务里用 <C>answer</C> 回答。</span>],
+                [<C key="1">radeonrun.need_info/v1</C>, <span key="2"><C>questions</C>、<C>step_id</C>。在同一任务里用 <C>answer</C> 回答。带 <C>step_id</C> 时（对方案某一步失败的反问），回答会继续这一步的诊断。</span>],
                 [<C key="1">radeonrun.options/v1</C>, <span key="2">分步部署的一步：<C>stage</C>、<C>question</C>、<C>options</C>（名称、说明、是否推荐、理由）、对上一次回答的 <C>analysis</C>、理解到的框架 <C>accepted</C>、<C>sources</C>。选项只是建议：用 <C>choose</C> 回答，可以说任何框架或模型。</span>],
                 [<C key="1">radeonrun.result/v1</C>, <C key="2">recorded</C>],
                 [<C key="1">radeonrun.error/v1</C>, <span key="2"><C>error</C>；限额类错误另有 <C>retry_after</C>、<C>limit</C> 和 <C>next_action</C></span>],
@@ -426,6 +426,7 @@ export default function ApiDocsPageZh() {
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.98</C>, <span key="2">对方案某一步失败后的反问（带 <C>step_id</C> 的 <C>radeonrun.need_info/v1</C>）用 <C>answer</C> 回答时，继续这一步的诊断，不再改写方案；诊断会参考之前给过的修复。<C>escalate</C> 按对方案步骤给出修复的次数计，反问不计。<C>report_result</C> 总会记录结果并结束任务，与服务无关的 <C>note</C> 不保留。新任务里的未知 <C>action</C> 为 <C>TASK_STATE_REJECTED</C>。回复 Schema：<C>radeonrun.error/v1</C> 补上 <C>reason</C>；<C>radeonrun.fix/v1</C> 去掉从未返回过的 <C>also_matched</C>。</span>],
                 [<C key="1">0.2.97</C>, <span key="2">参数不合规的 <C>POST /oauth/device_authorization</C> 和 <C>POST /oauth/token</C> 请求不再计入按 IP 的限额。</span>],
                 [<C key="1">0.2.96</C>, <span key="2">设备授权：一个请求以第一次授权或拒绝为准；<C>429</C> 带 <C>Retry-After</C>；换令牌时缺 <C>grant_type</C> 返回 <C>invalid_request</C>；按 IP 的限额把 IPv6 的 /64 算作一个地址。登录页、“授权设备”页和“授权应用”页不能被嵌进别的页面。</span>],
                 [<C key="1">0.2.94</C>, <span key="2">设备授权改为标准的 OAuth 2.0 设备授权（RFC 8628）：新增 <C>POST /oauth/device_authorization</C>，<C>POST /oauth/token</C> 接受 <C>device_code</C>；服务器信息和 Agent Card 里都已声明。原有的 <C>/api/device/start</C>、<C>/api/device/token</C> 不变。没登录的使用者打开“授权设备”页或“授权应用”页时先到登录页（GitHub 或邮箱验证码），登录后回到原页面。</span>],
