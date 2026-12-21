@@ -211,6 +211,29 @@ export function LocalHelperView({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ol>
+        <details className="mt-6 max-w-3xl text-sm leading-6 text-zinc-400">
+          <summary className="cursor-pointer font-medium text-zinc-100">
+            {t(lang, "Didn’t receive your sign-in code?", "收不到登录验证码？")}
+          </summary>
+          <p className="mt-2">
+            {t(
+              lang,
+              "Check the email address and your spam folder. If you use a work account, check your mail quarantine too.",
+              "请核对邮箱地址，查看垃圾邮件文件夹。如果用的是工作邮箱，也请查看邮件隔离区。",
+            )}
+          </p>
+          <p className="mt-2">
+            {t(
+              lang,
+              "If your GitHub account has a verified email address, you can use GitHub instead. In the helper, choose “Sign in with GitHub”, check that the device code matches and approve the request. For website access only, ",
+              "如果你的 GitHub 账户有已验证的邮箱，可以改用 GitHub 登录。在部署助手中选择“用 GitHub 登录”，核对设备码后授权。如果只想登录网站，",
+            )}
+            <a href="/me" className="text-radeon-500 hover:underline">
+              {t(lang, "open your Radeon Arena account", "打开 Radeon Arena 账户页")}
+            </a>
+            {t(lang, " and choose “Continue with GitHub”.", "，选择通过 GitHub 继续。")}
+          </p>
+        </details>
       </section>
 
       <section aria-labelledby="lh-what" className="mt-16 border-t border-ink-700 pt-10">
