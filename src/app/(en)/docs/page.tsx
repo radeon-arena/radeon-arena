@@ -168,9 +168,8 @@ export default function ApiDocsPage() {
             <Code lang="bash">{DEVICE}</Code>
             <p>
               <C>verification_uri_complete</C> carries the user code, for a link or a QR code. The earlier{" "}
-              <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (JSON, <C>install_id</C>, <C>428</C>{" "}
-              while pending) keep working; new integrations should use the standard endpoints above. A device code is
-              exchanged only on the pair of endpoints that issued it.
+              <C>POST /api/device/start</C> and <C>POST /api/device/token</C> were removed in 0.2.101 and return{" "}
+              <C>410</C>; tokens they issued keep working.
             </p>
             <H3>OAuth 2.0</H3>
             <p>
@@ -233,12 +232,21 @@ export default function ApiDocsPage() {
             <H3>GetTask</H3>
             <Table head={["Param", "Type", "Notes"]} rows={[[<C key="1">id</C>, "string", "The task id"]]} />
             <p>Returns the task as <C>result</C>. Polling does not count toward the message limit.</p>
+            <H3>Other methods</H3>
+            <p>
+              <C>ListTasks</C> returns the tasks of your account; pass <C>contextId</C> for those of one conversation.{" "}
+              <C>CancelTask</C> with <C>id</C> ends a task (<C>TASK_STATE_CANCELED</C>). A task can be read only with a
+              token of the account that created it; for any other it is <C>Task not found</C> (<C>-32001</C>). Method
+              names are those of A2A 1.0, and the <C>A2A-Version: 1.0</C> header is required (<C>-32009</C> without it).
+              Streaming methods return <C>-32004</C>.
+            </p>
           </Section>
 
           <Section id="actions" title="Actions">
             <p>
-              Put the action and its fields in the data part. Always set <C>action</C>: a new task without one is treated
-              as <C>start</C>. The request schema is <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>.
+              Put the action and its fields in the data part. A new task needs an <C>action</C> (<C>ask</C>,{" "}
+              <C>troubleshoot</C>, <C>start</C> or <C>remove</C>): a first message without one, such as text alone,
+              returns <C>action_required</C>. The request schema is <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>.
             </p>
             <p>
               Screenshots (settings windows, error messages, version dialogs) can go in the same message as file parts:{" "}
@@ -293,6 +301,7 @@ export default function ApiDocsPage() {
                 [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, "A reply is ready. You can follow up in the same task."],
                 [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">Finished (<C>report_result</C>).</span>],
                 [<C key="1">TASK_STATE_REJECTED</C>, "Refused or invalid. Start a new task."],
+                [<C key="1">TASK_STATE_CANCELED</C>, <span key="2">Ended with <C>CancelTask</C>.</span>],
               ]}
             />
             <p>
@@ -357,11 +366,12 @@ export default function ApiDocsPage() {
                 [<C key="1">removal_too_large</C>, <span key="2">The deployment records sent with <C>remove</C> are over 120,000 characters</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> or <C>report_issue</C> without error text</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> is not <C>en</C> or <C>zh</C></span>],
-                [<C key="1">invalid_profile</C>, <span key="2">The hardware or software part of <C>state</C> is not an object, or lists more than 16 GPUs</span>],
+                [<C key="1">invalid_profile</C>, <span key="2"><C>start</C> or <C>remove</C> without <C>state</C>, or <C>state</C> lists more than 16 GPUs</span>],
+                [<C key="1">action_required</C>, <span key="2">The first message of a task has no <C>action</C>; <C>next_action</C> names the actions that open a task</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> is not one of the actions above</span>],
                 [<C key="1">session_already_started</C>, <span key="2">A new-task action was sent to a task that has started; continue with <C>answer</C></span>],
                 [<C key="1">session_not_found</C>, "The task does not exist or belongs to another install"],
-                [<C key="1">invalid_state</C>, <span key="2">The state file is malformed; <C>reason</C> says how</span>],
+                [<C key="1">invalid_state</C>, <span key="2">The state file is malformed, or the request carries <C>profile</C> or <C>current_state</C> instead of <C>state</C>; <C>reason</C> says how</span>],
                 [<span key="1"><C>plan_unavailable</C>, <C>answer_unavailable</C>, <C>options_unavailable</C></span>, "No plan, answer or suggestions could be produced. Retry later."],
                 [<C key="1">diagnosis_unavailable</C>, "The model replied but gave no usable diagnosis. Retry later."],
                 [<C key="1">model_unavailable</C>, "The model is unavailable right now (no reply at all). Retry later. Any step can return it."],
@@ -397,7 +407,8 @@ export default function ApiDocsPage() {
             <p>
               <CodeLink href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>{" "}
               describes the endpoint, skills, sign-up steps and schema links in machine-readable form, with an example
-              request for each skill. Agents that support A2A can start from it.
+              request for each skill. Agents that support A2A can start from it. The card is signed (JWS,{" "}
+              <C>ES256</C>); the public keys are at <C>GET /a2a/jwks.json</C>.
             </p>
           </Section>
 
@@ -407,9 +418,18 @@ export default function ApiDocsPage() {
               <C>radeonrun.answer/v1</C>, and the schema files carry it in the file name. Versions not listed below
               changed only the server, not the API.
             </p>
+            <p>
+              This page describes v1: the A2A endpoint with its two schemas and the sign-in endpoints.
+              From 0.2.101 on, changes within v1 only add: optional request fields, reply fields, reply types, error
+              codes and actions. What is described here is not removed and keeps its meaning. So ignore fields you
+              do not know, and treat an error code or reply type you do not know as a request that failed. A change
+              that cannot be made this way gets new schema files and data type names (<C>v2</C>) and an entry in the
+              table below. Not covered: the wording of text parts and error messages, and the limits.
+            </p>
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">0.2.101</C>, <span key="2">The interface is fixed as v1; from here on, changes only add (see above). Removed: <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (they return <C>410</C>; use device authorization), the request fields <C>profile</C> and <C>current_state</C> (without <C>state</C>, such a request returns <C>invalid_state</C>) and the undocumented action <C>revise</C>. A new task needs an <C>action</C>: a first message without one returns the new error code <C>action_required</C>; before, it was treated as <C>start</C>.</span>],
                 [<C key="1">0.2.98</C>, <span key="2">An <C>answer</C> to a question about a failed plan step (<C>radeonrun.need_info/v1</C> with <C>step_id</C>) continues the diagnosis of that step instead of rewriting the plan, and the diagnosis takes the fix given before into account. <C>escalate</C> counts fixes given for a plan step, not questions. <C>report_result</C> always records the outcome and completes the task; an off-topic <C>note</C> is left out. An unknown <C>action</C> in a new task is <C>TASK_STATE_REJECTED</C>. Reply schema: <C>reason</C> added to <C>radeonrun.error/v1</C>; <C>also_matched</C>, never sent, removed from <C>radeonrun.fix/v1</C>.</span>],
                 [<C key="1">0.2.97</C>, <span key="2">Malformed requests to <C>POST /oauth/device_authorization</C> and <C>POST /oauth/token</C> no longer count toward the per-address limits.</span>],
                 [<C key="1">0.2.96</C>, <span key="2">Device authorization: the first decision on a request stands, <C>429</C> replies carry <C>Retry-After</C>, a token request without <C>grant_type</C> returns <C>invalid_request</C>, and per-address limits count an IPv6 /64 as one address. Sign-in and approval pages cannot be shown in a frame.</span>],

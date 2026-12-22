@@ -199,8 +199,7 @@ export default function ApiDocsPageZh() {
             <Code lang="bash">{DEVICE_ZH}</Code>
             <p>
               <C>verification_uri_complete</C> 带着 <C>user_code</C>，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
-              <C>POST /api/device/token</C>（JSON、<C>install_id</C>、等待授权时返回 <C>428</C>）继续可用，新接入请用上面的标准接口。
-              <C>device_code</C> 只能在发起它的那一组接口上换令牌。
+              <C>POST /api/device/token</C> 已在 0.2.101 下线，返回 <C>410</C>；用它们拿到的令牌照常可用。
             </p>
             <H3>OAuth 2.0</H3>
             <p>
@@ -263,11 +262,18 @@ export default function ApiDocsPageZh() {
             <H3>GetTask</H3>
             <Table head={["参数", "类型", "说明"]} rows={[[<C key="1">id</C>, "string", "任务 id"]]} />
             <p>返回的 <C>result</C> 就是任务本身。轮询不计入消息限频。</p>
+            <H3>其他方法</H3>
+            <p>
+              <C>ListTasks</C> 返回本账户的任务，带 <C>contextId</C> 时只返回这一个会话的。<C>CancelTask</C> 带 <C>id</C>{" "}
+              结束一个任务（<C>TASK_STATE_CANCELED</C>）。任务只有创建它的账户的令牌能读，其他账户得到 <C>Task not found</C>（<C>-32001</C>）。
+              方法名是 A2A 1.0 的名字，必须带 <C>A2A-Version: 1.0</C> 请求头（不带返回 <C>-32009</C>）；流式方法返回 <C>-32004</C>。
+            </p>
           </Section>
 
           <Section id="actions" title="动作">
             <p>
-              把动作和字段放进 data 部件。请务必设置 <C>action</C>：新任务里没有 <C>action</C> 时按 <C>start</C> 处理。请求的
+              把动作和字段放进 data 部件。新任务必须带 <C>action</C>（<C>ask</C>、<C>troubleshoot</C>、<C>start</C> 或{" "}
+              <C>remove</C>）：第一条消息没有 <C>action</C>（比如只有文字）时返回 <C>action_required</C>。请求的
               Schema 是 <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>。
             </p>
             <p>
@@ -314,6 +320,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, "回复已就绪，可以在同一任务里继续追问。"],
                 [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">已结束（<C>report_result</C>）。</span>],
                 [<C key="1">TASK_STATE_REJECTED</C>, "被拒绝或请求无效，请新开任务。"],
+                [<C key="1">TASK_STATE_CANCELED</C>, <span key="2">已用 <C>CancelTask</C> 结束。</span>],
               ]}
             />
             <p>
@@ -377,11 +384,12 @@ export default function ApiDocsPageZh() {
                 [<C key="1">removal_too_large</C>, <span key="2"><C>remove</C> 带的本机部署记录超过 120,000 个字符</span>],
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
-                [<C key="1">invalid_profile</C>, <span key="2"><C>state</C> 里的软硬件部分不是对象，或超过 16 块 GPU</span>],
+                [<C key="1">invalid_profile</C>, <span key="2"><C>start</C> 或 <C>remove</C> 没有带 <C>state</C>，或 <C>state</C> 里超过 16 块 GPU</span>],
+                [<C key="1">action_required</C>, <span key="2">任务的第一条消息没有 <C>action</C>；<C>next_action</C> 写明哪些动作能开始任务</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> 不在上面的列表里</span>],
                 [<C key="1">session_already_started</C>, <span key="2">向已开始的任务发送了新任务类动作；请用 <C>answer</C> 继续</span>],
                 [<C key="1">session_not_found</C>, "任务不存在，或属于其他安装实例"],
-                [<C key="1">invalid_state</C>, <span key="2">状态文件格式不对，<C>reason</C> 说明哪里不对</span>],
+                [<C key="1">invalid_state</C>, <span key="2">状态文件格式不对，或请求带的是 <C>profile</C>、<C>current_state</C> 而不是 <C>state</C>；<C>reason</C> 说明哪里不对</span>],
                 [<span key="1"><C>plan_unavailable</C>、<C>answer_unavailable</C>、<C>options_unavailable</C></span>, "没能生成方案、回答或推荐，请稍后重试。"],
                 [<C key="1">diagnosis_unavailable</C>, "大模型有回复，但没能给出可用的诊断，请稍后重试。"],
                 [<C key="1">model_unavailable</C>, "大模型暂时不可用（没有任何回复），请稍后重试。各个环节都可能返回。"],
@@ -415,6 +423,7 @@ export default function ApiDocsPageZh() {
             <p>
               <CodeLink href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>{" "}
               以机器可读的形式描述接口地址、技能、注册步骤和 Schema 链接，每个技能附一个请求示例。支持 A2A 的 Agent 可以从它开始接入。
+              名片带签名（JWS，<C>ES256</C>），公钥在 <C>GET /a2a/jwks.json</C>。
             </p>
           </Section>
 
@@ -423,9 +432,15 @@ export default function ApiDocsPageZh() {
               当前 API 版本以 Agent Card 为准。数据类型的版本写在 schema 名里，如 <C>radeonrun.answer/v1</C>；Schema
               文件的版本写在文件名里。下表没有列出的版本只改了服务端，没有改接口。
             </p>
+            <p>
+              本页描述的是 v1：A2A 接口和它的两份 Schema、登录接口。从 0.2.101 起，v1 内只增不减：可以新增可选的请求字段、回复字段、回复类型、错误码和动作；
+              本页写明的内容不删除，含义不变。所以请忽略不认识的字段，遇到不认识的错误码或回复类型按这次请求失败处理。做不到只增不减的改动会换新的
+              Schema 文件和数据类型名（<C>v2</C>），并写进下表。不在此列的有：文字部件和错误提示的措辞、限额。
+            </p>
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">0.2.101</C>, <span key="2">接口按 v1 定稿，此后只增不减（见上）。下线：<C>POST /api/device/start</C> 和 <C>POST /api/device/token</C>（返回 <C>410</C>，请用设备授权）、请求字段 <C>profile</C> 和 <C>current_state</C>（不带 <C>state</C> 时返回 <C>invalid_state</C>）、文档里没有的动作 <C>revise</C>。新任务必须带 <C>action</C>：第一条消息没有 <C>action</C> 时返回新错误码 <C>action_required</C>，此前按 <C>start</C> 处理。</span>],
                 [<C key="1">0.2.98</C>, <span key="2">对方案某一步失败后的反问（带 <C>step_id</C> 的 <C>radeonrun.need_info/v1</C>）用 <C>answer</C> 回答时，继续这一步的诊断，不再改写方案；诊断会参考之前给过的修复。<C>escalate</C> 按对方案步骤给出修复的次数计，反问不计。<C>report_result</C> 总会记录结果并结束任务，与服务无关的 <C>note</C> 不保留。新任务里的未知 <C>action</C> 为 <C>TASK_STATE_REJECTED</C>。回复 Schema：<C>radeonrun.error/v1</C> 补上 <C>reason</C>；<C>radeonrun.fix/v1</C> 去掉从未返回过的 <C>also_matched</C>。</span>],
                 [<C key="1">0.2.97</C>, <span key="2">参数不合规的 <C>POST /oauth/device_authorization</C> 和 <C>POST /oauth/token</C> 请求不再计入按 IP 的限额。</span>],
                 [<C key="1">0.2.96</C>, <span key="2">设备授权：一个请求以第一次授权或拒绝为准；<C>429</C> 带 <C>Retry-After</C>；换令牌时缺 <C>grant_type</C> 返回 <C>invalid_request</C>；按 IP 的限额把 IPv6 的 /64 算作一个地址。登录页、“授权设备”页和“授权应用”页不能被嵌进别的页面。</span>],
