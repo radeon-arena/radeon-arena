@@ -11,15 +11,15 @@ import { FRAMEWORKS, FrameworkTable } from "@/views/Frameworks";
 // The packages come from the GitHub Release built by CI and are uploaded next to
 // the static site under /downloads/. Update these values together with the files.
 export const HELPER_INSTALLER = {
-  version: "0.3.1",
-  file: "RadeonLocalHelper-Setup-0.3.1.exe",
+  version: "0.3.2",
+  file: "RadeonLocalHelper-Setup-0.3.2.exe",
   sizeMB: "4.5",
-  sha256: "cfdfb43c054b020ffdb17daa0f88941d2d507c6a766e15e637dba3e9731358a3",
+  sha256: "24efd144c426e298ce3e1677016e51c9f860eb801490073496bc3784b8c6b595",
 };
 export const HELPER_LINUX = {
-  file: "RadeonLocalHelper-0.3.1-linux-x86_64.tar.gz",
-  sizeMB: "5.3",
-  sha256: "e42755cbd529b75c4a96278a91907e482dcd00304738486f1087b1642ea4b964",
+  file: "RadeonLocalHelper-0.3.2-linux-x86_64.tar.gz",
+  sizeMB: "5.4",
+  sha256: "4a97b09f3e6b85c3a7b544e2d70c8372383808e1ba09bdd9d726998a6f587a3c",
 };
 
 export function localHelperMetadata(lang: Lang): Metadata {
@@ -39,7 +39,7 @@ export function localHelperMetadata(lang: Lang): Metadata {
 
 type Item = { title: string; body: string };
 
-// Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01; steps follow 0.3.1, 12-10) and
+// Facts behind this copy: docs 2_产品与独立项目/radeon-local-helper/02_现状与使用说明.md (12-01; steps follow 0.3.1, 12-10; unchanged in 0.3.2) and
 // radeon_mcp/a2a/bench_sync.py (speed figures are Radeon Arena runs on the same GPU model, or
 // estimates from memory bandwidth; nothing is measured on the user's PC before deployment).
 function features(lang: Lang): Item[] {
