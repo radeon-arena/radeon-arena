@@ -5,7 +5,14 @@ import { enPath, lp, type Lang } from "@/lib/i18n";
 
 // Globe icon button linking to the same page in the other language. Account
 // pages are served by the API service and exist in English only.
-export function LangSwitch({ lang }: { lang: Lang }) {
+export function LangSwitch({
+  lang,
+  className = "text-zinc-300 hover:bg-ink-800 hover:text-zinc-50",
+}: {
+  lang: Lang;
+  // Colours; the chat page matches its own toolbar.
+  className?: string;
+}) {
   const code: Lang = lang === "en" ? "zh" : "en";
   const hrefLang = code === "en" ? "en" : "zh-CN";
   const label = code === "en" ? "Switch to English" : "切换到中文";
@@ -28,7 +35,7 @@ export function LangSwitch({ lang }: { lang: Lang }) {
         const bar = /\/page-not-found\/?$/.test(window.location.pathname) ? "/" : window.location.pathname;
         window.location.href = to(code, bar) + window.location.search + window.location.hash;
       }}
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-ink-800 hover:text-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-radeon-500"
+      className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-radeon-500 ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

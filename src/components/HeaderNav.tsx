@@ -59,7 +59,7 @@ export function HeaderNav({
     },
     {
       href: lp(lang, "/handbook"),
-      label: t(lang, "ROCm Q&A", "ROCm 问答"),
+      label: t(lang, "ROCm Assistant", "ROCm 助手"),
       active: section === "handbook",
     },
     {

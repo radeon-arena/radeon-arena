@@ -17,7 +17,7 @@ export function Header({ lang }: { lang: Lang }) {
   // nav moves to a second, horizontally scrollable row. The hardware switch
   // lives on the leaderboard / recipes pages (LeaderboardShell).
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-700 bg-ink-950/90 backdrop-blur">
+    <header data-site-header className="sticky top-0 z-40 border-b border-ink-700 bg-ink-950/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 px-4 sm:px-6 lg:flex-nowrap lg:gap-x-4">
         <Link href={lp(lang, "/")} aria-label="Radeon Arena" className="order-1 flex h-14 shrink-0 items-center gap-2">
             <span className="grid h-7 w-7 place-items-center rounded-md bg-ink-900">

@@ -1,4 +1,4 @@
-// Topics and sample questions shown on an empty ROCm Q&A page. The questions are the kind the
+// Topics and sample questions shown on an empty ROCm Assistant page. The questions are the kind the
 // AMD ROCm community support FAQ answers (installation, local LLMs, frameworks, HIP, performance,
 // hardware), so the first answer a visitor sees comes with sources.
 import type { Lang } from "@/lib/i18n";

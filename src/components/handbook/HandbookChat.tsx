@@ -1,12 +1,15 @@
 "use client";
 
-// The ROCm Q&A chat: conversations on the left, the thread and composer on the right.
+// The ROCm Assistant chat: conversations on the left, the thread and composer on the right.
+// The page has no site header or footer; the sidebar links back to the home page.
 // Each question goes to /api/handbook/chat (radeon_mcp.a2a.handbook), which looks up the
 // AMD ROCm community support FAQ and AMD documentation, then streams the answer of
 // ROCm-Handbook-27B as server-sent events (status, refs, delta, done, error).
 // Conversations are kept in this browser only (localStorage); the server does not store them.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
-import type { Lang } from "@/lib/i18n";
+import Link from "next/link";
+import { lp, type Lang } from "@/lib/i18n";
+import { LangSwitch } from "@/components/LangSwitch";
 import { Markdown, prepareAnswer } from "./Markdown";
 import { topics } from "./starters";
 import {
@@ -28,6 +31,7 @@ import {
 } from "./icons";
 
 const MODEL = "ROCm-Handbook-27B";
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const API = "/api/handbook/chat";
 const STORE = "ra-handbook:v1";
 const SIDEBAR = "ra-handbook:sidebar";
@@ -49,6 +53,8 @@ function strings(lang: Lang) {
   const zh = lang === "zh";
   return {
     zh,
+    title: zh ? "ROCm 助手" : "ROCm Assistant",
+    home: zh ? "回到 Radeon Arena 首页" : "Back to the Radeon Arena home page",
     newChat: zh ? "新对话" : "New chat",
     recent: zh ? "最近对话" : "Recent",
     noHistory: zh ? "还没有对话。问的问题会保存在这里。" : "No conversations yet. Your questions will be listed here.",
@@ -87,7 +93,7 @@ function strings(lang: Lang) {
       : "ROCm-Handbook-27B writes answers from the sources it finds and can be wrong. Check AMD documentation.",
     toBottom: zh ? "回到最新" : "Jump to latest",
     tooLong: zh ? `问题最多 ${MAX_QUESTION} 字` : `Questions are limited to ${MAX_QUESTION} characters`,
-    aboutTitle: zh ? "关于 ROCm 问答" : "About ROCm Q&A",
+    aboutTitle: zh ? "关于 ROCm 助手" : "About ROCm Assistant",
     aboutBody: zh
       ? [
           "回答由 ROCm-Handbook-27B 生成。它由 Qwen3.8-27B 微调而来，模型由合作方 AMD RadeonCloud 提供。",
@@ -109,7 +115,7 @@ function strings(lang: Lang) {
       busy: zh ? "模型正忙，请稍后重试。" : "The model is busy. Try again in a moment.",
       upstream: zh ? "暂时连不上模型服务，请稍后重试。" : "The model service can't be reached right now. Try again shortly.",
       network: zh ? "连接中断了，请检查网络后重试。" : "The connection dropped. Check your network and try again.",
-      not_configured: zh ? "问答服务还没配置好。" : "The Q&A service is not set up yet.",
+      not_configured: zh ? "ROCm 助手还没配置好。" : "ROCm Assistant is not set up yet.",
       invalid_question: zh ? `问题太长了，请缩短到 ${MAX_QUESTION} 字以内。` : `The question is too long. Keep it under ${MAX_QUESTION} characters.`,
       other: (code: string) => (zh ? `出错了（${code}），请重试。` : `Something went wrong (${code}). Try again.`),
     },
@@ -532,11 +538,12 @@ export function HandbookChat({ lang }: { lang: Lang }) {
               <IconPanel />
             </button>
           )}
-          <span className="truncate pl-1 text-[15px] font-semibold tracking-tight text-zinc-100">{MODEL}</span>
+          <h1 className="truncate pl-1 text-[15px] font-semibold tracking-tight text-zinc-100">{s.title}</h1>
           {PREVIEW && (
             <span className="shrink-0 rounded-full border border-radeon-200 bg-radeon-50 px-2 py-px text-[11px] font-medium text-radeon-700">{s.preview}</span>
           )}
           <div className="ml-auto flex items-center gap-1">
+            <LangSwitch lang={lang} className="text-zinc-400 hover:bg-ink-800 hover:text-zinc-100" />
             <button
               type="button"
               onClick={() => setAbout((v) => !v)}
@@ -648,21 +655,27 @@ function Sidebar(props: {
   const { s, lang, convs, activeId, confirmId } = props;
   return (
     <>
-      <div className="flex items-center gap-2 p-3">
-        <button
-          type="button"
-          onClick={props.onNew}
-          className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-ink-600 bg-white text-sm font-medium text-zinc-200 transition-colors hover:border-radeon-300 hover:text-zinc-50"
+      <div className="flex h-12 shrink-0 items-center gap-2 pl-3 pr-2">
+        <Link
+          href={lp(lang, "/")}
+          aria-label="Radeon Arena"
+          title={s.home}
+          className="flex min-w-0 items-center gap-2 rounded-lg py-1 pl-0.5 pr-2 hover:bg-ink-800"
         >
-          <IconPlus size={16} />
-          {s.newChat}
-        </button>
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-ink-900 ring-1 ring-ink-700">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${BASE}/icon.svg`} alt="" width={20} height={20} />
+          </span>
+          <span className="truncate font-semibold tracking-tight text-zinc-50">
+            Radeon<span className="text-radeon-500">Arena</span>
+          </span>
+        </Link>
         <button
           type="button"
           onClick={props.onCollapse}
           aria-label={s.hideSidebar}
           title={s.hideSidebar}
-          className="hidden h-10 w-10 place-items-center rounded-lg text-zinc-400 hover:bg-ink-800 hover:text-zinc-100 md:grid"
+          className="ml-auto hidden h-9 w-9 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-ink-800 hover:text-zinc-100 md:grid"
         >
           <IconPanel />
         </button>
@@ -670,9 +683,19 @@ function Sidebar(props: {
           type="button"
           onClick={props.onClose}
           aria-label={s.close}
-          className="grid h-10 w-10 place-items-center rounded-lg text-zinc-400 hover:bg-ink-800 hover:text-zinc-100 md:hidden"
+          className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-lg text-zinc-400 hover:bg-ink-800 hover:text-zinc-100 md:hidden"
         >
           <IconClose />
+        </button>
+      </div>
+      <div className="px-3 pb-3 pt-1">
+        <button
+          type="button"
+          onClick={props.onNew}
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-ink-600 bg-white text-sm font-medium text-zinc-200 transition-colors hover:border-radeon-300 hover:text-zinc-50"
+        >
+          <IconPlus size={16} />
+          {s.newChat}
         </button>
       </div>
       <nav aria-label={s.recent} className="thin-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-3">
@@ -806,8 +829,8 @@ function Welcome(props: {
     <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-4 py-10 sm:px-6">
       <div className="mb-7 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" width={44} height={44} className="mx-auto mb-4 h-11 w-11 rounded-xl shadow-sm" />
-        <h1 className="text-[26px] font-semibold tracking-tight text-zinc-50 sm:text-[30px]">{s.welcome}</h1>
+        <img src={`${BASE}/icon.svg`} alt="" width={44} height={44} className="mx-auto mb-4 h-11 w-11 rounded-xl shadow-sm" />
+        <h2 className="text-[26px] font-semibold tracking-tight text-zinc-50 sm:text-[30px]">{s.welcome}</h2>
         <p className="mx-auto mt-2 max-w-2xl text-balance text-[15px] leading-7 text-zinc-400">{s.welcomeSub}</p>
       </div>
       {props.composer}

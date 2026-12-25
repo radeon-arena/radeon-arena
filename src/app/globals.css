@@ -50,7 +50,7 @@ body {
   }
 }
 
-/* ROCm Q&A (/handbook): the chat fills the window under the header, without page scroll or footer. */
+/* ROCm Assistant (/handbook): the chat fills the window, without the site header, page scroll or footer. */
 body:has([data-fullbleed]) {
   height: 100dvh;
   overflow: hidden;
@@ -60,7 +60,7 @@ body:has([data-fullbleed]) > main {
   min-height: 0;
   flex-direction: column;
 }
-body:has([data-fullbleed]) [data-site-footer] {
+body:has([data-fullbleed]) :is([data-site-header], [data-site-footer]) {
   display: none;
 }
 

@@ -1,4 +1,4 @@
-// Line icons for the ROCm Q&A page (24px grid, 1.8 stroke, currentColor).
+// Line icons for the ROCm Assistant page (24px grid, 1.8 stroke, currentColor).
 import type { ReactNode, SVGProps } from "react";
 
 type Props = SVGProps<SVGSVGElement> & { size?: number };
