@@ -58,6 +58,11 @@ export function HeaderNav({
       active: section === "agent",
     },
     {
+      href: lp(lang, "/handbook"),
+      label: t(lang, "ROCm Q&A", "ROCm 问答"),
+      active: section === "handbook",
+    },
+    {
       href: lp(lang, "/blog"),
       label: t(lang, "Blog", "博客"),
       active: section === "blog",

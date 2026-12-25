@@ -4,7 +4,7 @@ import { lp, t, type Lang } from "@/lib/i18n";
 
 export function Footer({ lang }: { lang: Lang }) {
   return (
-    <footer className="mt-16 border-t border-ink-800 bg-ink-950">
+    <footer data-site-footer className="mt-16 border-t border-ink-800 bg-ink-950">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-4">
           <div>
