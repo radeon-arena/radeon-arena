@@ -42,8 +42,8 @@ export function Footer({ lang }: { lang: Lang }) {
             <p className="text-sm text-zinc-500">
               {t(
                 lang,
-                "Benchmarks measured by RadeonArena on AMD RDNA hardware—Radeon 8060S (Strix Halo), Radeon AI PRO R9700 and Radeon PRO W7900. Real numbers, refreshed continuously.",
-                "全部由 Radeon Arena 在 AMD RDNA 硬件上实测：Radeon 8060S（Strix Halo）、Radeon AI PRO R9700 和 Radeon PRO W7900。数据持续更新。",
+                "Benchmarks measured by RadeonArena on AMD RDNA hardware—Radeon 8060S (Strix Halo), Radeon AI PRO R9700 and Radeon PRO W7900. Radeon RX 7900 XTX results are contributed by the community. Real numbers, refreshed continuously.",
+                "Radeon 8060S（Strix Halo）、Radeon AI PRO R9700 和 Radeon PRO W7900 的结果由 Radeon Arena 实测，Radeon RX 7900 XTX 的结果由社区贡献。数据持续更新。",
               )}
             </p>
             <a href={lp(lang, "/strix/leaderboard")} className="mt-3 inline-block text-sm text-radeon-400 hover:text-radeon-300">

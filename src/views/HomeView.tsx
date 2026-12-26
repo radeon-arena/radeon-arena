@@ -16,7 +16,7 @@ function ways(lang: Lang): Way[] {
           ask: "哪个模型在我的显卡上跑得快？",
           name: "榜单",
           href: lp(lang, "/strix/leaderboard"),
-          body: "Strix Halo、Radeon AI PRO R9700、Radeon PRO W7900 上的实测推理速度，目前收录的是大语言模型。按品牌、模型、推理框架筛选，筛选结果写在网址里，复制就能分享。",
+          body: "Strix Halo、Radeon AI PRO R9700、Radeon PRO W7900 和 Radeon RX 7900 XTX（社区贡献）上的实测推理速度，目前收录的是大语言模型。按品牌、模型、推理框架筛选，筛选结果写在网址里，复制就能分享。",
           go: "打开榜单",
         },
         {
@@ -46,7 +46,7 @@ function ways(lang: Lang): Way[] {
           ask: "Which model runs fast on my GPU?",
           name: "Leaderboard",
           href: lp(lang, "/strix/leaderboard"),
-          body: "Measured inference speed on Strix Halo, Radeon AI PRO R9700 and Radeon PRO W7900; the board holds large language models today. Filter by brand, model and framework; the filter is kept in the address, so a view can be shared by copying it.",
+          body: "Measured inference speed on Strix Halo, Radeon AI PRO R9700, Radeon PRO W7900 and Radeon RX 7900 XTX (community-contributed); the board holds large language models today. Filter by brand, model and framework; the filter is kept in the address, so a view can be shared by copying it.",
           go: "Open the leaderboard",
         },
         {

@@ -38,18 +38,21 @@ const ENGINE_IMAGE: Record<string, Record<string, string>> = {
   strix: { llamacpp: "halo-llamacpp", vllm: "halo-vllm", "vllm-main": "halo-vllm-main" },
   w7900: { llamacpp: "w7900-llamacpp", vllm: "w7900-vllm", "vllm-main": "w7900-vllm-main" },
   r9700: { llamacpp: "r9700-llamacpp", vllm: "r9700-vllm", "vllm-main": "r9700-vllm-main" },
+  rx7900xtx: { llamacpp: "w7900-llamacpp", vllm: "w7900-vllm", "vllm-main": "w7900-vllm-main" },
 };
 
 const DEVICE_GPU: Record<string, string> = {
   strix: "Strix Halo / Radeon 8060S (gfx1151)",
   w7900: "Radeon PRO W7900",
   r9700: "Radeon AI PRO R9700",
+  rx7900xtx: "Radeon RX 7900 XTX",
 };
 
 const DEVICE_ARCH: Record<string, string> = {
   strix: "gfx1151",
   w7900: "gfx1100",
   r9700: "gfx1201",
+  rx7900xtx: "gfx1100",
 };
 
 export function bundleUrl(): string {
