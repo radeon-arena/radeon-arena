@@ -107,7 +107,7 @@ curl -s https://radeon-arena.com/a2a/register/verify \\
   -d "{\\"install_id\\":\\"$INSTALL_ID\\",\\"email\\":\\"you@example.com\\",\\"code\\":\\"123456\\"}"
 # => {"install_id": "...", "token": "...", "token_type": "Bearer"}`;
 
-export const ASK = `# TOKEN is the token from step 1.
+export const ASK = `# TOKEN is the access_token from step 1.
 MSG_ID=$(python3 -c 'import uuid; print(uuid.uuid4())')
 curl -s https://radeon-arena.com/a2a \\
   -H "Authorization: Bearer $TOKEN" \\
@@ -117,14 +117,14 @@ curl -s https://radeon-arena.com/a2a \\
         "message": {"messageId": "'"$MSG_ID"'", "role": "ROLE_USER",
           "parts": [{"data": {"action": "ask", "language": "en",
             "question": "How do I check that PyTorch can see my Radeon GPU on Ubuntu?"}}]},
-        "configuration": {"returnImmediately": true}}}'
+        "configuration": {"returnImmediately": true, "historyLength": 0}}}'
 # => result.task with its id, contextId and status`;
 
 export const POLL = `curl -s https://radeon-arena.com/a2a \\
   -H "Authorization: Bearer $TOKEN" \\
   -H 'A2A-Version: 1.0' \\
   -H 'Content-Type: application/json' \\
-  -d '{"jsonrpc": "2.0", "id": 2, "method": "GetTask", "params": {"id": "TASK_ID"}}'`;
+  -d '{"jsonrpc": "2.0", "id": 2, "method": "GetTask", "params": {"id": "TASK_ID", "historyLength": 0}}'`;
 
 export const DEVICE = `curl -s https://radeon-arena.com/oauth/device_authorization -d client_id=my-agent
 # => {"device_code": "radc_...", "user_code": "ABCD-EFGH",
@@ -145,7 +145,7 @@ export const FOLLOW_UP = `{"jsonrpc": "2.0", "id": 3, "method": "SendMessage", "
     "parts": [{"data": {"action": "answer", "text": "Use a smaller quantization.",
       "state": {..., "situation": {"kind": "deploy", "framework": "llamacpp", "model": "Qwen3-8B",
                                    "plan": {...}, "current_step": "s1", ...}}}}]},
-  "configuration": {"returnImmediately": true}}}`;
+  "configuration": {"returnImmediately": true, "historyLength": 0}}}`;
 
 export const EXAMPLES = `{"action": "ask", "question": "Which ROCm release supports gfx1151?",
  "state": {...}, "language": "en"}
@@ -184,7 +184,7 @@ export const PROFILE = `{
         "memory_gb": 96,
         "dedicated_memory_gb": 0.5,
         "unified_memory": true,
-        "driver_version": "32.0.21025.10016",
+        "driver_version": "6.16.6",
         "gtt_gb": null,
         "pci_slot": null,
         "hip_index": 0

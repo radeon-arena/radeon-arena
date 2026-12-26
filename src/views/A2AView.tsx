@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { API } from "@/lib/site";
 import { lp, t, type Lang } from "@/lib/i18n";
+import { CopyCode } from "@/components/CopyCode";
 import { FrameworkTable } from "@/views/Frameworks";
 
 // Introduction to Radeon Arena A2A: the AMD GPU Support Agent as a service that a
@@ -141,7 +142,7 @@ function reasons(lang: Lang): Item[] {
     ? [
         {
           title: "针对这台机器",
-          body: "每个请求都带本机的显卡型号、显存、内存、系统、内核、ROCm 版本和已部署的服务。回答、修法和方案都按这些来写。",
+          body: "agent 把本机的显卡型号、显存、内存、系统、内核、ROCm 版本和已部署的服务一起发来，回答、修法和方案都按这些来写。",
         },
         {
           title: "实测排在前面",
@@ -167,7 +168,7 @@ function reasons(lang: Lang): Item[] {
     : [
         {
           title: "Written for the machine at hand",
-          body: "Every request carries the PC's GPU model, GPU memory, system memory, OS, kernel, ROCm version and the services already deployed. Answers, fixes and plans are written from those.",
+          body: "Your agent sends the PC's GPU model, GPU memory, system memory, OS, kernel, ROCm version and the services already deployed. Answers, fixes and plans are written from those.",
         },
         {
           title: "Measurements come first",
@@ -204,6 +205,24 @@ function steps(lang: Lang): Item[] {
         { title: "Connect your agent", body: "Pick one of three ways: the Agent Card, the JSON-RPC endpoint or the rlh command line. See the next section." },
         { title: "Let it ask with the machine's details", body: "Each request carries the PC's hardware and software versions and your own words; an answer, fixes or a plan come back. Running anything stays on your side: your agent shows you what came back, then runs it on the PC." },
       ];
+}
+
+// Sent as is to the person's own agent, so it names full addresses and the sign-in method.
+function prompt(lang: Lang): string {
+  const docs = `https://radeon-arena.com${lp(lang, API.docs)}`;
+  return lang === "zh"
+    ? `用 Radeon Arena 的 AMD GPU Support Agent（A2A 接口）帮我解决 AMD 设备上的 AI 问题。
+1. 先读 ${API.agentCard} 和 ${docs}
+2. 用设备授权登录：把链接和确认码给我，等我授权；令牌存在本机，下次接着用
+3. 检测这台机器的显卡、驱动、系统和 ROCm 版本，填进状态文件一起发
+4. 问它：<换成你的问题>
+每条命令都先给我看过再运行。`
+    : `Use Radeon Arena's AMD GPU Support Agent (an A2A endpoint) to help me with AI on my AMD hardware.
+1. Read ${API.agentCard} and ${docs} first.
+2. Sign in with device authorization: give me the link and the code, then wait for my approval. Keep the token on this machine for next time.
+3. Detect this machine's GPU, driver, OS and ROCm versions and send them in the state file.
+4. Ask it: <your question>
+Show me every command before you run it.`;
 }
 
 type Row = { label: string; a2a: string; helper: string };
@@ -372,7 +391,19 @@ export function A2AView({ lang }: { lang: Lang }) {
 
       <section aria-labelledby="a2a-start" className={section}>
         <h2 id="a2a-start" className={h2}>{t(lang, "Get started", "开始使用")}</h2>
-        <ol className="mt-6 grid gap-8 md:grid-cols-3">
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
+          {t(
+            lang,
+            "The quickest way is to send this to your agent, with your own question in step 4. The agent has to be able to open web pages and run commands.",
+            "最省事的办法是把这段话发给你的 agent，第 4 步换成你的问题。agent 要能访问网页、运行命令。",
+          )}
+        </p>
+        <div className="relative mt-4 max-w-3xl rounded-lg border border-ink-700 bg-ink-850">
+          <CopyCode text={prompt(lang)} label={t(lang, "Copy the message for your agent", "复制发给 agent 的话")} />
+          <pre className="whitespace-pre-wrap break-words p-4 pr-20 font-sans text-sm leading-7 text-zinc-200">{prompt(lang)}</pre>
+        </div>
+        <p className="mt-10 text-sm text-zinc-400">{t(lang, "Or connect it yourself:", "也可以自己接：")}</p>
+        <ol className="mt-4 grid gap-8 md:grid-cols-3">
           {steps(lang).map((s, i) => (
             <li key={s.title}>
               <span className="text-sm font-semibold text-radeon-600">{i + 1}</span>

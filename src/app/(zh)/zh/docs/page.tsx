@@ -26,7 +26,7 @@ const TOC = [
   ["versioning", "版本"],
 ] as const;
 
-const ASK_ZH = `# TOKEN 是第 1 步拿到的令牌
+const ASK_ZH = `# TOKEN 是第 1 步拿到的 access_token
 MSG_ID=$(python3 -c 'import uuid; print(uuid.uuid4())')
 curl -s https://radeon-arena.com/a2a \\
   -H "Authorization: Bearer $TOKEN" \\
@@ -36,7 +36,7 @@ curl -s https://radeon-arena.com/a2a \\
         "message": {"messageId": "'"$MSG_ID"'", "role": "ROLE_USER",
           "parts": [{"data": {"action": "ask", "language": "zh",
             "question": "在 Ubuntu 上怎么确认 PyTorch 能识别我的 Radeon 显卡？"}}]},
-        "configuration": {"returnImmediately": true}}}'
+        "configuration": {"returnImmediately": true, "historyLength": 0}}}'
 # => result.task，含任务 id、contextId 和状态`;
 
 const EXAMPLES_ZH = `{"action": "ask", "question": "哪个 ROCm 版本支持 gfx1151？",
@@ -108,7 +108,7 @@ export default function ApiDocsPageZh() {
                 ["JSON Schema", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["支持的框架", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink>（无需登录）：AMD Lemonade、llama.cpp、Ollama、LM Studio、vLLM、SGLang、Strata、Radiance</span>],
                 ["鉴权", "免费账户的 Bearer 令牌"],
-                ["限频", "每个账户每分钟 30 条消息"],
+                ["限频", "每个账户每分钟 30 条消息，同时处理 5 条"],
                 ["回复语言", <span key="l">任意请求里设 <C>language</C>：<C>en</C> 或 <C>zh</C></span>],
                 ["流式输出、推送通知", <span key="p">不支持，用 <C>GetTask</C> 轮询。</span>],
               ]}
@@ -116,13 +116,13 @@ export default function ApiDocsPageZh() {
           </header>
 
           <Section id="quickstart" title="快速上手">
-            <p><strong className="text-zinc-100">1. 拿到令牌。</strong>生成一个 UUID 作为 <C>install_id</C>，再验证邮箱。</p>
-            <Code lang="bash">{REGISTER_ZH}</Code>
+            <p><strong className="text-zinc-100">1. 拿到令牌。</strong>使用者在浏览器里登录并授权一次；也可以用<a href="#email-code" className="text-radeon-500 hover:text-radeon-600">邮箱验证码</a>。</p>
+            <Code lang="bash">{DEVICE_ZH}</Code>
             <p><strong className="text-zinc-100">2. 提问。</strong></p>
             <Code lang="bash">{ASK_ZH}</Code>
             <p>
-              <strong className="text-zinc-100">3. 轮询回复。</strong>每 2 到 3 秒调用一次 <C>GetTask</C>，直到状态不再是{" "}
-              <C>TASK_STATE_SUBMITTED</C> 或 <C>TASK_STATE_WORKING</C>。回复在 <C>result.status.message</C> 里。
+              <strong className="text-zinc-100">3. 轮询回复。</strong>每 5 秒调用一次 <C>GetTask</C>，直到状态不再是{" "}
+              <C>TASK_STATE_SUBMITTED</C> 或 <C>TASK_STATE_WORKING</C>，可能要等几分钟。回复在 <C>result.status.message</C> 里。
             </p>
             <Code lang="bash">{POLL}</Code>
           </Section>
@@ -136,7 +136,7 @@ export default function ApiDocsPageZh() {
             <p>
               你的应用或智能体不用登录 GitHub，也不经手使用者的密码：使用者把邮箱里收到的验证码告诉你，或者在浏览器里登录并授权一次。账户在使用者第一次验证邮箱或登录时自动建立。
             </p>
-            <H3>邮箱验证码</H3>
+            <H3 id="email-code">邮箱验证码</H3>
             <Endpoint
               labels={EP_LABELS}
               route="POST /a2a/register"
@@ -163,6 +163,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>验证码是 6 位数字，10 分钟内有效，输错 5 次作废。可以请使用者把验证码告诉你，也可以改用设备授权。</p>
+            <Code lang="bash">{REGISTER_ZH}</Code>
             <H3>设备授权</H3>
             <p>
               OAuth 2.0 设备授权（RFC 8628），适合收不到跳转的客户端（命令行、终端里的智能体）：使用者在任何一台设备的浏览器里打开{" "}
@@ -196,8 +197,8 @@ export default function ApiDocsPageZh() {
                 <span key="7"><C>429</C> <C>slow_down</C>：同一 IP 提交了过多不存在的 <C>device_code</C></span>,
               ]}
             />
-            <Code lang="bash">{DEVICE_ZH}</Code>
             <p>
+              命令见<a href="#quickstart" className="text-radeon-500 hover:text-radeon-600">快速上手</a>。
               <C>verification_uri_complete</C> 带着 <C>user_code</C>，适合做成链接或二维码。早先的 <C>POST /api/device/start</C> 和{" "}
               <C>POST /api/device/token</C> 已在 0.2.101 下线，返回 <C>410</C>；用它们拿到的令牌照常可用。
             </p>
@@ -256,11 +257,18 @@ export default function ApiDocsPageZh() {
                 [<C key="1">message.parts</C>, "array", <span key="3">一个带 <C>action</C> 的 <C>data</C> 部件（见<a href="#actions" className="text-radeon-500 hover:text-radeon-600">动作</a>），可再加一个 <C>text</C> 部件。</span>],
                 [<span key="1"><C>message.taskId</C>、<C>message.contextId</C></span>, "string", "两个都填，表示继续已有任务"],
                 [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">建议设为 true：立即返回任务，再用 <C>GetTask</C> 轮询。</span>],
+                [<C key="1">configuration.historyLength</C>, "integer", <span key="3">返回的任务里 <C>history</C> 带最近几条消息，<C>0</C> 为不带；不填时带回整段对话。</span>],
               ]}
             />
             <p>返回 <C>result.task</C>。</p>
             <H3>GetTask</H3>
-            <Table head={["参数", "类型", "说明"]} rows={[[<C key="1">id</C>, "string", "任务 id"]]} />
+            <Table
+              head={["参数", "类型", "说明"]}
+              rows={[
+                [<C key="1">id</C>, "string", "任务 id"],
+                [<C key="1">historyLength</C>, "integer", <span key="3">同 <C>SendMessage</C>。轮询时填 <C>0</C>；<C>status.message</C> 里的回复不受影响。</span>],
+              ]}
+            />
             <p>返回的 <C>result</C> 就是任务本身。轮询不计入消息限频。</p>
             <H3>其他方法</H3>
             <p>
@@ -285,20 +293,20 @@ export default function ApiDocsPageZh() {
             <Table
               head={["action", "任务", "字段", "回复"]}
               rows={[
-                [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">ask</C>, "新任务", <span key="3"><C>question</C>（必填，最多 4,000 字符）、<C>state</C></span>, <span key="4"><C>radeonrun.answer/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">troubleshoot</C>, "新任务", <span key="3"><C>error_text</C>（必填，取最后 4,096 个字符）、<C>context</C>（最多 2,000）、<C>state</C></span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "新任务", <span key="3"><C>state</C>（必填）、<C>need</C>（必填：要运行的模型或任务，最多 2,000）；分步部署时加 <C>guided: true</C>，<C>need</C> 可省；要先选模型再选框架时再加 <C>{'guided_first: "model"'}</C></span>, <span key="4"><C>radeonrun.plan/v1</C> 或 <C>radeonrun.need_info/v1</C>；分步部署时为推荐框架（先选模型时为推荐模型）的 <C>radeonrun.options/v1</C></span>],
                 [<C key="1">remove</C>, "新任务", <span key="3"><C>need</C>（必填：用户的原话，最多 2,000）、<C>deployments</C>（必填：客户端记下的本机部署，每项 <C>service</C>、<C>label</C>、<C>base_url</C>、<C>model</C>、<C>record</C>：方案和每步命令、<C>footprint</C>、实际执行过的步骤和修复、服务进程；不含 API Key）、<C>state</C>（必填）</span>, <span key="4">Agent 判断要移除什么，不清楚时返回 <C>radeonrun.need_info/v1</C> 询问；否则返回 <C>purpose</C> 为 <C>remove</C> 的 <C>radeonrun.plan/v1</C>。之后同部署任务</span>],
-                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, "同类型的下一条回复"],
+                [<C key="1">answer</C>, "同一任务", <span key="3"><C>text</C>（必填，最多 4,000）、<C>state</C>（含 <C>situation</C>；部署和移除任务里必填）</span>, "同类型的下一条回复"],
                 [<C key="1">choose</C>, "同一任务", <span key="3"><C>stage</C>（必填：<C>framework</C> 或 <C>model</C>）、<C>choice</C>（必填，自由文本，最多 2,000：可以是推荐里的，也可以是推荐以外的任何选择、偏好或提问）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>framework</C> 之后：推荐模型的 <C>radeonrun.options/v1</C>（用户提问时会再次给出框架推荐）；<C>model</C> 之后：<C>radeonrun.plan/v1</C></span>],
                 [<C key="1">report_issue</C>, "同一任务", <span key="3"><C>error_text</C>（必填）、<C>step_id</C>（方案步骤，如 <C>s2</C>）、<C>state</C>（必填）</span>, <span key="4"><C>radeonrun.fix/v1</C> 或 <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值）、<C>note</C>（最多 1,000）、<C>state</C>（必填，含 <C>situation</C>）</span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
+                [<C key="1">report_result</C>, "同一任务", <span key="3"><C>success</C>（必填，布尔值：使用者的问题有没有解决）、<C>note</C>（最多 1,000）、<C>state</C>（含 <C>situation</C>；部署和移除任务里必填）</span>, <span key="4"><C>radeonrun.result/v1</C>，任务随即结束。</span>],
               ]}
             />
             <p>没标必填的字段都是可选的。在已有任务里，只带 text 部件的消息按追问处理。</p>
             <H3 id="language">回复语言</H3>
             <p>
-              任何动作都可以带 <C>language</C>：<C>en</C> 为英文，<C>zh</C> 为简体中文。它决定回复的语言，包括引用标签和已知问题修复步骤。设置后在同一任务里一直有效，直到再次指定。不指定时，按你提问所用的语言回复。其他取值返回
+              任何动作都可以带 <C>language</C>：<C>en</C> 为英文，<C>zh</C> 为简体中文。它决定回复的语言，包括引用标签和已知问题修复步骤。设置后在同一任务里一直有效，直到再次指定。不指定时，按你提问所用的语言回复。可以带地区后缀，如 <C>zh-CN</C>；其他取值返回
               <C>invalid_language</C>。字段名、Schema 名、枚举值和错误码在所有语言下都相同。
             </p>
             <H3>示例</H3>
@@ -308,7 +316,13 @@ export default function ApiDocsPageZh() {
             <H3 id="state">状态文件 state</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。下面每个字段都必须有，可以多加，不能少；不知道或还不适用的填 <C>null</C> 或空列表，示例里的 <C>...</C> 表示省略的其余字段。软硬件部分每次请求重新检测。<C>notes</C> 最多用 4,000 字符；对话删除后，账户下只留软硬件版本型号，备注和已运行的服务不留。
+              <C>state</C> 写这台机器的情况和对话进行到哪一步。部署和移除任务必须带；提问和排障可以不带，但回复就不针对这台机器，对话被删除后也接不上。
+            </p>
+            <p>
+              带状态文件时，上面的字段都必须有，只有 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>、<C>user_groups</C>、<C>label</C> 和 <C>footprint</C> 可以省；不知道或还不适用的填 <C>null</C> 或空列表，示例里的 <C>...</C> 表示省略的其余字段。Schema 里没有的字段可以带，但不会被读取；其他值得说明的情况写进 <C>notes</C>（最多用 4,000 字符）。
+            </p>
+            <p>
+              <C>gfx</C> 是 GPU 架构代号，如 <C>gfx1151</C> 或 <C>gfx1201</C>；<C>gpus</C> 最多列 16 块 GPU。容量单位是 GiB。<C>mcp_client</C> 和 <C>version</C> 填你的应用或 agent 的名字和版本，不用 MCP 也填在这里；<C>transport</C> 和 <C>executor</C> 可以留 <C>null</C>。在 WSL 里，系统、内存和磁盘填 Linux 这一侧的，<C>driver_version</C> 填 Windows 驱动，<C>kfd_access</C> 填 <C>null</C>，Windows 版本写进 <C>notes</C>。软硬件部分每次请求重新检测。对话删除后，账户下只留软硬件版本型号，备注和已运行的服务不留。
             </p>
           </Section>
 
@@ -346,7 +360,7 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>步骤有 <C>title</C>，适用时还有 <C>run</C>（命令）、<C>expect</C>（成功标志）、<C>needs_admin</C> 和 <C>risk</C>。<C>risk</C> 为 <C>{"{"}level, reasons{"}"}</C>，由 A2A 模型结合本机配置逐条判断：<C>high</C> 可能丢数据、无法开机、暴露端口或写满系统盘；<C>medium</C> 改动系统设置或需要管理员，可恢复。客户端应在使用者一次性授权前展示风险。</p>
-            <p>每个请求都带状态文件 <C>state</C>，以最新一份为准：<C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已部署的服务；带 <C>footprint</C> 时，Agent 会在更换模型或框架时问复用还是重装、旧服务怎么处理）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复，续聊时必填。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注）和 <C>log</C>（对话过程日志：每次请求、执行的步骤、回退、分叉、停止，各记做了什么和结果，正在进行的那条结果为空；回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。格式不对返回 <C>invalid_state</C>。</p>
+            <p>状态文件 <C>state</C> 以最新一份为准，内容有 <C>hardware</C>（CPU、GPU 型号与驱动、内存总量和可用量、磁盘总量和剩余）、<C>software</C>（系统、ROCm、Docker、Python 等版本）、<C>deployments</C>（本机已部署的服务；带 <C>footprint</C> 时，Agent 会在更换模型或框架时问复用还是重装、旧服务怎么处理）、<C>situation</C>（当前情况：框架、模型、做到哪一步、各步结果、最近的报错和修复；对话删除后就靠它接着聊。框架、模型和量化可以留空，也可以是用户的选择、偏好，或列出几个让 A2A 比较）、<C>notes</C>（用户写的备注和其他值得说明的情况）和 <C>log</C>（对话过程日志：每次请求、执行的步骤、回退、分叉、停止，各记做了什么和结果，正在进行的那条结果为空；回退点之后的内容作废；用最后 100 条）。字段见请求 Schema。A2A 保留对话 24 小时（自最后一次活动起），之后带上 <C>state</C>，用同一 <C>contextId</C>、不带 <C>taskId</C> 发送即可接着聊。状态文件格式不对返回 <C>invalid_state</C>。</p>
           </Section>
 
           <Section id="schemas" title="JSON Schema">
@@ -377,7 +391,7 @@ export default function ApiDocsPageZh() {
               head={["error", "含义"]}
               rows={[
                 [<C key="1">authentication_required</C>, "令牌没有关联到已验证的账户"],
-                [<C key="1">rate_limited</C>, <span key="2">每分钟超过 30 条消息，<C>retry_after</C> 秒后重试。</span>],
+                [<C key="1">rate_limited</C>, <span key="2">每分钟超过 30 条消息，或已有 5 条在处理，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">server_busy</C>, <span key="2">助手繁忙，<C>retry_after</C> 秒后重试。</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> 没有带问题</span>],
                 [<C key="1">invalid_removal</C>, <span key="2"><C>remove</C> 没有带用户原话或部署记录</span>],
@@ -402,8 +416,9 @@ export default function ApiDocsPageZh() {
           <Section id="limits" title="限额">
             <ul className="list-disc space-y-1 pl-5">
               <li>每个账户每分钟 30 条消息。追问计入，<C>GetTask</C> 轮询不计入。</li>
+              <li>每个账户同时最多处理 5 条消息，再发返回 <C>rate_limited</C>。</li>
               <li>不限会话数、每日次数和轮数。</li>
-              <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 2 到 3 秒轮询一次。</li>
+              <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 5 秒轮询一次。</li>
               <li>请求体最大 32 MB。</li>
               <li>每个 IP 每小时（IPv6 按 /64 算一个地址）：<C>POST /oauth/device_authorization</C> 20 次（只计参数合规的请求）；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。两个 OAuth 接口返回 <C>429</C> 时带 <C>Retry-After</C>。</li>
               <li>每个邮箱地址每小时 5 个验证码。</li>
@@ -433,13 +448,14 @@ export default function ApiDocsPageZh() {
               文件的版本写在文件名里。下表没有列出的版本只改了服务端，没有改接口。
             </p>
             <p>
-              本页描述的是 v1：A2A 接口和它的两份 Schema、登录接口。从 0.2.101 起，v1 内只增不减：可以新增可选的请求字段、回复字段、回复类型、错误码和动作；
+              本页描述的是 v1：A2A 接口和它的两份 Schema、登录接口。从 0.2.101 起，v1 内只增不减：可以新增可选的请求字段、回复字段、回复类型、错误码和动作，也可以把必填的请求字段改为选填；
               本页写明的内容不删除，含义不变。所以请忽略不认识的字段，遇到不认识的错误码或回复类型按这次请求失败处理。做不到只增不减的改动会换新的
-              Schema 文件和数据类型名（<C>v2</C>），并写进下表。不在此列的有：文字部件和错误提示的措辞、限额。
+              Schema 文件和数据类型名（<C>v2</C>），并写进下表；此后 v1 至少再保留 6 个月。不在此列的有：文字部件和错误提示的措辞、限额。
             </p>
             <Table
               head={["版本", "变化"]}
               rows={[
+                [<C key="1">1.0.0</C>, <span key="2">v1 的第一个 1.x 版本。<C>ask</C>、<C>troubleshoot</C> 和它们的追问（<C>answer</C>、<C>report_result</C>）里 <C>state</C> 改为选填，服务端此前就接受不带的请求；部署和移除任务仍必须带。写明 <C>SendMessage</C>、<C>GetTask</C> 本来就支持的 <C>historyLength</C>。状态文件里的 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>、<C>user_groups</C>，以及 <C>deployments</C> 的 <C>label</C>、<C>footprint</C>，此前只接收、没有用上，从这一版起生效；<C>kfd_access</C>、<C>unified_memory</C> 填 <C>null</C> 按“不知道”处理，不再当作 <C>false</C>。</span>],
                 [<C key="1">0.2.101</C>, <span key="2">接口按 v1 定稿，此后只增不减（见上）。下线：<C>POST /api/device/start</C> 和 <C>POST /api/device/token</C>（返回 <C>410</C>，请用设备授权）、请求字段 <C>profile</C> 和 <C>current_state</C>（不带 <C>state</C> 时返回 <C>invalid_state</C>）、文档里没有的动作 <C>revise</C>。新任务必须带 <C>action</C>：第一条消息没有 <C>action</C> 时返回新错误码 <C>action_required</C>，此前按 <C>start</C> 处理。</span>],
                 [<C key="1">0.2.98</C>, <span key="2">对方案某一步失败后的反问（带 <C>step_id</C> 的 <C>radeonrun.need_info/v1</C>）用 <C>answer</C> 回答时，继续这一步的诊断，不再改写方案；诊断会参考之前给过的修复。<C>escalate</C> 按对方案步骤给出修复的次数计，反问不计。<C>report_result</C> 总会记录结果并结束任务，与服务无关的 <C>note</C> 不保留。新任务里的未知 <C>action</C> 为 <C>TASK_STATE_REJECTED</C>。回复 Schema：<C>radeonrun.error/v1</C> 补上 <C>reason</C>；<C>radeonrun.fix/v1</C> 去掉从未返回过的 <C>also_matched</C>。</span>],
                 [<C key="1">0.2.97</C>, <span key="2">参数不合规的 <C>POST /oauth/device_authorization</C> 和 <C>POST /oauth/token</C> 请求不再计入按 IP 的限额。</span>],

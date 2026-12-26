@@ -73,7 +73,7 @@ export default function ApiDocsPage() {
                 ["JSON Schemas", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["Supported frameworks", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink> (no sign-in): AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata, Radiance</span>],
                 ["Authentication", "Bearer token from a free account"],
-                ["Rate limit", "30 messages per minute per account"],
+                ["Rate limit", "30 messages per minute per account, 5 in progress at a time"],
                 ["Reply language", <span key="l"><C>language</C>: <C>en</C> or <C>zh</C>, set in any request</span>],
                 ["Streaming, push notifications", <span key="p">Not supported. Poll with <C>GetTask</C>.</span>],
               ]}
@@ -81,14 +81,14 @@ export default function ApiDocsPage() {
           </header>
 
           <Section id="quickstart" title="Quickstart">
-            <p><strong className="text-zinc-100">1. Get a token.</strong> Generate a UUID as <C>install_id</C>, then verify your email address.</p>
-            <Code lang="bash">{REGISTER}</Code>
+            <p><strong className="text-zinc-100">1. Get a token.</strong> The person signs in and approves once in a browser; an <a href="#email-code" className="text-radeon-500 hover:text-radeon-600">email code</a> works too.</p>
+            <Code lang="bash">{DEVICE}</Code>
             <p><strong className="text-zinc-100">2. Ask a question.</strong></p>
             <Code lang="bash">{ASK}</Code>
             <p>
-              <strong className="text-zinc-100">3. Poll for the reply.</strong> Call <C>GetTask</C> every 2 to 3 seconds
-              until the state is no longer <C>TASK_STATE_SUBMITTED</C> or <C>TASK_STATE_WORKING</C>. The reply is in{" "}
-              <C>result.status.message</C>.
+              <strong className="text-zinc-100">3. Poll for the reply.</strong> Call <C>GetTask</C> every 5 seconds
+              until the state is no longer <C>TASK_STATE_SUBMITTED</C> or <C>TASK_STATE_WORKING</C>; this can take several
+              minutes. The reply is in <C>result.status.message</C>.
             </p>
             <Code lang="bash">{POLL}</Code>
           </Section>
@@ -105,7 +105,7 @@ export default function ApiDocsPage() {
               tells it the code sent to their email address, or signs in and approves once in a browser. The account is
               created the first time they verify an email address or sign in.
             </p>
-            <H3>Email code</H3>
+            <H3 id="email-code">Email code</H3>
             <Endpoint
               route="POST /a2a/register"
               body={<span><C>install_id</C> (a UUID you generate), <C>email</C></span>}
@@ -130,6 +130,7 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>The code has 6 digits and expires after 10 minutes. Five wrong attempts invalidate it. Ask the person for the code, or use device authorization.</p>
+            <Code lang="bash">{REGISTER}</Code>
             <H3>Device authorization</H3>
             <p>
               The OAuth 2.0 device authorization grant (RFC 8628), for clients that cannot receive a redirect (command
@@ -165,8 +166,8 @@ export default function ApiDocsPage() {
                 <span key="7"><C>429</C> <C>slow_down</C>: too many unknown device codes from one IP address</span>,
               ]}
             />
-            <Code lang="bash">{DEVICE}</Code>
             <p>
+              The commands are in the <a href="#quickstart" className="text-radeon-500 hover:text-radeon-600">Quickstart</a>.{" "}
               <C>verification_uri_complete</C> carries the user code, for a link or a QR code. The earlier{" "}
               <C>POST /api/device/start</C> and <C>POST /api/device/token</C> were removed in 0.2.101 and return{" "}
               <C>410</C>; tokens they issued keep working.
@@ -226,11 +227,18 @@ export default function ApiDocsPage() {
                 [<C key="1">message.parts</C>, "array", <span key="3">One <C>data</C> part with an <C>action</C> (see <a href="#actions" className="text-radeon-500 hover:text-radeon-600">Actions</a>). An optional <C>text</C> part.</span>],
                 [<span key="1"><C>message.taskId</C>, <C>message.contextId</C></span>, "string", "Set both to continue an existing task"],
                 [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">Recommended. Returns the task at once; then poll <C>GetTask</C>.</span>],
+                [<C key="1">configuration.historyLength</C>, "integer", <span key="3">How many of the latest messages the task’s <C>history</C> carries: <C>0</C> for none. Without it, the whole conversation is returned.</span>],
               ]}
             />
             <p>Returns <C>result.task</C>.</p>
             <H3>GetTask</H3>
-            <Table head={["Param", "Type", "Notes"]} rows={[[<C key="1">id</C>, "string", "The task id"]]} />
+            <Table
+              head={["Param", "Type", "Notes"]}
+              rows={[
+                [<C key="1">id</C>, "string", "The task id"],
+                [<C key="1">historyLength</C>, "integer", <span key="3">As in <C>SendMessage</C>. Use <C>0</C> when polling; the reply in <C>status.message</C> is returned either way.</span>],
+              ]}
+            />
             <p>Returns the task as <C>result</C>. Polling does not count toward the message limit.</p>
             <H3>Other methods</H3>
             <p>
@@ -258,14 +266,14 @@ export default function ApiDocsPage() {
             <Table
               head={["action", "Task", "Fields", "Reply"]}
               rows={[
-                [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">ask</C>, "New", <span key="3"><C>question</C> (required, up to 4,000 characters), <C>state</C></span>, <span key="4"><C>radeonrun.answer/v1</C> or <C>radeonrun.need_info/v1</C></span>],
+                [<C key="1">troubleshoot</C>, "New", <span key="3"><C>error_text</C> (required; the last 4,096 characters are used), <C>context</C> (up to 2,000), <C>state</C></span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
                 [<C key="1">start</C>, "New", <span key="3"><C>state</C> (required), <C>need</C> (required: the model or task to run, up to 2,000), or <C>guided: true</C> with <C>need</C> optional for a step-by-step deployment; add <C>{'guided_first: "model"'}</C> to choose the model before the framework</span>, <span key="4"><C>radeonrun.plan/v1</C> or <C>radeonrun.need_info/v1</C>; with <C>guided</C>, <C>radeonrun.options/v1</C> suggesting frameworks (models when the model comes first)</span>],
                 [<C key="1">remove</C>, "New", <span key="3"><C>need</C> (required: the user’s words, up to 2,000), <C>deployments</C> (required: the client’s records of local deployments, each <C>service</C>, <C>label</C>, <C>base_url</C>, <C>model</C>, <C>record</C>: plan and step commands, <C>footprint</C>, the steps and fixes that ran, the server process; no API key), <C>state</C> (required)</span>, <span key="4">The agent works out what to remove and asks with <C>radeonrun.need_info/v1</C> when it is not clear; otherwise <C>radeonrun.plan/v1</C> with <C>purpose</C> <C>remove</C>. Then as in a deployment task</span>],
-                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>state</C> (required, with <C>situation</C>)</span>, "The next reply of the same kind"],
+                [<C key="1">answer</C>, "Same task", <span key="3"><C>text</C> (required, up to 4,000), <C>state</C> (with <C>situation</C>; required in deployment and removal tasks)</span>, "The next reply of the same kind"],
                 [<C key="1">choose</C>, "Same task", <span key="3"><C>stage</C> (required: <C>framework</C> or <C>model</C>), <C>choice</C> (required, free text up to 2,000: one of the suggested options, anything else the user wants, a preference or a question), <C>state</C> (required, with <C>situation</C>)</span>, <span key="4">After <C>framework</C>: <C>radeonrun.options/v1</C> suggesting models (or frameworks again if the user asked a question). After <C>model</C>: <C>radeonrun.plan/v1</C></span>],
                 [<C key="1">report_issue</C>, "Same task", <span key="3"><C>error_text</C> (required), <C>step_id</C> (plan step such as <C>s2</C>), <C>state</C> (required)</span>, <span key="4"><C>radeonrun.fix/v1</C> or <C>radeonrun.need_info/v1</C></span>],
-                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean), <C>note</C> (up to 1,000), <C>state</C> (required, with <C>situation</C>)</span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
+                [<C key="1">report_result</C>, "Same task", <span key="3"><C>success</C> (required, boolean: whether the user’s problem is solved), <C>note</C> (up to 1,000), <C>state</C> (with <C>situation</C>; required in deployment and removal tasks)</span>, <span key="4"><C>radeonrun.result/v1</C>. The task completes.</span>],
               ]}
             />
             <p>Fields not marked required are optional. In an existing task, a message with only a text part is treated as a follow-up.</p>
@@ -273,8 +281,8 @@ export default function ApiDocsPage() {
             <p>
               Any action can include <C>language</C>: <C>en</C> for English or <C>zh</C> for Simplified Chinese. It sets
               the language of the reply, including citation labels and the steps of known-issue fixes. The task keeps it
-              until you send another value. Without it, the agent replies in the language of your request. Other values
-              return <C>invalid_language</C>. Field names, schema names, enum values and error codes are the same in
+              until you send another value. Without it, the agent replies in the language of your request. Region suffixes
+              such as <C>en-US</C> are accepted; other values return <C>invalid_language</C>. Field names, schema names, enum values and error codes are the same in
               every language.
             </p>
             <H3>Examples</H3>
@@ -284,11 +292,24 @@ export default function ApiDocsPage() {
             <H3 id="state">State file</H3>
             <Code lang="json">{PROFILE}</Code>
             <p>
-              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. Every field below must be present:
-              fields may be added, none left out. Use <C>null</C> or an empty list for what is unknown or does not
-              apply yet; <C>...</C> in the examples stands for the other fields. The hardware and software part is
-              detected afresh for each request. Up to 4,000
-              characters of <C>notes</C> are used. Once a conversation is deleted the account keeps only the hardware
+              <C>state</C> describes the machine and where the conversation stands. Deployment and removal tasks require it.
+              A question or an error can go without it, but then the reply is not specific to the machine, and the
+              conversation cannot be continued once it is deleted.
+            </p>
+            <p>
+              In a state file, every field shown above must be present except <C>gtt_gb</C>, <C>pci_slot</C>,{" "}
+              <C>hip_index</C>, <C>user_groups</C>, <C>label</C> and <C>footprint</C>. Use <C>null</C> or an empty list
+              for what is unknown or does not apply yet; <C>...</C> in the examples stands for the other fields. Fields
+              the schema does not describe are accepted but not read: put anything else worth knowing in{" "}
+              <C>notes</C> (up to 4,000 characters are used).
+            </p>
+            <p>
+              <C>gfx</C> is the GPU target, such as <C>gfx1151</C> or <C>gfx1201</C>. Up to 16 GPUs. Sizes are in GiB.{" "}
+              <C>mcp_client</C> and <C>version</C> name your app or agent; it need not use MCP. <C>transport</C> and{" "}
+              <C>executor</C> may stay <C>null</C>. On WSL, give the operating system, memory and
+              disk of the Linux side, the Windows driver as <C>driver_version</C>, <C>null</C> for <C>kfd_access</C>, and
+              the Windows version in <C>notes</C>. The hardware and software part is detected afresh for each request.
+              Once a conversation is deleted the account keeps only the hardware
               and software versions, not the notes or running services.
             </p>
           </Section>
@@ -328,7 +349,7 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>Steps have <C>title</C> and, where they apply, <C>run</C> (command), <C>expect</C> (sign of success), <C>needs_admin</C> and <C>risk</C>. <C>risk</C> is <C>{"{"}level, reasons{"}"}</C>, judged step by step by the A2A model with the machine profile: <C>high</C> can lose data, break booting, expose ports or fill the system disk; <C>medium</C> changes system settings or needs administrator rights, reversibly. Clients should show risks before the user authorizes the plan once.</p>
-            <p>Every request carries the state file <C>state</C>; the newest one counts: <C>hardware</C> (CPU, GPU models and drivers, total and free memory, total and free disk), <C>software</C> (OS, ROCm, Docker, Python and other versions), <C>deployments</C> (services already deployed on the machine; with <C>footprint</C>, the agent asks whether to reuse or reinstall and what to do with the old service when the user changes the model or framework), <C>situation</C> (where things stand: framework, model, current step, step results, the last error and fix; required in follow-ups. Framework, model and quantization may be empty, the user&apos;s choice or preference, or a list for the agent to compare) <C>notes</C> (the user&apos;s own notes) and <C>log</C> (what happened in the conversation: each request, step run, rollback, fork or stop, with what was done and how it ended, null for the one under way; after a rollback, fork or stop the later entries no longer apply; the last 100 entries are used). Fields are in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the request with the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed one returns <C>invalid_state</C>.</p>
+            <p>The state file <C>state</C>, of which the newest one counts, carries <C>hardware</C> (CPU, GPU models and drivers, total and free memory, total and free disk), <C>software</C> (OS, ROCm, Docker, Python and other versions), <C>deployments</C> (services already deployed on the machine; with <C>footprint</C>, the agent asks whether to reuse or reinstall and what to do with the old service when the user changes the model or framework), <C>situation</C> (where things stand: framework, model, current step, step results, the last error and fix; a deleted conversation is continued from it. Framework, model and quantization may be empty, the user&apos;s choice or preference, or a list for the agent to compare), <C>notes</C> (the user&apos;s own notes and anything else worth knowing) and <C>log</C> (what happened in the conversation: each request, step run, rollback, fork or stop, with what was done and how it ended, null for the one under way; after a rollback, fork or stop the later entries no longer apply; the last 100 entries are used). Fields are in the request schema. The agent keeps a conversation for 24 hours after its last activity; after that, send the request with <C>state</C>, the same <C>contextId</C> and no <C>taskId</C> to continue. A malformed state file returns <C>invalid_state</C>.</p>
           </Section>
 
           <Section id="schemas" title="JSON Schemas">
@@ -359,7 +380,7 @@ export default function ApiDocsPage() {
               head={["error", "Meaning"]}
               rows={[
                 [<C key="1">authentication_required</C>, "The token is not linked to a verified account"],
-                [<C key="1">rate_limited</C>, <span key="2">Over 30 messages per minute. Retry after <C>retry_after</C> seconds.</span>],
+                [<C key="1">rate_limited</C>, <span key="2">Over 30 messages per minute, or 5 already in progress. Retry after <C>retry_after</C> seconds.</span>],
                 [<C key="1">server_busy</C>, <span key="2">The agent is busy. Retry after <C>retry_after</C> seconds.</span>],
                 [<C key="1">invalid_question</C>, <span key="2"><C>ask</C> without a question</span>],
                 [<C key="1">invalid_removal</C>, <span key="2"><C>remove</C> without the user’s words or the deployment records</span>],
@@ -384,8 +405,9 @@ export default function ApiDocsPage() {
           <Section id="limits" title="Limits">
             <ul className="list-disc space-y-1 pl-5">
               <li>30 messages per minute per account. Follow-ups count; <C>GetTask</C> polls do not.</li>
+              <li>5 messages of one account in progress at a time. One more returns <C>rate_limited</C>.</li>
               <li>No session, daily or turn cap.</li>
-              <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 2 to 3 seconds.</li>
+              <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 5 seconds.</li>
               <li>Request bodies up to 32 MB.</li>
               <li>Per IP address per hour (an IPv6 /64 counts as one address): 20 well-formed requests to <C>POST /oauth/device_authorization</C>; 20 to <C>POST /oauth/token</C>, counting authorization code exchanges and unknown device codes (polling a known device code is paced only by <C>interval</C>); 10 each to <C>POST /a2a/register</C> and <C>POST /a2a/register/verify</C>. A <C>429</C> from the two OAuth endpoints carries <C>Retry-After</C>.</li>
               <li>5 email codes per hour per email address.</li>
@@ -421,14 +443,15 @@ export default function ApiDocsPage() {
             <p>
               This page describes v1: the A2A endpoint with its two schemas and the sign-in endpoints.
               From 0.2.101 on, changes within v1 only add: optional request fields, reply fields, reply types, error
-              codes and actions. What is described here is not removed and keeps its meaning. So ignore fields you
+              codes and actions; a required request field may become optional. What is described here is not removed and keeps its meaning. So ignore fields you
               do not know, and treat an error code or reply type you do not know as a request that failed. A change
               that cannot be made this way gets new schema files and data type names (<C>v2</C>) and an entry in the
-              table below. Not covered: the wording of text parts and error messages, and the limits.
+              table below; v1 then stays available for at least 6 more months. Not covered: the wording of text parts and error messages, and the limits.
             </p>
             <Table
               head={["Version", "Changes"]}
               rows={[
+                [<C key="1">1.0.0</C>, <span key="2">First 1.x release of v1. <C>state</C> is now optional in <C>ask</C> and <C>troubleshoot</C> and in their follow-ups (<C>answer</C>, <C>report_result</C>), as the server already allowed; deployment and removal tasks still require it. <C>historyLength</C>, which <C>SendMessage</C> and <C>GetTask</C> already accepted, is documented. The state-file fields <C>gtt_gb</C>, <C>pci_slot</C>, <C>hip_index</C> and <C>user_groups</C>, and <C>label</C> and <C>footprint</C> in <C>deployments</C>, were accepted but not used until now; they take effect with this version. <C>null</C> in <C>kfd_access</C> or <C>unified_memory</C> now means unknown, not <C>false</C>.</span>],
                 [<C key="1">0.2.101</C>, <span key="2">The interface is fixed as v1; from here on, changes only add (see above). Removed: <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (they return <C>410</C>; use device authorization), the request fields <C>profile</C> and <C>current_state</C> (without <C>state</C>, such a request returns <C>invalid_state</C>) and the undocumented action <C>revise</C>. A new task needs an <C>action</C>: a first message without one returns the new error code <C>action_required</C>; before, it was treated as <C>start</C>.</span>],
                 [<C key="1">0.2.98</C>, <span key="2">An <C>answer</C> to a question about a failed plan step (<C>radeonrun.need_info/v1</C> with <C>step_id</C>) continues the diagnosis of that step instead of rewriting the plan, and the diagnosis takes the fix given before into account. <C>escalate</C> counts fixes given for a plan step, not questions. <C>report_result</C> always records the outcome and completes the task; an off-topic <C>note</C> is left out. An unknown <C>action</C> in a new task is <C>TASK_STATE_REJECTED</C>. Reply schema: <C>reason</C> added to <C>radeonrun.error/v1</C>; <C>also_matched</C>, never sent, removed from <C>radeonrun.fix/v1</C>.</span>],
                 [<C key="1">0.2.97</C>, <span key="2">Malformed requests to <C>POST /oauth/device_authorization</C> and <C>POST /oauth/token</C> no longer count toward the per-address limits.</span>],
