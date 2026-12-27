@@ -77,7 +77,11 @@ function logicalRuntime(launchRuntime: string | undefined, recipeContainer: stri
   return String(launchRuntime ?? recipeContainer ?? metaContainer ?? "llamacpp").toLowerCase();
 }
 
-export function engineNameOf(runtimeRaw: string): string {
+const RDNA_BOOSTS = "llama.cpp + rdna-boosts";
+
+export function engineNameOf(runtimeRaw: string, backend?: string): string {
+  // Builds with the third-party rdna-boosts patch set are listed as their own engine.
+  if (backend?.includes("rdna-boosts")) return RDNA_BOOSTS;
   return runtimeRaw.includes("strata") ? "Strata" : runtimeRaw.includes("radiance") ? "Radiance" : runtimeRaw.includes("sglang") ? "SGLang" : runtimeRaw.includes("vllm") ? "vLLM" : "llama.cpp";
 }
 
@@ -94,7 +98,7 @@ export function recordNav(rec: Bundle["records"][string][number]): { repo: strin
   return {
     repo: modelPath && !modelPath.startsWith("/models/") ? modelPath : "",
     name: String(recipe.name ?? modelName),
-    engine: engineNameOf(logicalRuntime(str(launchAxis.runtime), str(recipe.container), str(meta.container))),
+    engine: engineNameOf(logicalRuntime(str(launchAxis.runtime), str(recipe.container), str(meta.container)), str(launchAxis.backend)),
   };
 }
 
@@ -124,8 +128,8 @@ function rowsFromBundle(bundle: Bundle): RawRun[] {
       const isStrata = runtimeRaw.includes("strata");
       const isRadiance = runtimeRaw.includes("radiance");
       const isSglang = runtimeRaw.includes("sglang");
-      const engineName = isStrata ? "Strata" : isRadiance ? "Radiance" : isSglang ? "SGLang" : runtimeRaw.includes("vllm") ? "vLLM" : "llama.cpp";
-      const engineSlug = isStrata ? "strata" : isRadiance ? "radiance" : isSglang ? "sglang" : runtimeRaw.includes("vllm") ? "vllm" : "llamacpp-hip";
+      const engineName = engineNameOf(runtimeRaw, typeof launchAxis.backend === "string" ? launchAxis.backend : undefined);
+      const engineSlug = engineName === RDNA_BOOSTS ? "llamacpp-rdna-boosts" : isStrata ? "strata" : isRadiance ? "radiance" : isSglang ? "sglang" : runtimeRaw.includes("vllm") ? "vllm" : "llamacpp-hip";
       const backend = typeof launchAxis.backend === "string" && launchAxis.backend
         ? launchAxis.backend
         : runtimeRaw.includes("vllm") ? "ROCm/HIP · TRITON_ATTN" : "ROCm/HIP";
