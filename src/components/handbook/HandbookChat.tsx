@@ -76,14 +76,13 @@ function strings(lang: Lang) {
     stop: zh ? "停止回答" : "Stop answering",
     tryTopic: zh ? "试试这些问题" : "Try a question",
     searching: zh ? "正在查找资料" : "Looking up sources",
-    answering: (n: number) => (zh ? `正在根据 ${n} 条资料回答` : `Answering from ${n} sources`),
+    answering: zh ? "正在回答" : "Answering",
     stopped: zh ? "已停止回答" : "Stopped",
     copy: zh ? "复制回答" : "Copy answer",
     copied: zh ? "已复制" : "Copied",
     retry: zh ? "重新回答" : "Answer again",
     sources: zh ? "回答依据" : "Sources",
-    sourcesCount: (cited: number, all: number) =>
-      zh ? (cited ? `引用 ${cited} 条，共找到 ${all} 条` : `找到 ${all} 条，回答没有引用`) : cited ? `${cited} of ${all} cited` : `${all} found, none cited`,
+    sourcesCount: (cited: number, all: number) => (zh ? `引用 ${cited} 条，共找到 ${all} 条` : `${cited} of ${all} cited`),
     faq: zh ? "社区 FAQ" : "Community FAQ",
     doc: zh ? "文档" : "Docs",
     openSource: zh ? "打开原文" : "Open the source",
@@ -918,7 +917,7 @@ function Answer(props: {
             <span />
             <span />
           </span>
-          {m.stage === "answering" ? s.answering(refs.length) : s.searching}
+          {m.stage === "answering" ? s.answering : s.searching}
         </p>
       )}
 
@@ -937,7 +936,9 @@ function Answer(props: {
       )}
       {m.stage === "stopped" && <p className="mt-2 text-xs text-zinc-500">{s.stopped}</p>}
 
-      {refs.length > 0 && !waiting && (
+      {/* Every question is looked up, a greeting too, and the lookup always finds something. The panel is
+          for what the answer rests on, so it is shown only once the answer cites a source. */}
+      {cited.length > 0 && (
         <Sources msgId={m.id} refs={refs} cited={cited} s={s} openRef={props.openRef} setOpenRef={props.setOpenRef} />
       )}
 
