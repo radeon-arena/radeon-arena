@@ -10,8 +10,8 @@ export function AssistantButton({ lang }: { lang: Lang }) {
       data-assistant-button
       // The row also holds the logo, the language switch and the account icon, and must not wrap:
       // under 520px the words are a size smaller (the logo's name appears from 480px, and the English
-      // words at full size need 481px beside it), and under 360px only the icon is left (the words
-      // stay as the link's name).
+      // words at full size measured 486px to fit beside it), and under 360px only the icon is left
+      // (the words stay as the link's name).
       className="mr-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-radeon-500 pl-3 pr-3.5 text-sm font-semibold leading-none text-white transition-colors hover:bg-radeon-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-100 max-[519px]:text-[13px] max-[359px]:w-9 max-[359px]:justify-center max-[359px]:px-0"
     >
       <svg
