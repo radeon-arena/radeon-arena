@@ -904,7 +904,8 @@ function Answer(props: {
       <header className="mb-2.5 flex items-center gap-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="" width={26} height={26} className="h-[26px] w-[26px] rounded-lg" />
-        <span className="text-sm font-semibold text-zinc-100">{MODEL}</span>
+        {/* Who is speaking is the assistant; the model's name is in the side bar and under "About". */}
+        <span className="text-sm font-semibold text-zinc-100">{s.title}</span>
         <time className="text-xs text-zinc-500" dateTime={new Date(m.at).toISOString()}>
           {clock(m.at, lang)}
         </time>
