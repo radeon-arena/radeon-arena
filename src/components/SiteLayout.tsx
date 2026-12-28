@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import "@/app/globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { AssistantButton } from "@/components/AssistantButton";
 import { FirstPartyAnalytics } from "@/components/FirstPartyAnalytics";
 import { LangProvider } from "@/components/LangProvider";
 import { HTML_LANG, type Lang } from "@/lib/i18n";
@@ -51,7 +50,6 @@ export function SiteLayout({ lang, children }: { lang: Lang; children: ReactNode
           <Header lang={lang} />
           <main className="flex-1">{children}</main>
           <Footer lang={lang} />
-          <AssistantButton lang={lang} />
         </LangProvider>
       </body>
     </html>

@@ -5,9 +5,7 @@ import { lp, t, type Lang } from "@/lib/i18n";
 export function Footer({ lang }: { lang: Lang }) {
   return (
     <footer data-site-footer className="mt-16 border-t border-ink-800 bg-ink-950">
-      {/* The bottom padding keeps the last row clear of the floating ROCm Assistant button
-          (AssistantButton) when the page is scrolled to its end. */}
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-12 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 md:grid-cols-4">
           <div>
             <h3 className="mb-3 text-sm font-semibold text-zinc-200">{t(lang, "Engines & Tools", "推理引擎与工具")}</h3>
