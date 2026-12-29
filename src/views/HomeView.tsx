@@ -79,7 +79,7 @@ function ways(lang: Lang): Way[] {
           name: "Radeon Deploy Helper",
           href: lp(lang, "/local-helper"),
           body: "A desktop app for Windows and Linux. Say what you want to run; it recommends a framework and a model, runs each step on your PC once you confirm, and gives you a local OpenAI-compatible endpoint.",
-          go: "About Radeon Deploy Helper",
+          go: "Get Radeon Deploy Helper",
           beta: true,
         },
         {
@@ -119,7 +119,7 @@ export function HomeView({ lang }: { lang: Lang }) {
               {t(lang, "Ask ROCm Assistant", "问 ROCm 助手")}
             </Link>
             <Link href={lp(lang, "/local-helper")} className="btn-ghost min-h-[44px] px-5 text-base">
-              {t(lang, "About Radeon Deploy Helper", "了解部署助手")}
+              {t(lang, "Get Radeon Deploy Helper", "了解部署助手")}
             </Link>
           </div>
         </div>
