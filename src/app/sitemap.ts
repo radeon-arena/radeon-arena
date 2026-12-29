@@ -27,6 +27,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/w7900/leaderboard",
     "/w7900/recipes",
     "/w7900/submit",
+    "/rx7900xtx",
+    "/rx7900xtx/leaderboard",
+    "/rx7900xtx/recipes",
+    "/rx7900xtx/submit",
   ];
   // Blog posts keep the trailing slash their canonical URL has always had.
   const posts = allPosts().map((p) => `/blog/${p.slug}/`);
