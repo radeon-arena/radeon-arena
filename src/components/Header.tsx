@@ -2,7 +2,6 @@ import Link from "next/link";
 import { HARDWARE, DEFAULT_HW } from "@/lib/hardware";
 import { lp, type Lang } from "@/lib/i18n";
 import { AccountIcon, HeaderNav } from "@/components/HeaderNav";
-import { AssistantButton } from "@/components/AssistantButton";
 import { LangSwitch } from "@/components/LangSwitch";
 
 export function Header({ lang }: { lang: Lang }) {
@@ -14,9 +13,8 @@ export function Header({ lang }: { lang: Lang }) {
     disabled: Boolean(h.disabled),
   }));
 
-  // One row on wide screens (logo · nav · ROCm Assistant button · language ·
-  // account). Below `lg` the nav moves to a second, horizontally scrollable
-  // row; the button stays in the first. The hardware switch
+  // One row on wide screens (logo · nav · language · account). Below `lg` the
+  // nav moves to a second, horizontally scrollable row. The hardware switch
   // lives on the leaderboard / recipes pages (LeaderboardShell).
   return (
     <header data-site-header className="sticky top-0 z-40 border-b border-ink-700 bg-ink-950/90 backdrop-blur">
@@ -32,7 +30,6 @@ export function Header({ lang }: { lang: Lang }) {
         </Link>
 
         <div className="order-2 ml-auto flex h-14 items-center gap-1 lg:order-4 lg:ml-0">
-          <AssistantButton lang={lang} />
           <LangSwitch lang={lang} />
           <AccountIcon lang={lang} />
         </div>

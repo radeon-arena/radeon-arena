@@ -57,7 +57,11 @@ export function HeaderNav({
       label: "A2A",
       active: section === "agent",
     },
-    // ROCm Assistant is not here: it is the red button at the right of the header (AssistantButton).
+    {
+      href: lp(lang, "/handbook"),
+      label: t(lang, "ROCm Assistant", "ROCm 助手"),
+      active: section === "handbook",
+    },
     {
       href: lp(lang, "/blog"),
       label: t(lang, "Blog", "博客"),
