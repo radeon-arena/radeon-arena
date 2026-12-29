@@ -6,9 +6,13 @@
 // AMD ROCm community support FAQ and AMD documentation, then streams the answer of
 // ROCm-Handbook-27B as server-sent events (status, refs, delta, done, error).
 // Conversations are kept in this browser only (localStorage); the server does not store them.
+// On radeon-arena.com only signed-in visitors can ask: the page reads /api/auth/me and, signed out, shows a
+// sign-in box where the question box would be. The internal preview has no accounts and no such address;
+// there the page works as it did.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import Link from "next/link";
 import { lp, type Lang } from "@/lib/i18n";
+import { AccountIcon } from "@/components/HeaderNav";
 import { LangSwitch } from "@/components/LangSwitch";
 import { Markdown, prepareAnswer } from "./Markdown";
 import { topics } from "./starters";
@@ -33,8 +37,12 @@ import {
 const MODEL = "ROCm-Handbook-27B";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const API = "/api/handbook/chat";
+// Whether the visitor is signed in (served by the account service; absent on the preview).
+const ME = "/api/auth/me";
 const STORE = "ra-handbook:v1";
 const SIDEBAR = "ra-handbook:sidebar";
+// A question picked while signed out, put back in the question box after signing in.
+const DRAFT = "ra-handbook:draft";
 const MAX_CONVS = 50;
 const MAX_MSGS = 60;
 const HISTORY = 6;
@@ -46,6 +54,8 @@ type Ref = { n: number; kind: "faq" | "doc"; title: string; label: string; url: 
 type Stage = "retrieving" | "answering" | "done" | "stopped" | "error";
 type Msg = { id: string; role: "user" | "assistant"; content: string; at: number; refs?: Ref[]; stage?: Stage; error?: string };
 type Conv = { id: string; title: string; createdAt: number; updatedAt: number; messages: Msg[] };
+// "unknown": not asked yet; "none": the site has no accounts (the preview); "out": signed out; "in": signed in.
+type Account = "unknown" | "none" | "out" | "in";
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -73,6 +83,9 @@ function strings(lang: Lang) {
     placeholder: zh ? "问一个 ROCm 问题，比如安装、报错、性能或选卡" : "Ask about installing, errors, performance or choosing hardware",
     enterHint: zh ? "Enter 发送，Shift + Enter 换行" : "Enter to send, Shift + Enter for a new line",
     send: zh ? "发送" : "Send",
+    signIn: zh ? "登录" : "Sign in",
+    signInToAsk: zh ? "提问前请先登录。" : "Sign in to ask a question.",
+    signInHow: zh ? "用 GitHub 账号或邮箱验证码登录，登录后回到这一页。" : "Use GitHub or an email code. You come back to this page afterwards.",
     stop: zh ? "停止回答" : "Stop answering",
     tryTopic: zh ? "试试这些问题" : "Try a question",
     searching: zh ? "正在查找资料" : "Looking up sources",
@@ -115,6 +128,7 @@ function strings(lang: Lang) {
       upstream: zh ? "暂时连不上模型服务，请稍后重试。" : "The model service can't be reached right now. Try again shortly.",
       network: zh ? "连接中断了，请检查网络后重试。" : "The connection dropped. Check your network and try again.",
       not_configured: zh ? "ROCm 助手还没配置好。" : "ROCm Assistant is not set up yet.",
+      login_required: zh ? "这个问题没有发出去：要先登录才能提问。" : "This question was not sent: sign in first to ask.",
       invalid_question: zh ? `问题太长了，请缩短到 ${MAX_QUESTION} 字以内。` : `The question is too long. Keep it under ${MAX_QUESTION} characters.`,
       other: (code: string) => (zh ? `出错了（${code}），请重试。` : `Something went wrong (${code}). Try again.`),
     },
@@ -123,7 +137,15 @@ function strings(lang: Lang) {
 type S = ReturnType<typeof strings>;
 
 function errorText(s: S, code = "") {
-  if (code === "rate_limited" || code === "too_many_running" || code === "busy" || code === "network" || code === "not_configured" || code === "invalid_question")
+  if (
+    code === "rate_limited" ||
+    code === "too_many_running" ||
+    code === "busy" ||
+    code === "network" ||
+    code === "not_configured" ||
+    code === "invalid_question" ||
+    code === "login_required"
+  )
     return s.errors[code];
   if (code.startsWith("upstream") || /^http_5\d\d$/.test(code)) return s.errors.upstream;
   return s.errors.other(code || "unknown");
@@ -172,6 +194,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
   const [openRef, setOpenRef] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [account, setAccount] = useState<Account>("unknown");
   const convsRef = useRef<Conv[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -181,6 +204,8 @@ export function HandbookChat({ lang }: { lang: Lang }) {
   const followRef = useRef(true);
 
   convsRef.current = convs;
+  // Signing in returns to this page.
+  const loginHref = `/login?next=${encodeURIComponent(`${BASE}${lp(lang, "/handbook")}/`)}`;
   const active = convs.find((c) => c.id === activeId) ?? null;
   const messages = useMemo(() => active?.messages ?? [], [active]);
   const busy = streamingId !== null;
@@ -200,10 +225,31 @@ export function HandbookChat({ lang }: { lang: Lang }) {
           );
       }
       setCollapsed(localStorage.getItem(SIDEBAR) === "collapsed");
+      const draft = sessionStorage.getItem(DRAFT);
+      if (draft) {
+        sessionStorage.removeItem(DRAFT);
+        setInput(draft);
+      }
     } catch {
       /* storage unavailable: start empty */
     }
     setLoaded(true);
+  }, []);
+
+  // Is the visitor signed in? Anything but the account service's own answer means the site has no accounts.
+  useEffect(() => {
+    let alive = true;
+    fetch(ME, { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok && (r.headers.get("content-type") ?? "").includes("json") ? r.json() : null))
+      .then((j: { signed_in?: unknown } | null) => {
+        if (alive) setAccount(j && typeof j.signed_in === "boolean" ? (j.signed_in ? "in" : "out") : "none");
+      })
+      .catch(() => {
+        if (alive) setAccount("none");
+      });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -290,6 +336,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
           } catch {
             /* not JSON */
           }
+          if (code === "login_required") setAccount("out");
           patch(convId, msgId, (m) => ({ ...m, stage: "error", error: code }));
           ended = true;
           return;
@@ -358,6 +405,15 @@ export function HandbookChat({ lang }: { lang: Lang }) {
     (question: string, opts?: { convId?: string; prior?: Msg[] }) => {
       const q = question.trim();
       if (!q || busy || q.length > MAX_QUESTION) return;
+      if (account === "out") {
+        try {
+          sessionStorage.setItem(DRAFT, q);
+        } catch {
+          /* the question is not carried over */
+        }
+        window.location.assign(loginHref);
+        return;
+      }
       const now = Date.now();
       const existing = opts?.convId ? convsRef.current.find((c) => c.id === opts.convId) : activeId ? convsRef.current.find((c) => c.id === activeId) : undefined;
       const prior = opts?.prior ?? existing?.messages ?? [];
@@ -381,7 +437,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
       abortRef.current = ctrl;
       void stream(conv.id, botMsg.id, [...history, { role: "user", content: q }], ctrl);
     },
-    [activeId, busy, stream],
+    [account, activeId, busy, loginHref, stream],
   );
 
   const regenerate = useCallback(() => {
@@ -483,7 +539,9 @@ export function HandbookChat({ lang }: { lang: Lang }) {
     />
   );
 
-  const composer = (
+  const composer = account === "out" ? (
+    <SignInBox s={s} href={loginHref} />
+  ) : (
     <Composer
       s={s}
       input={input}
@@ -543,6 +601,12 @@ export function HandbookChat({ lang }: { lang: Lang }) {
           )}
           <div className="ml-auto flex items-center gap-1">
             <LangSwitch lang={lang} className="text-zinc-400 hover:bg-ink-800 hover:text-zinc-100" />
+            {account === "in" && <AccountIcon lang={lang} />}
+            {account === "out" && (
+              <a href={loginHref} className="inline-flex h-9 items-center rounded-lg px-2.5 text-sm font-medium text-radeon-600 hover:bg-radeon-50">
+                {s.signIn}
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setAbout((v) => !v)}
@@ -609,6 +673,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
                     onCite={(n) => cite(m.id, n)}
                     canRetry={!busy && m.id === lastAssistant?.id}
                     onRetry={regenerate}
+                    loginHref={account === "out" ? loginHref : null}
                   />
                 ),
               )}
@@ -812,6 +877,21 @@ function Composer(props: {
   );
 }
 
+// Where the question box is for a signed-in visitor.
+function SignInBox({ s, href }: { s: S; href: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[22px] border border-ink-700 bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
+      <p className="min-w-0 flex-1 basis-56 text-[15px] leading-6 text-zinc-100">
+        {s.signInToAsk}
+        <span className="block text-sm text-zinc-500">{s.signInHow}</span>
+      </p>
+      <a href={href} className="btn-primary min-h-[40px] shrink-0 px-5">
+        {s.signIn}
+      </a>
+    </div>
+  );
+}
+
 function Welcome(props: {
   s: S;
   lang: Lang;
@@ -892,6 +972,8 @@ function Answer(props: {
   onCite: (n: number) => void;
   canRetry: boolean;
   onRetry: () => void;
+  // Set while the visitor is signed out: an answer refused for that offers to sign in, not to try again.
+  loginHref: string | null;
 }) {
   const { m, s, lang, streaming } = props;
   const refs = m.refs ?? [];
@@ -927,11 +1009,17 @@ function Answer(props: {
       {m.stage === "error" && (
         <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-radeon-200 bg-radeon-50 px-3.5 py-2.5 text-sm text-radeon-800">
           <span className="min-w-0 flex-1">{errorText(s, m.error)}</span>
-          {props.canRetry && (
-            <button type="button" onClick={props.onRetry} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-medium text-radeon-700 ring-1 ring-radeon-200 hover:bg-radeon-100">
-              <IconRetry size={15} />
-              {s.retry}
-            </button>
+          {m.error === "login_required" && props.loginHref ? (
+            <a href={props.loginHref} className="inline-flex items-center rounded-lg bg-white px-2.5 py-1 font-medium text-radeon-700 ring-1 ring-radeon-200 hover:bg-radeon-100">
+              {s.signIn}
+            </a>
+          ) : (
+            props.canRetry && (
+              <button type="button" onClick={props.onRetry} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-medium text-radeon-700 ring-1 ring-radeon-200 hover:bg-radeon-100">
+                <IconRetry size={15} />
+                {s.retry}
+              </button>
+            )
           )}
         </div>
       )}
