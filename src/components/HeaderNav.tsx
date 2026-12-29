@@ -48,6 +48,11 @@ export function HeaderNav({
       active: section === "recipes",
     },
     {
+      href: lp(lang, "/handbook"),
+      label: t(lang, "ROCm Assistant", "ROCm 助手"),
+      active: section === "handbook",
+    },
+    {
       href: lp(lang, "/local-helper"),
       label: t(lang, "Radeon Deploy Helper", "Radeon 部署助手"),
       active: section === "local-helper",
@@ -56,11 +61,6 @@ export function HeaderNav({
       href: lp(lang, "/agent"),
       label: "A2A",
       active: section === "agent",
-    },
-    {
-      href: lp(lang, "/handbook"),
-      label: t(lang, "ROCm Assistant", "ROCm 助手"),
-      active: section === "handbook",
     },
     {
       href: lp(lang, "/blog"),
