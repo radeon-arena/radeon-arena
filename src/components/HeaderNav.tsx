@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BetaBadge } from "@/components/BetaBadge";
 import { lp, t, type Lang } from "@/lib/i18n";
 
 export type HeaderHardware = {
@@ -51,11 +52,13 @@ export function HeaderNav({
       href: lp(lang, "/handbook"),
       label: t(lang, "ROCm Assistant", "ROCm 助手"),
       active: section === "handbook",
+      beta: true,
     },
     {
       href: lp(lang, "/local-helper"),
       label: t(lang, "Radeon Deploy Helper", "Radeon 部署助手"),
       active: section === "local-helper",
+      beta: true,
     },
     {
       href: lp(lang, "/agent"),
@@ -83,6 +86,12 @@ export function HeaderNav({
             className={`${LINK_BASE} ${item.active ? LINK_ACTIVE : LINK_IDLE}`}
           >
             {item.label}
+            {"beta" in item && (
+              <>
+                {" "}
+                <BetaBadge className="ml-1.5" />
+              </>
+            )}
           </Link>
         ))}
       </nav>

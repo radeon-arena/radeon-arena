@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BetaBadge } from "@/components/BetaBadge";
 import { HomeNewModels } from "@/components/HomeNewModels";
 import { PROJECTS, API } from "@/lib/site";
 import { allPosts } from "@/lib/blog";
 import { fmtDate } from "@/lib/format";
 import { lp, t, type Lang } from "@/lib/i18n";
 
-type Way = { ask: string; name: string; href: string; body: ReactNode; go: string };
+type Way = { ask: string; name: string; href: string; body: ReactNode; go: string; beta?: boolean };
 
-// The four things the site offers, each introduced by what the visitor wants to do.
+// What the site offers, in the order of the header navigation, each introduced by what the visitor wants to do.
 function ways(lang: Lang): Way[] {
   return lang === "zh"
     ? [
@@ -27,11 +28,20 @@ function ways(lang: Lang): Way[] {
           go: "浏览部署配方",
         },
         {
+          ask: "我有个 ROCm 问题想问。",
+          name: "ROCm 助手",
+          href: lp(lang, "/handbook"),
+          body: "在网页上直接问：安装和驱动、PyTorch 等框架、本地大模型、HIP 编程、性能和选卡。它先查 AMD ROCm 官方社区支持 FAQ 和 AMD 官方文档，再据此回答，并列出出处。",
+          go: "问 ROCm 助手",
+          beta: true,
+        },
+        {
           ask: "我不想自己折腾环境。",
           name: "Radeon 部署助手",
           href: lp(lang, "/local-helper"),
-          body: "Windows 和 Linux 上的桌面程序，目前是预览版。说出想跑什么，它推荐框架和模型，经你确认后在本机一步步装好，最后给你一个本机 OpenAI 兼容地址。",
+          body: "Windows 和 Linux 上的桌面程序。说出想跑什么，它推荐框架和模型，经你确认后在本机一步步装好，最后给你一个本机 OpenAI 兼容地址。",
           go: "了解部署助手",
+          beta: true,
         },
         {
           ask: "让我的 agent 自己去问。",
@@ -57,11 +67,20 @@ function ways(lang: Lang): Way[] {
           go: "Browse recipes",
         },
         {
+          ask: "I have a ROCm question.",
+          name: "ROCm Assistant",
+          href: lp(lang, "/handbook"),
+          body: "Ask in the browser: installation and drivers, PyTorch and other frameworks, local LLMs, HIP programming, performance and choosing a card. It looks up the AMD ROCm community support FAQ and AMD documentation first, answers from what it finds and lists its sources.",
+          go: "Ask ROCm Assistant",
+          beta: true,
+        },
+        {
           ask: "I would rather not set it up by hand.",
           name: "Radeon Deploy Helper",
           href: lp(lang, "/local-helper"),
-          body: "A desktop app for Windows and Linux, in preview. Say what you want to run; it recommends a framework and a model, runs each step on your PC once you confirm, and gives you a local OpenAI-compatible endpoint.",
+          body: "A desktop app for Windows and Linux. Say what you want to run; it recommends a framework and a model, runs each step on your PC once you confirm, and gives you a local OpenAI-compatible endpoint.",
           go: "About Radeon Deploy Helper",
+          beta: true,
         },
         {
           ask: "My agent should ask for itself.",
@@ -88,13 +107,16 @@ export function HomeView({ lang }: { lang: Lang }) {
           <p className="mt-6 text-xl leading-8 text-zinc-300">
             {t(
               lang,
-              "Radeon Arena's own measurements, official AMD documentation and what the communities have found, in one place. Check the leaderboard, follow a recipe, let the helper set a model up for you, or have your agent ask.",
-              "Radeon Arena 的实测数据、AMD 官方资料和各社区的经验，汇在一处。查榜单，照配方部署，让部署助手替你把模型装好，或者让你的 agent 直接来问。",
+              "Radeon Arena's own measurements, official AMD documentation and what the communities have found, in one place. Check the leaderboard, follow a recipe, ask ROCm Assistant, let the helper set a model up for you, or have your agent ask.",
+              "Radeon Arena 的实测数据、AMD 官方资料和各社区的经验，汇在一处。查榜单，照配方部署，有问题问 ROCm 助手，让部署助手替你把模型装好，或者让你的 agent 直接来问。",
             )}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href={lp(lang, "/strix/leaderboard")} className="btn-primary min-h-[44px] px-5 text-base">
               {t(lang, "Open the leaderboard", "打开榜单")}
+            </Link>
+            <Link href={lp(lang, "/handbook")} prefetch={false} className="btn-ghost min-h-[44px] px-5 text-base">
+              {t(lang, "Ask ROCm Assistant", "问 ROCm 助手")}
             </Link>
             <Link href={lp(lang, "/local-helper")} className="btn-ghost min-h-[44px] px-5 text-base">
               {t(lang, "About Radeon Deploy Helper", "了解部署助手")}
@@ -104,7 +126,7 @@ export function HomeView({ lang }: { lang: Lang }) {
         <HomeNewModels />
       </section>
 
-      {/* The four things on the site, by what the visitor wants to do */}
+      {/* What the site offers, by what the visitor wants to do */}
       <section aria-labelledby="home-start" className="mt-24">
         <h2 id="home-start" className={h2}>
           {t(lang, "Where to start", "从哪里开始")}
@@ -114,7 +136,15 @@ export function HomeView({ lang }: { lang: Lang }) {
             <div key={w.name} className="grid gap-x-10 gap-y-2 border-b border-ink-700 py-7 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
               <p className="text-xl font-semibold leading-7 tracking-tight text-zinc-50">{w.ask}</p>
               <div className="max-w-2xl">
-                <h3 className="text-base font-semibold text-zinc-50">{w.name}</h3>
+                <h3 className="text-base font-semibold text-zinc-50">
+                  {w.name}
+                  {w.beta && (
+                    <>
+                      {" "}
+                      <BetaBadge className="ml-1" />
+                    </>
+                  )}
+                </h3>
                 <p className="mt-1.5 text-base leading-7 text-zinc-400">{w.body}</p>
                 <Link href={w.href} className={`${link} mt-3 inline-block`}>
                   {w.go}
@@ -136,8 +166,8 @@ export function HomeView({ lang }: { lang: Lang }) {
             <p className="mt-1.5 text-sm leading-6 text-zinc-400">
               {t(
                 lang,
-                "Every number on the leaderboard was measured on real Radeon hardware with AMD ROCm, using pinned engine images and recipes from radeonrun, so it can be reproduced.",
-                "榜单上的每个数字都是在真实的 Radeon 硬件上用 AMD ROCm 实测的，引擎镜像和配方来自 radeonrun 并固定版本，可以照着复现。",
+                "The numbers for Strix Halo, Radeon AI PRO R9700 and Radeon PRO W7900 were measured by Radeon Arena on real hardware, nearly all with AMD ROCm and a few with Vulkan. Engine images and recipes come from radeonrun with pinned versions, so a result can be reproduced.",
+                "Strix Halo、Radeon AI PRO R9700 和 Radeon PRO W7900 上的数字是 Radeon Arena 在真实硬件上实测的，绝大多数用 AMD ROCm，少数几条用 Vulkan。引擎镜像和配方来自 radeonrun 并固定版本，可以照着复现。",
               )}
             </p>
           </div>
@@ -146,8 +176,8 @@ export function HomeView({ lang }: { lang: Lang }) {
             <p className="mt-1.5 text-sm leading-6 text-zinc-400">
               {t(
                 lang,
-                "The assistant's knowledge base takes in official AMD documentation and the documentation of each project every day.",
-                "助手的知识库每天收录 AMD 官方资料和各项目的文档。",
+                "The knowledge base behind Radeon Arena A2A takes in official AMD documentation and the documentation of each project every day. ROCm Assistant answers from the AMD ROCm community support FAQ and the documentation in it.",
+                "Radeon Arena A2A 的知识库每天收录 AMD 官方资料和各项目的文档。ROCm 助手依据其中的 AMD ROCm 官方社区支持 FAQ 和文档回答。",
               )}
             </p>
           </div>
@@ -156,8 +186,8 @@ export function HomeView({ lang }: { lang: Lang }) {
             <p className="mt-1.5 text-sm leading-6 text-zinc-400">
               {t(
                 lang,
-                "Third-party benchmarks and community reports are in the knowledge base too. Newly released models are scanned daily, and for what it does not hold, the assistant searches GitHub, Hugging Face and recent community threads.",
-                "第三方跑分和社区报告也在知识库里。每天扫描新发布的模型；知识库里没有的，助手去查 GitHub、Hugging Face 和社区近期的讨论。",
+                "The Radeon RX 7900 XTX results on the leaderboard were measured with radeonrun and contributed by the community. Third-party benchmarks and community reports are in the knowledge base too. Newly released models are scanned daily, and for what the knowledge base does not hold, Radeon Arena A2A searches GitHub, Hugging Face and recent community threads.",
+                "榜单上 Radeon RX 7900 XTX 的结果由社区用 radeonrun 测出并提交。第三方跑分和社区报告也在知识库里。每天扫描新发布的模型；知识库里没有的，Radeon Arena A2A 去查 GitHub、Hugging Face 和社区近期的讨论。",
               )}
             </p>
           </div>

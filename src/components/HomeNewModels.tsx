@@ -58,6 +58,7 @@ export function HomeNewModels() {
   return (
     <div className="rounded-2xl border border-ink-700 bg-ink-900 shadow-sm">
       <div role="tablist" aria-label={zh ? "设备" : "Device"} className="flex border-b border-ink-700">
+        {/* Tabs take the width of their labels, so four devices fit a phone without a label breaking in two. */}
         {HARDWARE.map((h) => {
           const on = h.key === hw;
           return (
@@ -67,7 +68,7 @@ export function HomeNewModels() {
               role="tab"
               aria-selected={on}
               onClick={() => setHw(h.key)}
-              className={`-mb-px flex-1 border-b-2 px-3 py-3 text-sm font-medium transition-colors ${
+              className={`-mb-px flex-auto border-b-2 px-2 py-3 text-sm font-medium transition-colors sm:px-3 ${
                 on ? "border-radeon-500 text-zinc-50" : "border-transparent text-zinc-500 hover:text-zinc-200"
               }`}
             >
