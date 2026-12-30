@@ -297,8 +297,9 @@ export function HandbookChat({ lang }: { lang: Lang }) {
 
   // Focus the question box on devices with a mouse; on phones it would open the keyboard at once.
   useEffect(() => {
+    if (account === "unknown") return; // no question box yet
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
-  }, []);
+  }, [account]);
 
   const patch = useCallback((convId: string, msgId: string, fn: (m: Msg) => Msg) => {
     setConvs((cs) => cs.map((c) => (c.id !== convId ? c : { ...c, updatedAt: Date.now(), messages: c.messages.map((m) => (m.id === msgId ? fn(m) : m)) })));
@@ -546,7 +547,11 @@ export function HandbookChat({ lang }: { lang: Lang }) {
     />
   );
 
-  const composer = account === "out" ? (
+  // Until the account service has answered, neither box: a question box that turns into the sign-in box a
+  // moment later invites typing into something that goes away.
+  const composer = account === "unknown" ? (
+    <div data-account-wait aria-hidden="true" className="h-[74px] rounded-[22px] border border-ink-700 bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]" />
+  ) : account === "out" ? (
     <SignInBox s={s} href={loginHref} />
   ) : (
     <Composer
@@ -658,7 +663,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
 
         <div ref={scrollRef} onScroll={onScroll} className="thin-scroll relative min-h-0 flex-1 overflow-y-auto">
           {messages.length === 0 ? (
-            <Welcome s={s} lang={lang} composer={composer} topic={topic} setTopic={setTopic} onAsk={(q) => ask(q)} busy={busy} />
+            <Welcome s={s} lang={lang} composer={composer} topic={topic} setTopic={setTopic} onAsk={(q) => ask(q)} busy={busy || account === "unknown"} />
           ) : (
             <div className="mx-auto w-full max-w-3xl space-y-8 px-4 pb-10 pt-6 sm:px-6">
               {messages.map((m) =>
