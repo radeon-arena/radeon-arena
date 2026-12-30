@@ -240,7 +240,12 @@ export function HandbookChat({ lang }: { lang: Lang }) {
   useEffect(() => {
     let alive = true;
     fetch(ME, { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok && (r.headers.get("content-type") ?? "").includes("json") ? r.json() : null))
+      .then((r) => {
+        if (r.ok && (r.headers.get("content-type") ?? "").includes("json")) return r.json();
+        // A reply that is not read keeps its request open until it is let go of.
+        void r.body?.cancel().catch(() => undefined);
+        return null;
+      })
       .then((j: { signed_in?: unknown } | null) => {
         if (alive) setAccount(j && typeof j.signed_in === "boolean" ? (j.signed_in ? "in" : "out") : "none");
       })
