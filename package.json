@@ -8,7 +8,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/fetch-bundle.mjs",
     "build": "next build",
-    "lint": "next lint"
+    "lint": "next lint --cache-location .next/cache/eslint/"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",

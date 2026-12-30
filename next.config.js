@@ -1,3 +1,5 @@
+const { PHASE_PRODUCTION_BUILD } = require("next/constants");
+
 /** @type {import('next').NextConfig} */
 const BUILD_TIME = new Date().toISOString();
 const useBasePath = process.env.GITHUB_PROJECT_PAGE === "1";
@@ -28,4 +30,8 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+// `next build` writes the export to ./dist rather than Next's default ./out.
+// Only the build gets distDir: with it set, `next dev` uses that directory as
+// its own working directory, empties it and adds it to tsconfig.json.
+module.exports = (phase) =>
+  phase === PHASE_PRODUCTION_BUILD ? { ...nextConfig, distDir: "dist" } : nextConfig;

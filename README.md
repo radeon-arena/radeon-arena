@@ -41,7 +41,7 @@ Build the static export:
 
 ```bash
 pnpm build
-# output is written to ./out
+# output is written to ./dist
 ```
 
 ## Production
@@ -52,13 +52,13 @@ Production serves the static export at:
 https://radeon-arena.com/
 ```
 
-Deployment is a static-file publish of the generated `out/` directory.
+Deployment is a static-file publish of the generated `dist/` directory.
 
 ## Static Export
 
 ```bash
 pnpm build
-# output is written to ./out
+# output is written to ./dist
 ```
 
 ## Project Layout
