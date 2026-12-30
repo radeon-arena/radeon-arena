@@ -68,7 +68,6 @@ export const IconExternal = (p: Props) => (
     <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
   </Svg>
 );
-export const IconChevron = (p: Props) => <Svg {...p}><path d="m6 9 6 6 6-6" /></Svg>;
 export const IconClose = (p: Props) => <Svg {...p}><path d="M6 6l12 12M18 6 6 18" /></Svg>;
 export const IconMenu = (p: Props) => <Svg {...p}><path d="M4 7h16M4 12h16M4 17h16" /></Svg>;
 export const IconBook = (p: Props) => (

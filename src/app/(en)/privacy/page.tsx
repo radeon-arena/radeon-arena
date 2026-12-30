@@ -13,13 +13,13 @@ export default function PrivacyPage() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/" className="text-sm text-radeon-400 hover:text-radeon-300">← Back to home</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">Privacy</h1>
-      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-12-01</p>
+      <p className="mt-3 text-sm text-zinc-500">Last updated: 2026-12-30</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">Accounts</h2>
           <p className="mt-2 text-zinc-400">
-            Browsing needs no account; the support agent and model endpoint require signing in, with GitHub or an e-mail code. The GitHub token is discarded after reading your identity and e-mail. We store the display name, provider identifier, verified e-mail, avatar URL, role, account status and sign-in times; no phone numbers.
+            Browsing needs no account; the support agent, ROCm Assistant and the model endpoint require signing in, with GitHub or an e-mail code. The GitHub token is discarded after reading your identity and e-mail. We store the display name, provider identifier, verified e-mail, avatar URL, role, account status and sign-in times; no phone numbers.
           </p>
         </section>
         <section>
@@ -44,6 +44,12 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold text-zinc-100">Model endpoint</h2>
           <p className="mt-2 text-zinc-400">
             Model endpoint requests are forwarded to the language-model service of our partner AMD RadeonCloud. We record only daily request counts and usage per account; prompts and replies are not stored.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-zinc-100">ROCm Assistant</h2>
+          <p className="mt-2 text-zinc-400">
+            A question to ROCm Assistant, with the earlier turns of the same conversation, is forwarded to the language-model service of our partner AMD RadeonCloud. For each question we log the account, the time, the length of the question, which knowledge-base records were used, the token counts and how long the answer took; questions and answers are not stored. The list of conversations is kept in your browser&apos;s local storage and can be deleted there.
           </p>
         </section>
         <section>

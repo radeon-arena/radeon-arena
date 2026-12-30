@@ -3,9 +3,8 @@ import { t, type Lang } from "@/lib/i18n";
 import { HandbookChat } from "@/components/handbook/HandbookChat";
 
 // ROCm Assistant: a chat with ROCm-Handbook-27B, shared by /handbook and /zh/handbook.
-// Facts behind this copy: the model and its prompt format (docs repo,
-// 4_模型部署与测试/qwen3.8/rocm-handbook-27b-20261224.md) and the retrieval in front of it
-// (radeon-mcp radeon_mcp/a2a/handbook.py: the 1,704 FAQ questions and answers, AMD and framework docs).
+// Facts behind this copy: the model card of ROCm-Handbook-27B and the lookup in front of it
+// (the 1,704 questions and answers of the FAQ, AMD and framework documentation).
 
 export function handbookMetadata(lang: Lang): Metadata {
   const title = t(lang, "ROCm Assistant - Radeon Arena", "ROCm 助手 - Radeon Arena");

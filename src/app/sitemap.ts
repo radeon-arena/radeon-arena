@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/local-helper",
     "/local-helper/terms",
     "/agent",
+    "/handbook",
     "/docs",
     "/blog",
     "/terms",

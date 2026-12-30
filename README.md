@@ -71,6 +71,7 @@ src/
       [hw]/[[...rest]]/page.tsx  # /{hw}/{tab}
       blogs/page.tsx, blogs/[slug]/page.tsx
       docs/page.tsx            # API docs
+      handbook/page.tsx        # ROCm Assistant, a chat (asks /api/handbook/chat of the A2A service)
       terms/, privacy/, data-policy/
       leaderboard/page.tsx     # legacy redirect to /strix/leaderboard
     (zh)/zh/                   # the same routes in Chinese, root layout with lang="zh-CN"
@@ -78,6 +79,7 @@ src/
   views/                       # page bodies shared by both languages (home, device tabs, blog)
   components/
     SiteLayout, Header, Footer, LangSwitch, LangProvider, HomeNewModels (home page panel), leaderboard views
+    handbook/                       # the ROCm Assistant chat: conversations, answers, sources
     leaderboard/ModelNavigator.tsx  # brand / model / framework navigator (leaderboard and recipes pages)
     leaderboard/useNavUrl.ts        # keeps the navigator selection in the address bar
   lib/
@@ -133,7 +135,7 @@ The recipes page also has a sort order (`SORTS` in `RecipesView.tsx`), kept in `
 ## Languages
 
 - Client components read the language with `useLang()`; server pages get a `lang` prop. Internal links go through `lp(lang, path)` so Chinese pages stay under `/zh`.
-- Canonical and hreflang for `/`, `/docs`, `/blogs`, the device tabs and the policy pages (and their `/zh` twins) come from nginx `Link` headers without a trailing slash; those pages declare none in HTML. Blog posts declare theirs in HTML, with a trailing slash.
+- Canonical and hreflang for `/`, `/docs`, `/blogs`, `/handbook`, the device tabs and the policy pages (and their `/zh` twins) come from nginx `Link` headers without a trailing slash; those pages declare none in HTML. Blog posts declare theirs in HTML, with a trailing slash.
 - A hand-written post needs both versions in `src/lib/blog.tsx`; the build fails if the English and Chinese slugs differ.
 
 ## Blog posts generated from the bundle

@@ -2,17 +2,17 @@
 
 // The ROCm Assistant chat: conversations on the left, the thread and composer on the right.
 // The page has no site header or footer; the sidebar links back to the home page.
-// Each question goes to /api/handbook/chat (radeon_mcp.a2a.handbook), which looks up the
-// AMD ROCm community support FAQ and AMD documentation, then streams the answer of
-// ROCm-Handbook-27B as server-sent events (status, refs, delta, done, error).
+// Each question goes to /api/handbook/chat, which looks up the AMD ROCm community support FAQ and
+// AMD documentation, then streams the answer of ROCm-Handbook-27B as server-sent events (status,
+// refs, delta, done, error). The sources of an answer come as title, source and link only.
 // Conversations are kept in this browser only (localStorage); the server does not store them.
-// On radeon-arena.com only signed-in visitors can ask: the page reads /api/auth/me and, signed out, shows a
-// sign-in box where the question box would be. The internal preview has no accounts and no such address;
-// there the page works as it did.
+// Only signed-in visitors can ask: the page reads /api/auth/me and, signed out, shows a sign-in box
+// where the question box would be. Where a site has no account service the question box is shown.
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import Link from "next/link";
 import { lp, type Lang } from "@/lib/i18n";
 import { AccountIcon } from "@/components/HeaderNav";
+import { BetaBadge } from "@/components/BetaBadge";
 import { LangSwitch } from "@/components/LangSwitch";
 import { Markdown, prepareAnswer } from "./Markdown";
 import { topics } from "./starters";
@@ -21,7 +21,6 @@ import {
   IconArrowUp,
   IconBook,
   IconCheck,
-  IconChevron,
   IconClose,
   IconCopy,
   IconExternal,
@@ -47,10 +46,8 @@ const MAX_CONVS = 50;
 const MAX_MSGS = 60;
 const HISTORY = 6;
 const MAX_QUESTION = 2000;
-// Shown while the page runs on the internal preview host.
-const PREVIEW = true;
 
-type Ref = { n: number; kind: "faq" | "doc"; title: string; label: string; url: string; text: string };
+type Ref = { n: number; kind: "faq" | "doc"; title: string; label: string; url: string };
 type Stage = "retrieving" | "answering" | "done" | "stopped" | "error";
 type Msg = { id: string; role: "user" | "assistant"; content: string; at: number; refs?: Ref[]; stage?: Stage; error?: string };
 type Conv = { id: string; title: string; createdAt: number; updatedAt: number; messages: Msg[] };
@@ -58,6 +55,8 @@ type Conv = { id: string; title: string; createdAt: number; updatedAt: number; m
 type Account = "unknown" | "none" | "out" | "in";
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+// A source as the page keeps it. Conversations saved before 2026-12-30 also hold what the record says.
+const bare = (r: Ref): Ref => ({ n: r.n, kind: r.kind, title: r.title, label: r.label, url: r.url });
 
 function strings(lang: Lang) {
   const zh = lang === "zh";
@@ -74,7 +73,6 @@ function strings(lang: Lang) {
     close: zh ? "关闭" : "Close",
     delete: zh ? "删除对话" : "Delete conversation",
     confirmDelete: zh ? "删除" : "Delete",
-    preview: zh ? "预览" : "Preview",
     about: zh ? "说明" : "About",
     welcome: zh ? "有什么 ROCm 问题？" : "Ask anything about ROCm",
     welcomeSub: zh
@@ -99,7 +97,6 @@ function strings(lang: Lang) {
     faq: zh ? "社区 FAQ" : "Community FAQ",
     doc: zh ? "文档" : "Docs",
     openSource: zh ? "打开原文" : "Open the source",
-    showExcerpt: zh ? "查看资料片段" : "Show the excerpt",
     disclaimer: zh
       ? "回答由 ROCm-Handbook-27B 根据找到的资料生成，可能有误，请以 AMD 官方文档为准。"
       : "ROCm-Handbook-27B writes answers from the sources it finds and can be wrong. Check AMD documentation.",
@@ -191,7 +188,8 @@ export function HandbookChat({ lang }: { lang: Lang }) {
   const [collapsed, setCollapsed] = useState(false);
   const [about, setAbout] = useState(false);
   const [topic, setTopic] = useState<string | null>(null);
-  const [openRef, setOpenRef] = useState<string | null>(null);
+  // The source a citation mark in an answer was last clicked for.
+  const [markedRef, setMarkedRef] = useState<string | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [account, setAccount] = useState<Account>("unknown");
@@ -220,7 +218,11 @@ export function HandbookChat({ lang }: { lang: Lang }) {
           setConvs(
             saved.map((c) => ({
               ...c,
-              messages: c.messages.map((m) => (m.stage === "retrieving" || m.stage === "answering" ? { ...m, stage: "stopped" as Stage } : m)),
+              messages: c.messages.map((m) => ({
+                ...m,
+                ...(m.refs ? { refs: m.refs.map(bare) } : {}),
+                ...(m.stage === "retrieving" || m.stage === "answering" ? { stage: "stopped" as Stage } : {}),
+              })),
             })),
           );
       }
@@ -375,7 +377,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
               const stage = (payload as { stage?: string }).stage === "answering" ? "answering" : "retrieving";
               patch(convId, msgId, (m) => (m.content ? m : { ...m, stage }));
             } else if (event === "refs") {
-              patch(convId, msgId, (m) => ({ ...m, refs: payload as Ref[] }));
+              patch(convId, msgId, (m) => ({ ...m, refs: (payload as Ref[]).map(bare) }));
             } else if (event === "delta") {
               push(convId, msgId, (payload as { t?: string }).t ?? "");
             } else if (event === "done") {
@@ -517,7 +519,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
   };
 
   const cite = (msgId: string, n: number) => {
-    setOpenRef(`${msgId}:${n}`);
+    setMarkedRef(`${msgId}:${n}`);
     window.setTimeout(() => document.getElementById(`ref-${msgId}-${n}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
   };
 
@@ -601,9 +603,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
             </button>
           )}
           <h1 className="truncate pl-1 text-[15px] font-semibold tracking-tight text-zinc-100">{s.title}</h1>
-          {PREVIEW && (
-            <span className="shrink-0 rounded-full border border-radeon-200 bg-radeon-50 px-2 py-px text-[11px] font-medium text-radeon-700">{s.preview}</span>
-          )}
+          <BetaBadge />
           <div className="ml-auto flex items-center gap-1">
             <LangSwitch lang={lang} className="text-zinc-400 hover:bg-ink-800 hover:text-zinc-100" />
             {account === "in" && <AccountIcon lang={lang} />}
@@ -673,8 +673,7 @@ export function HandbookChat({ lang }: { lang: Lang }) {
                     s={s}
                     lang={lang}
                     streaming={m.id === streamingId}
-                    openRef={openRef}
-                    setOpenRef={setOpenRef}
+                    markedRef={markedRef}
                     onCite={(n) => cite(m.id, n)}
                     canRetry={!busy && m.id === lastAssistant?.id}
                     onRetry={regenerate}
@@ -972,8 +971,7 @@ function Answer(props: {
   s: S;
   lang: Lang;
   streaming: boolean;
-  openRef: string | null;
-  setOpenRef: (k: string | null) => void;
+  markedRef: string | null;
   onCite: (n: number) => void;
   canRetry: boolean;
   onRetry: () => void;
@@ -1033,7 +1031,7 @@ function Answer(props: {
       {/* Every question is looked up, a greeting too, and the lookup always finds something. The panel is
           for what the answer rests on, so it is shown only once the answer cites a source. */}
       {cited.length > 0 && (
-        <Sources msgId={m.id} refs={refs} cited={cited} s={s} openRef={props.openRef} setOpenRef={props.setOpenRef} />
+        <Sources msgId={m.id} refs={refs} cited={cited} s={s} marked={props.markedRef} />
       )}
 
       {finished && m.content && (
@@ -1069,7 +1067,9 @@ function Answer(props: {
   );
 }
 
-function Sources(props: { msgId: string; refs: Ref[]; cited: number[]; s: S; openRef: string | null; setOpenRef: (k: string | null) => void }) {
+// What an answer was given, by title, source and link. What a record says is not shown: the knowledge
+// base is not open to visitors. A citation mark in the answer scrolls to its row and marks it.
+function Sources(props: { msgId: string; refs: Ref[]; cited: number[]; s: S; marked: string | null }) {
   const { msgId, refs, cited, s } = props;
   return (
     <section className="mt-4 overflow-hidden rounded-2xl border border-ink-700 bg-ink-850" aria-label={s.sources}>
@@ -1079,56 +1079,40 @@ function Sources(props: { msgId: string; refs: Ref[]; cited: number[]; s: S; ope
       </div>
       <ol>
         {refs.map((r) => {
-          const key = `${msgId}:${r.n}`;
-          const open = props.openRef === key;
           const isCited = cited.includes(r.n);
           const KindIcon = r.kind === "faq" ? IconBook : IconPage;
+          const row = `flex items-start gap-3 px-4 py-2.5 ${props.marked === `${msgId}:${r.n}` ? "bg-radeon-50" : ""}`;
+          const body = (
+            <>
+              <span
+                className={`mt-0.5 grid h-5 min-w-[20px] shrink-0 place-items-center rounded-full px-1 text-[11px] font-semibold ${
+                  isCited ? "bg-radeon-500 text-white" : "bg-ink-700 text-zinc-400"
+                }`}
+              >
+                {r.n}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={`block break-words text-sm ${isCited ? "text-zinc-100" : "text-zinc-300"}`}>{r.title}</span>
+                <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-zinc-500">
+                  <KindIcon size={13} />
+                  <span className="shrink-0">{r.kind === "faq" ? s.faq : s.doc}</span>
+                  <span className="truncate text-zinc-500/90">{r.kind === "faq" ? shortLabel(r) : r.label || hostOf(r.url)}</span>
+                </span>
+              </span>
+            </>
+          );
           return (
             <li key={r.n} id={`ref-${msgId}-${r.n}`} className="border-t border-ink-700/70 first:border-t-0">
-              <div className="flex items-start">
-                <button
-                  type="button"
-                  onClick={() => props.setOpenRef(open ? null : key)}
-                  aria-expanded={open}
-                  aria-label={`${r.n}. ${r.title}. ${s.showExcerpt}`}
-                  className="flex min-w-0 flex-1 items-start gap-3 px-4 py-2.5 text-left transition-colors hover:bg-ink-800/70"
-                >
-                  <span
-                    className={`mt-0.5 grid h-5 min-w-[20px] shrink-0 place-items-center rounded-full px-1 text-[11px] font-semibold ${
-                      isCited ? "bg-radeon-500 text-white" : "bg-ink-700 text-zinc-400"
-                    }`}
-                  >
-                    {r.n}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-sm ${isCited ? "text-zinc-100" : "text-zinc-300"}`}>{r.title}</span>
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-zinc-500">
-                      <KindIcon size={13} />
-                      <span className="shrink-0">{r.kind === "faq" ? s.faq : s.doc}</span>
-                      <span className="truncate text-zinc-500/90">{r.kind === "faq" ? shortLabel(r) : r.label || hostOf(r.url)}</span>
-                    </span>
-                  </span>
-                  <span className={`mt-1 shrink-0 text-zinc-500 transition-transform ${open ? "rotate-180" : ""}`}>
-                    <IconChevron size={16} />
-                  </span>
-                </button>
-                {r.url && (
-                  <a
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${s.openSource}: ${hostOf(r.url)}`}
-                    title={r.url}
-                    className="mr-2 mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-ink-800 hover:text-radeon-600"
-                  >
+              {r.url ? (
+                <a href={r.url} target="_blank" rel="noopener noreferrer" title={r.url} className={`${row} transition-colors hover:bg-ink-800/70`}>
+                  {body}
+                  <span className="mt-0.5 shrink-0 text-zinc-500">
                     <IconExternal size={15} />
-                  </a>
-                )}
-              </div>
-              {open && (
-                <div className="px-4 pb-3 pl-12">
-                  <div className="hb-excerpt thin-scroll">{r.text}</div>
-                </div>
+                    <span className="sr-only">{s.openSource}</span>
+                  </span>
+                </a>
+              ) : (
+                <div className={row}>{body}</div>
               )}
             </li>
           );

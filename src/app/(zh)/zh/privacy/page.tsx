@@ -13,13 +13,13 @@ export default function PrivacyPageZh() {
     <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <Link href="/zh/" className="text-sm text-radeon-400 hover:text-radeon-300">← 返回首页</Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight text-zinc-50">隐私政策</h1>
-      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-12-01。</p>
+      <p className="mt-3 text-sm text-zinc-500">最后更新：2026-12-30。</p>
 
       <div className="card mt-8 space-y-6 p-7 text-sm leading-7 text-zinc-300">
         <section>
           <h2 className="text-lg font-semibold text-zinc-100">账户</h2>
           <p className="mt-2 text-zinc-400">
-            浏览本站无需登录；支持助手和模型接口需登录。可用 GitHub 或邮箱验证码登录，GitHub 令牌读取身份和邮箱后即丢弃。我们保存显示名、登录方标识、已验证邮箱、头像地址、角色、账户状态和登录时间，不收集手机号。
+            浏览本站无需登录；支持助手、ROCm 助手和模型接口需登录。可用 GitHub 或邮箱验证码登录，GitHub 令牌读取身份和邮箱后即丢弃。我们保存显示名、登录方标识、已验证邮箱、头像地址、角色、账户状态和登录时间，不收集手机号。
           </p>
         </section>
         <section>
@@ -44,6 +44,12 @@ export default function PrivacyPageZh() {
           <h2 className="text-lg font-semibold text-zinc-100">模型接口</h2>
           <p className="mt-2 text-zinc-400">
             模型接口的请求转发给合作方 AMD RadeonCloud 的大模型服务。只按账户记录每日调用次数和用量，不保存请求和回复。
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-zinc-100">ROCm 助手</h2>
+          <p className="mt-2 text-zinc-400">
+            向 ROCm 助手提的问题，连同同一段对话里前面的几轮，转发给合作方 AMD RadeonCloud 的大模型服务。每次提问只记录账户、时间、问题长度、用到了知识库里的哪些记录、token 数和回答用时，不保存问题和回答。对话列表保存在你浏览器的本地存储里，可以在那里删除。
           </p>
         </section>
         <section>

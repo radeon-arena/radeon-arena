@@ -290,18 +290,6 @@ body:has([data-fullbleed]) :is([data-site-header], [data-site-footer]) {
   background: theme("colors.radeon.500");
   color: #fff;
 }
-.hb-excerpt {
-  max-height: 16rem;
-  overflow-y: auto;
-  white-space: pre-wrap;
-  border: 1px solid theme("colors.ink.700");
-  border-radius: 0.6rem;
-  background: #fff;
-  padding: 0.65rem 0.8rem;
-  font-size: 13px;
-  line-height: 1.7;
-  color: theme("colors.zinc.300");
-}
 /* The caret at the end of an answer while it streams */
 .hb-streaming > :is(p, h1, h2, h3, h4):last-child::after,
 .hb-streaming > :is(ul, ol):last-child > li:last-child::after {
