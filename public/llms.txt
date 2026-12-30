@@ -2,7 +2,7 @@
 
 > LLM inference benchmarks measured on AMD Radeon GPUs (vLLM, llama.cpp, SGLang, Strata and Radiance on ROCm), and an A2A API for the AMD GPU Support Agent, which answers questions about AMD GPUs, ROCm and local LLMs and cites the official AMD ROCm community support FAQ and AMD's public documentation.
 
-The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon AI PRO R9700, the Radeon PRO W7900 and the Radeon RX 7900 XTX (community-contributed results). The API takes and returns structured JSON and needs a free account with a verified email address, created with an email code or a GitHub sign-in. Each account can send 30 messages per minute.
+The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon AI PRO R9700, the Radeon PRO W7900 and the Radeon RX 7900 XTX (community-contributed results). The API takes a question as plain text, or a structured JSON request for deployment plans and fixes as steps; every reply has a text part and a structured data part. It needs a free account with a verified email address, created with an email code or a GitHub sign-in. Each account can send 30 messages per minute.
 
 ## Desktop app (Windows, Linux)
 
@@ -11,12 +11,13 @@ The public leaderboard currently shows the Radeon 8060S (Strix Halo), the Radeon
 ## API
 
 - [Radeon Arena A2A](https://radeon-arena.com/agent): what the support agent does for a person's own agent (answers, environment checks, troubleshooting, deployment plans, speed and sizing questions for AI on AMD hardware), what it covers, the three ways to connect (Agent Card, JSON-RPC, the rlh command line) and how it differs from Radeon Deploy Helper
-- [API Docs](https://radeon-arena.com/docs): authentication, actions, reply types, errors and limits
-- [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
+- [API Docs](https://radeon-arena.com/docs): authentication, plain text and actions, reply types, errors and limits
+- [Agent Card](https://radeon-arena.com/.well-known/agent-card.json): A2A 1.0 and 0.3 (JSON-RPC 2.0) endpoint, skills, example requests and sign-up steps
 - [OAuth 2.0 metadata](https://radeon-arena.com/.well-known/oauth-authorization-server): authorization code flow with PKCE (S256) for apps that sign a user in, and the device authorization grant (RFC 8628) for clients that cannot receive a redirect; public clients, no registration
 - [Request schema](https://radeon-arena.com/a2a/schemas/request.v1.json): JSON Schema for the data part you send
 - [Reply schema](https://radeon-arena.com/a2a/schemas/reply.v1.json): JSON Schema for the data part of every reply
-- Replies are asynchronous: poll GetTask every 5 seconds with `historyLength` 0, which leaves the earlier messages out.
+- A message with only a text part is a question: its task completes with the answer as an artifact (and in `status.message`). Send the next message with the same contextId and no taskId to go on with the conversation.
+- A reply can take several minutes. Use SendStreamingMessage, or SendMessage with `returnImmediately` and then poll GetTask every 5 seconds with `historyLength` 0, which leaves the earlier messages out. A SendMessage that waits returns after 90 seconds at the latest, with the task still working.
 - The `state` file (see the request schema) describes the machine. Deployment and removal tasks require it; for a question or an error it is optional, but the reply is specific to the machine only with it. Conversations are kept 24 hours after the last activity; to continue later, send `state` and the same contextId without a taskId.
 
 ## Benchmarks

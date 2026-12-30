@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { API } from "@/lib/site";
 import { alternates } from "@/lib/i18n";
-import { C, Code, CodeLink, DEVICE_ZH, Endpoint, ERROR, FOLLOW_UP_ZH, H3, POLL, PROFILE, REGISTER_ZH, Section, Table, TASK, VALIDATE_ZH } from "@/views/docsParts";
+import { C, Code, CodeLink, DEVICE_ZH, Endpoint, ERROR, FOLLOW_UP_ZH, H3, PLAIN_ZH, POLL, PROFILE, REGISTER_ZH, SDK_ZH, Section, Table, TASK, TASK_PLAIN, VALIDATE_ZH } from "@/views/docsParts";
 
 export const metadata: Metadata = {
   title: "API 文档 - Radeon Arena",
-  description: "通过 A2A JSON-RPC 调用 AMD GPU 支持助手：鉴权、动作、JSON Schema、回复类型、错误码和限额。",
+  description: "通过 A2A JSON-RPC 调用 AMD GPU 支持助手：鉴权、纯文字和动作、JSON Schema、回复类型、错误码和限额。",
   alternates: alternates("zh", "/docs"),
 };
 
@@ -15,6 +15,7 @@ const TOC = [
   ["quickstart", "快速上手"],
   ["authentication", "鉴权"],
   ["requests", "请求"],
+  ["plain-text", "纯文字"],
   ["actions", "动作"],
   ["responses", "回复"],
   ["data-types", "数据类型"],
@@ -34,8 +35,7 @@ curl -s https://radeon-arena.com/a2a \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {
         "message": {"messageId": "'"$MSG_ID"'", "role": "ROLE_USER",
-          "parts": [{"data": {"action": "ask", "language": "zh",
-            "question": "在 Ubuntu 上怎么确认 PyTorch 能识别我的 Radeon 显卡？"}}]},
+          "parts": [{"text": "在 Ubuntu 上怎么确认 PyTorch 能识别我的 Radeon 显卡？"}]},
         "configuration": {"returnImmediately": true, "historyLength": 0}}}'
 # => result.task，含任务 id、contextId 和状态`;
 
@@ -101,16 +101,18 @@ export default function ApiDocsPageZh() {
             </nav>
             <Table
               rows={[
-                ["协议", "A2A 1.0，基于 HTTPS 的 JSON-RPC 2.0"],
+                ["协议", "A2A 1.0 和 0.3，基于 HTTPS 的 JSON-RPC 2.0"],
                 ["接口地址", <C key="e">POST {API.endpoint}</C>],
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
-                ["输入输出", "结构化 JSON：发送一个带 action 的 data 部件，收到一个带 schema 的 data 部件；可附截图（图片文件部件）"],
+                ["输入", "提问可以只发文字，也可以发一个带 action 的 data 部件；可附截图（图片文件部件）"],
+                ["输出", "每条回复都有一个 text 部件和一个带 schema 的 data 部件"],
                 ["JSON Schema", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["支持的框架", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink>（无需登录）：AMD Lemonade、llama.cpp、Ollama、LM Studio、vLLM、SGLang、Strata、Radiance</span>],
                 ["鉴权", "免费账户的 Bearer 令牌"],
                 ["限频", "每个账户每分钟 30 条消息，同时处理 5 条"],
                 ["回复语言", <span key="l">任意请求里设 <C>language</C>：<C>en</C> 或 <C>zh</C></span>],
-                ["流式输出、推送通知", <span key="p">不支持，用 <C>GetTask</C> 轮询。</span>],
+                ["流式", <span key="p"><C>SendStreamingMessage</C> 和 <C>SubscribeToTask</C>，也可以用 <C>GetTask</C> 轮询</span>],
+                ["推送通知", "不支持"],
               ]}
             />
           </header>
@@ -118,13 +120,18 @@ export default function ApiDocsPageZh() {
           <Section id="quickstart" title="快速上手">
             <p><strong className="text-zinc-100">1. 拿到令牌。</strong>使用者在浏览器里登录并授权一次；也可以用<a href="#email-code" className="text-radeon-500 hover:text-radeon-600">邮箱验证码</a>。</p>
             <Code lang="bash">{DEVICE_ZH}</Code>
-            <p><strong className="text-zinc-100">2. 提问。</strong></p>
+            <p><strong className="text-zinc-100">2. 提问。</strong>直接发文字。</p>
             <Code lang="bash">{ASK_ZH}</Code>
             <p>
               <strong className="text-zinc-100">3. 轮询回复。</strong>每 5 秒调用一次 <C>GetTask</C>，直到状态不再是{" "}
-              <C>TASK_STATE_SUBMITTED</C> 或 <C>TASK_STATE_WORKING</C>，可能要等几分钟。回复在 <C>result.status.message</C> 里。
+              <C>TASK_STATE_SUBMITTED</C> 或 <C>TASK_STATE_WORKING</C>，可能要等几分钟。回答在 <C>result.artifacts</C> 和{" "}
+              <C>result.status.message</C> 里。
             </p>
             <Code lang="bash">{POLL}</Code>
+            <p>
+              用官方的 A2A Python SDK，第 2、3 步是一次调用。它的客户端默认走流式，事件从同一个连接陆续到达，连接一直开到回答出来：
+            </p>
+            <Code lang="python">{SDK_ZH}</Code>
           </Section>
 
           <Section id="authentication" title="鉴权">
@@ -242,7 +249,7 @@ export default function ApiDocsPageZh() {
               rows={[
                 [<C key="1">Authorization</C>, <C key="2">Bearer &lt;token&gt;</C>],
                 [<C key="1">Content-Type</C>, <C key="2">application/json</C>],
-                [<C key="1">A2A-Version</C>, <C key="2">1.0</C>],
+                [<C key="1">A2A-Version</C>, <span key="2"><C>1.0</C>，配本页的方法名</span>],
               ]}
             />
             <p>
@@ -252,11 +259,11 @@ export default function ApiDocsPageZh() {
             <Table
               head={["参数", "类型", "说明"]}
               rows={[
-                [<C key="1">message.messageId</C>, "string", "每条消息唯一"],
+                [<C key="1">message.messageId</C>, "string", "每条消息唯一。同一条消息还在处理时又发来一遍，返回它开的那个任务，不会处理两次。"],
                 [<C key="1">message.role</C>, "string", <C key="3">ROLE_USER</C>],
-                [<C key="1">message.parts</C>, "array", <span key="3">一个带 <C>action</C> 的 <C>data</C> 部件（见<a href="#actions" className="text-radeon-500 hover:text-radeon-600">动作</a>），可再加一个 <C>text</C> 部件。</span>],
-                [<span key="1"><C>message.taskId</C>、<C>message.contextId</C></span>, "string", "两个都填，表示继续已有任务"],
-                [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">建议设为 true：立即返回任务，再用 <C>GetTask</C> 轮询。</span>],
+                [<C key="1">message.parts</C>, "array", <span key="3">一个 <C>text</C> 部件（见<a href="#plain-text" className="text-radeon-500 hover:text-radeon-600">纯文字</a>），或一个带 <C>action</C> 的 <C>data</C> 部件（见<a href="#actions" className="text-radeon-500 hover:text-radeon-600">动作</a>）。</span>],
+                [<span key="1"><C>message.taskId</C>、<C>message.contextId</C></span>, "string", <span key="3">两个都填：继续一个 <C>TASK_STATE_INPUT_REQUIRED</C> 的任务。只填 <C>contextId</C>：接着这段对话说，另开一个任务。</span>],
+                [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">立即返回任务，再用 <C>GetTask</C> 轮询。不设时最多等 90 秒。</span>],
                 [<C key="1">configuration.historyLength</C>, "integer", <span key="3">返回的任务里 <C>history</C> 带最近几条消息，<C>0</C> 为不带；不填时带回整段对话。</span>],
               ]}
             />
@@ -270,18 +277,55 @@ export default function ApiDocsPageZh() {
               ]}
             />
             <p>返回的 <C>result</C> 就是任务本身。轮询不计入消息限频。</p>
+            <H3 id="waiting">等回复</H3>
+            <p>一条回复可能要几分钟。等它有三种办法：</p>
+            <Table
+              head={["办法", "怎么做"]}
+              rows={[
+                ["轮询", <span key="2"><C>SendMessage</C> 带 <C>returnImmediately: true</C>，然后每 5 秒调用一次 <C>GetTask</C>，直到状态不再是 <C>TASK_STATE_SUBMITTED</C> 或 <C>TASK_STATE_WORKING</C>。第一次返回的只表示任务已接收，被拒绝的结果也要用 <C>GetTask</C> 才看得到。</span>],
+                ["流式", <span key="2"><C>SendStreamingMessage</C>，参数同 <C>SendMessage</C>。返回的是 SSE 事件：任务、状态更新，文字任务还有 artifact。连接一直开到回复出来，中间每 3 秒有一个心跳。<C>SubscribeToTask</C> 带 <C>id</C> 可以接着收一个还在处理的任务。</span>],
+                ["等待", <span key="2"><C>SendMessage</C> 不带 <C>returnImmediately</C> 时最多等 90 秒。到时回复还没好，返回的任务是 <C>TASK_STATE_WORKING</C>，接着用 <C>GetTask</C> 或 <C>SubscribeToTask</C>。</span>],
+              ]}
+            />
             <H3>其他方法</H3>
             <p>
               <C>ListTasks</C> 返回本账户的任务，带 <C>contextId</C> 时只返回这一个会话的。<C>CancelTask</C> 带 <C>id</C>{" "}
               结束一个任务（<C>TASK_STATE_CANCELED</C>）。任务只有创建它的账户的令牌能读，其他账户得到 <C>Task not found</C>（<C>-32001</C>）。
-              方法名是 A2A 1.0 的名字，必须带 <C>A2A-Version: 1.0</C> 请求头（不带返回 <C>-32009</C>）；流式方法返回 <C>-32004</C>。
+              向已完成、失败、被拒绝或已取消的任务发消息，返回 <C>-32004</C>。
+            </p>
+            <p>
+              本页的方法名是 A2A 1.0 的名字，必须带 <C>A2A-Version: 1.0</C> 请求头（不带返回 <C>-32009</C>）。0.3 的方法名（<C>message/send</C>、<C>message/stream</C>、<C>tasks/get</C>、<C>tasks/cancel</C>、<C>tasks/resubscribe</C>）在同一个地址上也能用，请求和返回都是 0.3 的格式；发的时候不带这个请求头，或写 <C>A2A-Version: 0.3</C>。
+            </p>
+          </Section>
+
+          <Section id="plain-text" title="纯文字">
+            <p>
+              最简单的请求是一条只有 text 部件的消息：问一个在 AMD 硬件上做 AI 的问题，或者贴一段报错让它解释。不需要 data 部件，也不用看 Schema，任何 A2A 客户端都能发。
+            </p>
+            <Table
+              head={["要做什么", "怎么发"]}
+              rows={[
+                ["提问", <span key="2">一个 text 部件，不带 <C>taskId</C> 和 <C>contextId</C></span>],
+                ["针对某台机器提问", <span key="2">text 部件之外再加一个 data 部件，里面放 <C>state</C>（<a href="#state" className="text-radeon-500 hover:text-radeon-600">状态文件</a>）</span>],
+                ["接着这段对话说", <span key="2">一个 text 部件，带原来的 <C>contextId</C>，不带 <C>taskId</C></span>],
+                ["回答 Agent 的反问", <span key="2">一个 text 部件，带那个 <C>TASK_STATE_INPUT_REQUIRED</C> 任务的 <C>taskId</C> 和 <C>contextId</C></span>],
+              ]}
+            />
+            <p>针对某台机器的提问，以及同一段对话里的下一问：</p>
+            <Code lang="json">{PLAIN_ZH}</Code>
+            <p>
+              回答一出来，任务就结束：状态是 <C>TASK_STATE_COMPLETED</C>，回答同时在 <C>artifacts</C> 和 <C>status.message</C> 里，都是一个 text 部件加一个 <C>radeonrun.answer/v1</C> 的 data 部件。结束的任务不再收消息，所以对话的下一条消息只带 <C>contextId</C>，会另开一个任务。Agent 需要先问清楚时，任务是 <C>TASK_STATE_INPUT_REQUIRED</C>，回复是 <C>radeonrun.need_info/v1</C>，你的回答发到这个任务里。
+            </p>
+            <p>
+              文字旁边的 data 部件只读 <C>state</C> 和 <C>language</C>，别的字段不读。纯文字得到的总是一段文字回答。要部署或移除方案，或者要一步步列出、标了风险的修复步骤，请发<a href="#actions" className="text-radeon-500 hover:text-radeon-600">动作</a>。
             </p>
           </Section>
 
           <Section id="actions" title="动作">
             <p>
-              把动作和字段放进 data 部件。新任务必须带 <C>action</C>（<C>ask</C>、<C>troubleshoot</C>、<C>start</C> 或{" "}
-              <C>remove</C>）：第一条消息没有 <C>action</C>（比如只有文字）时返回 <C>action_required</C>。请求的
+              带 <C>action</C> 的 data 部件得到结构化的回复。<C>ask</C>、<C>troubleshoot</C>、<C>start</C>、<C>remove</C>{" "}
+              开一个新任务，整段对话都在这个任务里：每次回复后任务是 <C>TASK_STATE_INPUT_REQUIRED</C>，在里面继续追问，<C>report_result</C>{" "}
+              才结束它。第一条消息既没有文字也没有 <C>action</C> 时，任务被拒绝，错误码是 <C>action_required</C>。请求的
               Schema 是 <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>。
             </p>
             <p>
@@ -327,20 +371,28 @@ export default function ApiDocsPageZh() {
           </Section>
 
           <Section id="responses" title="回复">
+            <p>
+              同一个状态的含义，看任务是怎么开的：用文字开的，还是用动作开的。第一条消息没有 <C>action</C> 的任务属于前一种。
+            </p>
             <Table
               head={["状态", "含义"]}
               rows={[
-                [<span key="1"><C>TASK_STATE_SUBMITTED</C>、<C>TASK_STATE_WORKING</C></span>, "还在处理，继续轮询。"],
-                [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, "回复已就绪，可以在同一任务里继续追问。"],
-                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">已结束（<C>report_result</C>）。</span>],
+                [<span key="1"><C>TASK_STATE_SUBMITTED</C>、<C>TASK_STATE_WORKING</C></span>, "还在处理，继续轮询，或者保持流式连接。"],
+                [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, <span key="2"><strong className="text-zinc-100">文字开的：</strong>Agent 反问了一个问题，在同一任务里回答。<br /><strong className="text-zinc-100">动作开的：</strong>回复已就绪，可以在同一任务里继续追问。</span>],
+                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2"><strong className="text-zinc-100">文字开的：</strong>回答已就绪。要接着问，带同一个 <C>contextId</C> 再发。<br /><strong className="text-zinc-100">动作开的：</strong>已结束（<C>report_result</C>）。</span>],
+                [<C key="1">TASK_STATE_FAILED</C>, <span key="2"><strong className="text-zinc-100">文字开的：</strong>没能给出回答，原因是大模型暂时不可用或服务出错。稍后带同一个 <C>contextId</C> 重发。<br /><strong className="text-zinc-100">动作开的：</strong>只在服务出错时出现。</span>],
                 [<C key="1">TASK_STATE_REJECTED</C>, "被拒绝或请求无效，请新开任务。"],
                 [<C key="1">TASK_STATE_CANCELED</C>, <span key="2">已用 <C>CancelTask</C> 结束。</span>],
               ]}
             />
             <p>
-              回复在 <C>task.status.message.parts</C> 里：一个 text 部件是便于阅读的摘要，一个 data 部件的 <C>schema</C> 字段标明类型。程序请读取 data 部件。下面的示例是一次英文提问的回复。
+              回复在 <C>task.status.message.parts</C> 里：一个 text 部件是便于阅读的摘要，一个 data 部件的 <C>schema</C> 字段标明类型。程序请读取 data 部件。下面的示例是一次英文提问（<C>ask</C> 动作）的回复。
             </p>
             <Code lang="json">{TASK}</Code>
+            <p>
+              文字开的任务里，这两个部件同时也是任务的 artifact，名为 <C>answer</C>：
+            </p>
+            <Code lang="json">{TASK_PLAIN}</Code>
             <p>错误回复的结构相同：</p>
             <Code lang="json">{ERROR}</Code>
           </Section>
@@ -399,7 +451,7 @@ export default function ApiDocsPageZh() {
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> 或 <C>report_issue</C> 没有带报错内容</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> 不是 <C>en</C> 或 <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2"><C>start</C> 或 <C>remove</C> 没有带 <C>state</C>，或 <C>state</C> 里超过 16 块 GPU</span>],
-                [<C key="1">action_required</C>, <span key="2">任务的第一条消息没有 <C>action</C>；<C>next_action</C> 写明哪些动作能开始任务</span>],
+                [<C key="1">action_required</C>, <span key="2">任务的第一条消息既没有文字也没有 <C>action</C>；<C>next_action</C> 写明怎样开始任务</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> 不在上面的列表里</span>],
                 [<C key="1">session_already_started</C>, <span key="2">向已开始的任务发送了新任务类动作；请用 <C>answer</C> 继续</span>],
                 [<C key="1">session_not_found</C>, "任务不存在，或属于其他安装实例"],
@@ -410,6 +462,10 @@ export default function ApiDocsPageZh() {
                 [<span key="1"><C>not_guided</C>、<C>invalid_stage</C>、<C>invalid_choice</C></span>, <span key="2">对不是用 <C>guided</C> 开始的任务发了 <C>choose</C>，或者 stage 不是 framework、model，或者没有填 choice</span>],
               ]}
             />
+            <p>
+              文字开的任务遇到以 <C>_unavailable</C> 结尾的错误时，以 <C>TASK_STATE_FAILED</C> 结束；动作开的任务仍是{" "}
+              <C>TASK_STATE_INPUT_REQUIRED</C>，把同一条消息再发一次即可。
+            </p>
             <p>与在 AMD 硬件上做 AI 无关的请求，返回 <C>radeonrun.refused/v1</C>，原因为 <C>off_topic</C>。</p>
           </Section>
 
@@ -418,6 +474,7 @@ export default function ApiDocsPageZh() {
               <li>每个账户每分钟 30 条消息。追问计入，<C>GetTask</C> 轮询不计入。</li>
               <li>每个账户同时最多处理 5 条消息，再发返回 <C>rate_limited</C>。</li>
               <li>不限会话数、每日次数和轮数。</li>
+              <li><C>SendMessage</C> 等回复最多等 90 秒（见<a href="#waiting" className="text-radeon-500 hover:text-radeon-600">等回复</a>）。</li>
               <li>每个 IP 对 <C>/a2a</C> 每分钟最多 60 个 POST 请求，突发上限 30。<C>GetTask</C> 也是 POST，请每 5 秒轮询一次。</li>
               <li>请求体最大 32 MB。</li>
               <li>每个 IP 每小时（IPv6 按 /64 算一个地址）：<C>POST /oauth/device_authorization</C> 20 次（只计参数合规的请求）；<C>POST /oauth/token</C> 20 次，只计授权码兑换和不存在的 <C>device_code</C>（轮询有效的 <C>device_code</C> 只受 <C>interval</C> 限制）；<C>POST /a2a/register</C> 和 <C>POST /a2a/register/verify</C> 各 10 次。两个 OAuth 接口返回 <C>429</C> 时带 <C>Retry-After</C>。</li>
@@ -438,6 +495,7 @@ export default function ApiDocsPageZh() {
             <p>
               <CodeLink href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>{" "}
               以机器可读的形式描述接口地址、技能、注册步骤和 Schema 链接，每个技能附一个请求示例。支持 A2A 的 Agent 可以从它开始接入。
+              名片里列了 A2A 1.0 和 0.3 两个接口，两份 Schema 另以扩展的形式声明（<C>/a2a/extensions/actions/v1</C>），不需要激活。
               名片带签名（JWS，<C>ES256</C>），公钥在 <C>GET /a2a/jwks.json</C>。
             </p>
           </Section>
@@ -448,14 +506,14 @@ export default function ApiDocsPageZh() {
               文件的版本写在文件名里。下表没有列出的版本只改了服务端，没有改接口。
             </p>
             <p>
-              本页描述的是 v1：A2A 接口和它的两份 Schema、登录接口。从 0.2.101 起，v1 内只增不减：可以新增可选的请求字段、回复字段、回复类型、错误码和动作，也可以把必填的请求字段改为选填；
+              本页描述的是 v1：A2A 接口和它的两份 Schema、登录接口。从 0.2.101 起，v1 内只增不减：可以新增可选的请求字段、回复字段、回复类型、错误码和动作，可以把必填的请求字段改为选填，也可以让原来被拒绝的请求得到处理；
               本页写明的内容不删除，含义不变。所以请忽略不认识的字段，遇到不认识的错误码或回复类型按这次请求失败处理。做不到只增不减的改动会换新的
               Schema 文件和数据类型名（<C>v2</C>），并写进下表；此后 v1 至少再保留 6 个月。不在此列的有：文字部件和错误提示的措辞、限额。
             </p>
             <Table
               head={["版本", "变化"]}
               rows={[
-                [<C key="1">1.0.0</C>, <span key="2">v1 的第一个 1.x 版本。<C>ask</C>、<C>troubleshoot</C> 和它们的追问（<C>answer</C>、<C>report_result</C>）里 <C>state</C> 改为选填，服务端此前就接受不带的请求；部署和移除任务仍必须带。写明 <C>SendMessage</C>、<C>GetTask</C> 本来就支持的 <C>historyLength</C>。状态文件里的 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>、<C>user_groups</C>，以及 <C>deployments</C> 的 <C>label</C>、<C>footprint</C>，此前只接收、没有用上，从这一版起生效；<C>kfd_access</C>、<C>unified_memory</C> 填 <C>null</C> 按“不知道”处理，不再当作 <C>false</C>。</span>],
+                [<C key="1">1.0.0</C>, <span key="2">v1 的第一个 1.x 版本。新任务可以只发文字：第一条消息只有 text 部件时按提问处理（此前返回 <C>action_required</C>），带同一个 <C>contextId</C>、不带 <C>taskId</C> 再发就是接着这段对话说。这样开的任务，答完是 <C>TASK_STATE_COMPLETED</C>，回答同时是它的 artifact；没能给出回答时是 <C>TASK_STATE_FAILED</C>。动作开的任务不变。新增：<C>SendStreamingMessage</C> 和 <C>SubscribeToTask</C>；同一地址上可以用 A2A 0.3 的方法名；Agent Card 里以扩展的形式声明两份 Schema。<C>SendMessage</C> 不带 <C>returnImmediately</C> 时最多等 90 秒，到时任务还在处理就先返回。同一条消息还在处理时又发来，返回它开的那个任务。<C>ask</C>、<C>troubleshoot</C> 和它们的追问（<C>answer</C>、<C>report_result</C>）里 <C>state</C> 改为选填，服务端此前就接受不带的请求；部署和移除任务仍必须带。写明 <C>SendMessage</C>、<C>GetTask</C> 本来就支持的 <C>historyLength</C>。状态文件里的 <C>gtt_gb</C>、<C>pci_slot</C>、<C>hip_index</C>、<C>user_groups</C>，以及 <C>deployments</C> 的 <C>label</C>、<C>footprint</C>，此前只接收、没有用上，从这一版起生效；<C>kfd_access</C>、<C>unified_memory</C> 填 <C>null</C> 按“不知道”处理，不再当作 <C>false</C>。</span>],
                 [<C key="1">0.2.101</C>, <span key="2">接口按 v1 定稿，此后只增不减（见上）。下线：<C>POST /api/device/start</C> 和 <C>POST /api/device/token</C>（返回 <C>410</C>，请用设备授权）、请求字段 <C>profile</C> 和 <C>current_state</C>（不带 <C>state</C> 时返回 <C>invalid_state</C>）、文档里没有的动作 <C>revise</C>。新任务必须带 <C>action</C>：第一条消息没有 <C>action</C> 时返回新错误码 <C>action_required</C>，此前按 <C>start</C> 处理。</span>],
                 [<C key="1">0.2.98</C>, <span key="2">对方案某一步失败后的反问（带 <C>step_id</C> 的 <C>radeonrun.need_info/v1</C>）用 <C>answer</C> 回答时，继续这一步的诊断，不再改写方案；诊断会参考之前给过的修复。<C>escalate</C> 按对方案步骤给出修复的次数计，反问不计。<C>report_result</C> 总会记录结果并结束任务，与服务无关的 <C>note</C> 不保留。新任务里的未知 <C>action</C> 为 <C>TASK_STATE_REJECTED</C>。回复 Schema：<C>radeonrun.error/v1</C> 补上 <C>reason</C>；<C>radeonrun.fix/v1</C> 去掉从未返回过的 <C>also_matched</C>。</span>],
                 [<C key="1">0.2.97</C>, <span key="2">参数不合规的 <C>POST /oauth/device_authorization</C> 和 <C>POST /oauth/token</C> 请求不再计入按 IP 的限额。</span>],

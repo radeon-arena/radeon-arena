@@ -249,7 +249,7 @@ function notes(lang: Lang): Item[] {
   return lang === "zh"
     ? [
         { title: "名称", body: "Agent Card 和 API 文档里叫 AMD GPU Support Agent（AMD GPU 支持助手），是同一个服务。" },
-        { title: "协议", body: "A2A 1.0，基于 HTTPS 的 JSON-RPC 2.0。请求和回复都是结构化 JSON，各有一份 JSON Schema。不支持流式输出和推送通知，用 GetTask 轮询。" },
+        { title: "协议", body: "A2A 1.0 和 0.3，基于 HTTPS 的 JSON-RPC 2.0。提问可以只发文字；部署和移除用结构化的 JSON 请求。每条回复都有一段文字和一份结构化数据，请求和回复各有一份 JSON Schema。一条回复可能要几分钟，可以用流式接收，也可以用 GetTask 轮询。不支持推送通知。" },
         { title: "登录", body: <>免费账户，须有已验证的邮箱。令牌可以通过邮箱验证码、设备授权（使用者打开链接授权）或 OAuth 2.0（授权码加 PKCE）取得，步骤见 <AuthDocs lang={lang} />。</> },
         { title: "语言", body: "回复可选中文或英文。" },
         { title: "截图", body: "消息可以附截图（PNG、JPEG、WebP、GIF），最多 4 张，每张不超过 5 MB。" },
@@ -257,7 +257,7 @@ function notes(lang: Lang): Item[] {
       ]
     : [
         { title: "Name", body: "The Agent Card and the API docs call it AMD GPU Support Agent. It is the same service." },
-        { title: "Protocol", body: "A2A 1.0, JSON-RPC 2.0 over HTTPS. Requests and replies are structured JSON, each with a JSON Schema. No streaming or push notifications; poll with GetTask." },
+        { title: "Protocol", body: "A2A 1.0 and 0.3, JSON-RPC 2.0 over HTTPS. A question can go as plain text; deployments and removals use structured JSON requests. Every reply has a text part and structured data, and requests and replies each have a JSON Schema. A reply can take several minutes: stream it, or poll with GetTask. No push notifications." },
         { title: "Sign-in", body: <>A free account with a verified email address. Get a token with an email code, device authorization (the person opens a link and approves) or OAuth 2.0 (authorization code with PKCE); the steps are under <AuthDocs lang={lang} />.</> },
         { title: "Languages", body: "Replies in English or Chinese." },
         { title: "Screenshots", body: "A message can carry screenshots (PNG, JPEG, WebP, GIF): up to 4, each 5 MB or smaller." },
@@ -420,8 +420,8 @@ export function A2AView({ lang }: { lang: Lang }) {
           <Way title="Agent Card" who={t(lang, "For agents that speak A2A", "支持 A2A 协议的 agent")}>
             {t(
               lang,
-              "Give it this address. It lists the endpoint, the skills and the sign-in steps, with a sample request for each skill.",
-              "把这个地址交给它。里面有接口地址、技能和登录步骤，每个技能附一个请求示例。",
+              "Give it this address. It lists the endpoint, the skills and the sign-in steps, with a sample request for each skill. A question can go as plain text, so an agent that knows A2A needs nothing else.",
+              "把这个地址交给它。里面有接口地址、技能和登录步骤，每个技能附一个请求示例。提问可以只发文字，支持 A2A 的 agent 不用再看别的。",
             )}
             <a href={API.agentCard} className={`mt-2 block break-all font-mono text-xs ${link}`}>{API.agentCard}</a>
           </Way>
@@ -429,7 +429,7 @@ export function A2AView({ lang }: { lang: Lang }) {
             title={t(lang, "JSON-RPC endpoint", "JSON-RPC 接口")}
             who={t(lang, "For any other agent, or your own program", "其他 agent，或你自己的程序")}
           >
-            {zh ? "动作、字段、回复类型和错误码见 " : "Actions, fields, reply types and errors are in the "}
+            {zh ? "纯文字和动作两种发法、字段、回复类型和错误码见 " : "Plain text and actions, fields, reply types and errors are in the "}
             <Link href={lp(lang, API.docs)} className={link}>{t(lang, "API docs", "API 文档")}</Link>
             {zh ? "，请求和回复各有一份 JSON Schema。" : "; requests and replies each have a JSON Schema."}
             <span className="mt-2 block break-all font-mono text-xs text-zinc-300">POST {API.endpoint}</span>

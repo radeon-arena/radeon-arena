@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { API } from "@/lib/site";
 import { alternates } from "@/lib/i18n";
-import { ASK, C, Code, CodeLink, DEVICE, Endpoint, ERROR, EXAMPLES, FOLLOW_UP, H3, POLL, PROFILE, REGISTER, Section, Table, TASK, VALIDATE } from "@/views/docsParts";
+import { ASK, C, Code, CodeLink, DEVICE, Endpoint, ERROR, EXAMPLES, FOLLOW_UP, H3, PLAIN, POLL, PROFILE, REGISTER, SDK, Section, Table, TASK, TASK_PLAIN, VALIDATE } from "@/views/docsParts";
 
 export const metadata: Metadata = {
   title: "API Docs - Radeon Arena",
   description:
-    "Call the AMD GPU Support Agent over A2A JSON-RPC: authentication, actions, JSON Schemas, reply types, errors and limits.",
+    "Call the AMD GPU Support Agent over A2A JSON-RPC: authentication, plain text and actions, JSON Schemas, reply types, errors and limits.",
   alternates: alternates("en", "/docs"),
 };
 
@@ -16,6 +16,7 @@ const TOC = [
   ["quickstart", "Quickstart"],
   ["authentication", "Authentication"],
   ["requests", "Requests"],
+  ["plain-text", "Plain text"],
   ["actions", "Actions"],
   ["responses", "Responses"],
   ["data-types", "Data types"],
@@ -66,16 +67,18 @@ export default function ApiDocsPage() {
             </nav>
             <Table
               rows={[
-                ["Protocol", "A2A 1.0, JSON-RPC 2.0 over HTTPS"],
+                ["Protocol", "A2A 1.0 and 0.3, JSON-RPC 2.0 over HTTPS"],
                 ["Endpoint", <C key="e">POST {API.endpoint}</C>],
                 ["Agent Card", <CodeLink key="a" href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>],
-                ["Input and output", "Structured JSON: a data part with an action in, a data part with a schema out; screenshots may be attached as image file parts"],
+                ["Input", "Plain text for a question, or a data part with an action; screenshots may be attached as image file parts"],
+                ["Output", "A text part and a data part with a schema, in every reply"],
                 ["JSON Schemas", <span key="s"><CodeLink href={API.requestSchema}>request.v1.json</CodeLink>{" "}<CodeLink href={API.replySchema}>reply.v1.json</CodeLink></span>],
                 ["Supported frameworks", <span key="f"><CodeLink href={API.frameworks}>GET /a2a/frameworks</CodeLink> (no sign-in): AMD Lemonade, llama.cpp, Ollama, LM Studio, vLLM, SGLang, Strata, Radiance</span>],
                 ["Authentication", "Bearer token from a free account"],
                 ["Rate limit", "30 messages per minute per account, 5 in progress at a time"],
                 ["Reply language", <span key="l"><C>language</C>: <C>en</C> or <C>zh</C>, set in any request</span>],
-                ["Streaming, push notifications", <span key="p">Not supported. Poll with <C>GetTask</C>.</span>],
+                ["Streaming", <span key="p"><C>SendStreamingMessage</C> and <C>SubscribeToTask</C>, or poll with <C>GetTask</C></span>],
+                ["Push notifications", "Not supported"],
               ]}
             />
           </header>
@@ -83,14 +86,19 @@ export default function ApiDocsPage() {
           <Section id="quickstart" title="Quickstart">
             <p><strong className="text-zinc-100">1. Get a token.</strong> The person signs in and approves once in a browser; an <a href="#email-code" className="text-radeon-500 hover:text-radeon-600">email code</a> works too.</p>
             <Code lang="bash">{DEVICE}</Code>
-            <p><strong className="text-zinc-100">2. Ask a question.</strong></p>
+            <p><strong className="text-zinc-100">2. Ask a question</strong> in plain text.</p>
             <Code lang="bash">{ASK}</Code>
             <p>
               <strong className="text-zinc-100">3. Poll for the reply.</strong> Call <C>GetTask</C> every 5 seconds
               until the state is no longer <C>TASK_STATE_SUBMITTED</C> or <C>TASK_STATE_WORKING</C>; this can take several
-              minutes. The reply is in <C>result.status.message</C>.
+              minutes. The answer is in <C>result.artifacts</C> and in <C>result.status.message</C>.
             </p>
             <Code lang="bash">{POLL}</Code>
+            <p>
+              With the official A2A SDK for Python, steps 2 and 3 are one call. Its client streams by default, so
+              the events arrive on one connection that stays open until the answer:
+            </p>
+            <Code lang="python">{SDK}</Code>
           </Section>
 
           <Section id="authentication" title="Authentication">
@@ -211,7 +219,7 @@ export default function ApiDocsPage() {
               rows={[
                 [<C key="1">Authorization</C>, <C key="2">Bearer &lt;token&gt;</C>],
                 [<C key="1">Content-Type</C>, <C key="2">application/json</C>],
-                [<C key="1">A2A-Version</C>, <C key="2">1.0</C>],
+                [<C key="1">A2A-Version</C>, <span key="2"><C>1.0</C>, with the method names on this page</span>],
               ]}
             />
             <p>
@@ -222,11 +230,11 @@ export default function ApiDocsPage() {
             <Table
               head={["Param", "Type", "Notes"]}
               rows={[
-                [<C key="1">message.messageId</C>, "string", "Unique per message"],
+                [<C key="1">message.messageId</C>, "string", "Unique per message. The same message sent again while it is being worked on returns its task; it does not run twice."],
                 [<C key="1">message.role</C>, "string", <C key="3">ROLE_USER</C>],
-                [<C key="1">message.parts</C>, "array", <span key="3">One <C>data</C> part with an <C>action</C> (see <a href="#actions" className="text-radeon-500 hover:text-radeon-600">Actions</a>). An optional <C>text</C> part.</span>],
-                [<span key="1"><C>message.taskId</C>, <C>message.contextId</C></span>, "string", "Set both to continue an existing task"],
-                [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">Recommended. Returns the task at once; then poll <C>GetTask</C>.</span>],
+                [<C key="1">message.parts</C>, "array", <span key="3">A <C>text</C> part (see <a href="#plain-text" className="text-radeon-500 hover:text-radeon-600">Plain text</a>), or one <C>data</C> part with an <C>action</C> (see <a href="#actions" className="text-radeon-500 hover:text-radeon-600">Actions</a>).</span>],
+                [<span key="1"><C>message.taskId</C>, <C>message.contextId</C></span>, "string", <span key="3">Both, to continue a task that is <C>TASK_STATE_INPUT_REQUIRED</C>. <C>contextId</C> alone, to go on with a conversation in a new task.</span>],
+                [<C key="1">configuration.returnImmediately</C>, "boolean", <span key="3">Returns the task at once; then poll <C>GetTask</C>. Without it the call waits up to 90 seconds.</span>],
                 [<C key="1">configuration.historyLength</C>, "integer", <span key="3">How many of the latest messages the task’s <C>history</C> carries: <C>0</C> for none. Without it, the whole conversation is returned.</span>],
               ]}
             />
@@ -240,21 +248,68 @@ export default function ApiDocsPage() {
               ]}
             />
             <p>Returns the task as <C>result</C>. Polling does not count toward the message limit.</p>
+            <H3 id="waiting">Waiting for the reply</H3>
+            <p>A reply can take several minutes. There are three ways to wait for it:</p>
+            <Table
+              head={["Way", "How"]}
+              rows={[
+                ["Poll", <span key="2"><C>SendMessage</C> with <C>returnImmediately: true</C>, then <C>GetTask</C> every 5 seconds until the state is no longer <C>TASK_STATE_SUBMITTED</C> or <C>TASK_STATE_WORKING</C>. The first response only shows that the task was accepted: a refusal, too, arrives with <C>GetTask</C>.</span>],
+                ["Stream", <span key="2"><C>SendStreamingMessage</C>, with the params of <C>SendMessage</C>. The response is server-sent events: the task, its status updates and, in a plain-text task, the artifact. The connection stays open until the reply, with a keep-alive every 3 seconds. <C>SubscribeToTask</C> with <C>id</C> follows a task that is still working.</span>],
+                ["Wait", <span key="2"><C>SendMessage</C> without <C>returnImmediately</C> waits up to 90 seconds. If the reply is not ready by then, the task comes back <C>TASK_STATE_WORKING</C>: go on with <C>GetTask</C> or <C>SubscribeToTask</C>.</span>],
+              ]}
+            />
             <H3>Other methods</H3>
             <p>
               <C>ListTasks</C> returns the tasks of your account; pass <C>contextId</C> for those of one conversation.{" "}
               <C>CancelTask</C> with <C>id</C> ends a task (<C>TASK_STATE_CANCELED</C>). A task can be read only with a
-              token of the account that created it; for any other it is <C>Task not found</C> (<C>-32001</C>). Method
-              names are those of A2A 1.0, and the <C>A2A-Version: 1.0</C> header is required (<C>-32009</C> without it).
-              Streaming methods return <C>-32004</C>.
+              token of the account that created it; for any other it is <C>Task not found</C> (<C>-32001</C>). A
+              message to a task that is completed, failed, rejected or canceled returns <C>-32004</C>.
+            </p>
+            <p>
+              The method names on this page are those of A2A 1.0, and they need the <C>A2A-Version: 1.0</C> header
+              (<C>-32009</C> without it). The 0.3 names (<C>message/send</C>, <C>message/stream</C>, <C>tasks/get</C>,{" "}
+              <C>tasks/cancel</C>, <C>tasks/resubscribe</C>) are served at the same address, with requests and results
+              in the 0.3 shapes; send them without the header, or with <C>A2A-Version: 0.3</C>.
+            </p>
+          </Section>
+
+          <Section id="plain-text" title="Plain text">
+            <p>
+              The simplest request is a message with one text part: a question about AI on AMD hardware, or an error
+              message to explain. It needs no data part and no schema, so any A2A client can send it.
+            </p>
+            <Table
+              head={["To", "Send"]}
+              rows={[
+                ["Ask a question", <span key="2">A text part, without <C>taskId</C> or <C>contextId</C></span>],
+                ["Ask about one machine", <span key="2">The text part and a data part with <C>state</C>, the <a href="#state" className="text-radeon-500 hover:text-radeon-600">state file</a></span>],
+                ["Go on with the conversation", <span key="2">A text part with the same <C>contextId</C> and no <C>taskId</C></span>],
+                ["Answer a question from the agent", <span key="2">A text part with the <C>taskId</C> and <C>contextId</C> of the task that is <C>TASK_STATE_INPUT_REQUIRED</C></span>],
+              ]}
+            />
+            <p>A question about one machine, then the next question of the same conversation:</p>
+            <Code lang="json">{PLAIN}</Code>
+            <p>
+              The answer completes the task: it is <C>TASK_STATE_COMPLETED</C>, with the answer in <C>artifacts</C> and
+              in <C>status.message</C>, each a text part followed by a <C>radeonrun.answer/v1</C> data part. A completed
+              task takes no more messages, so the next message of the conversation carries the <C>contextId</C> alone
+              and gets a task of its own. When the agent needs to know more first, the task is{" "}
+              <C>TASK_STATE_INPUT_REQUIRED</C> with <C>radeonrun.need_info/v1</C>, and your reply goes to that task.
+            </p>
+            <p>
+              Beside the text, a data part may carry <C>state</C> and <C>language</C>; nothing else in it is read. Plain
+              text is always answered in prose. For a deployment or removal plan, or a fix as steps marked with their
+              risks, send an <a href="#actions" className="text-radeon-500 hover:text-radeon-600">action</a>.
             </p>
           </Section>
 
           <Section id="actions" title="Actions">
             <p>
-              Put the action and its fields in the data part. A new task needs an <C>action</C> (<C>ask</C>,{" "}
-              <C>troubleshoot</C>, <C>start</C> or <C>remove</C>): a first message without one, such as text alone,
-              returns <C>action_required</C>. The request schema is <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>.
+              A data part with an <C>action</C> asks for a structured reply. <C>ask</C>, <C>troubleshoot</C>,{" "}
+              <C>start</C> and <C>remove</C> open a task, and that task is the whole conversation: it is{" "}
+              <C>TASK_STATE_INPUT_REQUIRED</C> after each reply, you follow up in it, and <C>report_result</C> completes
+              it. A first message with neither text nor an <C>action</C> is rejected with <C>action_required</C>. The request
+              schema is <a href={API.requestSchema} className="text-radeon-500 hover:text-radeon-600">request.v1.json</a>.
             </p>
             <p>
               Screenshots (settings windows, error messages, version dialogs) can go in the same message as file parts:{" "}
@@ -315,21 +370,30 @@ export default function ApiDocsPage() {
           </Section>
 
           <Section id="responses" title="Responses">
+            <p>
+              What a state means depends on how the task was opened: in plain text, or with an action. A task is of
+              the first kind when its first message has no <C>action</C>.
+            </p>
             <Table
               head={["State", "Meaning"]}
               rows={[
-                [<span key="1"><C>TASK_STATE_SUBMITTED</C>, <C>TASK_STATE_WORKING</C></span>, "Still running. Poll again."],
-                [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, "A reply is ready. You can follow up in the same task."],
-                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2">Finished (<C>report_result</C>).</span>],
+                [<span key="1"><C>TASK_STATE_SUBMITTED</C>, <C>TASK_STATE_WORKING</C></span>, "Still running. Poll again, or keep the stream open."],
+                [<C key="1">TASK_STATE_INPUT_REQUIRED</C>, <span key="2"><strong className="text-zinc-100">Plain text:</strong> the agent asked a question. Reply in the same task.<br /><strong className="text-zinc-100">With an action:</strong> a reply is ready. You can follow up in the same task.</span>],
+                [<C key="1">TASK_STATE_COMPLETED</C>, <span key="2"><strong className="text-zinc-100">Plain text:</strong> the answer is ready. Go on with the same <C>contextId</C>.<br /><strong className="text-zinc-100">With an action:</strong> finished (<C>report_result</C>).</span>],
+                [<C key="1">TASK_STATE_FAILED</C>, <span key="2"><strong className="text-zinc-100">Plain text:</strong> no answer could be produced, because the model is unavailable or the service had an error. Send the message again later, with the same <C>contextId</C>.<br /><strong className="text-zinc-100">With an action:</strong> only when the service had an error.</span>],
                 [<C key="1">TASK_STATE_REJECTED</C>, "Refused or invalid. Start a new task."],
                 [<C key="1">TASK_STATE_CANCELED</C>, <span key="2">Ended with <C>CancelTask</C>.</span>],
               ]}
             />
             <p>
               The reply is in <C>task.status.message.parts</C>: a text part with a readable summary and a data part whose{" "}
-              <C>schema</C> field names its type. Read the data part in code.
+              <C>schema</C> field names its type. Read the data part in code. Below, the reply to an <C>ask</C> action:
             </p>
             <Code lang="json">{TASK}</Code>
+            <p>
+              In a plain-text task the same two parts are also the task&apos;s artifact, named <C>answer</C>:
+            </p>
+            <Code lang="json">{TASK_PLAIN}</Code>
             <p>An error reply has the same shape:</p>
             <Code lang="json">{ERROR}</Code>
           </Section>
@@ -388,7 +452,7 @@ export default function ApiDocsPage() {
                 [<C key="1">invalid_error_text</C>, <span key="2"><C>troubleshoot</C> or <C>report_issue</C> without error text</span>],
                 [<C key="1">invalid_language</C>, <span key="2"><C>language</C> is not <C>en</C> or <C>zh</C></span>],
                 [<C key="1">invalid_profile</C>, <span key="2"><C>start</C> or <C>remove</C> without <C>state</C>, or <C>state</C> lists more than 16 GPUs</span>],
-                [<C key="1">action_required</C>, <span key="2">The first message of a task has no <C>action</C>; <C>next_action</C> names the actions that open a task</span>],
+                [<C key="1">action_required</C>, <span key="2">The first message of a task has neither text nor an <C>action</C>; <C>next_action</C> says what opens a task</span>],
                 [<C key="1">unknown_action</C>, <span key="2"><C>action</C> is not one of the actions above</span>],
                 [<C key="1">session_already_started</C>, <span key="2">A new-task action was sent to a task that has started; continue with <C>answer</C></span>],
                 [<C key="1">session_not_found</C>, "The task does not exist or belongs to another install"],
@@ -399,6 +463,11 @@ export default function ApiDocsPage() {
                 [<span key="1"><C>not_guided</C>, <C>invalid_stage</C>, <C>invalid_choice</C></span>, <span key="2"><C>choose</C> sent to a task not started with <C>guided</C>, with a stage other than framework or model, or without a choice</span>],
               ]}
             />
+            <p>
+              In a plain-text task, the errors ending in <C>_unavailable</C> end the task as{" "}
+              <C>TASK_STATE_FAILED</C>. A task opened with an action stays <C>TASK_STATE_INPUT_REQUIRED</C>, and the
+              same message can be sent to it again.
+            </p>
             <p>Requests unrelated to AI on AMD hardware return <C>radeonrun.refused/v1</C> with reason <C>off_topic</C>.</p>
           </Section>
 
@@ -407,6 +476,7 @@ export default function ApiDocsPage() {
               <li>30 messages per minute per account. Follow-ups count; <C>GetTask</C> polls do not.</li>
               <li>5 messages of one account in progress at a time. One more returns <C>rate_limited</C>.</li>
               <li>No session, daily or turn cap.</li>
+              <li><C>SendMessage</C> waits at most 90 seconds for a reply (see <a href="#waiting" className="text-radeon-500 hover:text-radeon-600">Waiting for the reply</a>).</li>
               <li>60 POST requests per minute per IP address to <C>/a2a</C>, with bursts up to 30. <C>GetTask</C> is a POST, so poll every 5 seconds.</li>
               <li>Request bodies up to 32 MB.</li>
               <li>Per IP address per hour (an IPv6 /64 counts as one address): 20 well-formed requests to <C>POST /oauth/device_authorization</C>; 20 to <C>POST /oauth/token</C>, counting authorization code exchanges and unknown device codes (polling a known device code is paced only by <C>interval</C>); 10 each to <C>POST /a2a/register</C> and <C>POST /a2a/register/verify</C>. A <C>429</C> from the two OAuth endpoints carries <C>Retry-After</C>.</li>
@@ -429,8 +499,10 @@ export default function ApiDocsPage() {
             <p>
               <CodeLink href={API.agentCard}>GET /.well-known/agent-card.json</CodeLink>{" "}
               describes the endpoint, skills, sign-up steps and schema links in machine-readable form, with an example
-              request for each skill. Agents that support A2A can start from it. The card is signed (JWS,{" "}
-              <C>ES256</C>); the public keys are at <C>GET /a2a/jwks.json</C>.
+              request for each skill. Agents that support A2A can start from it. It lists the endpoint for A2A 1.0
+              and for 0.3, and declares the two schemas as an extension (<C>/a2a/extensions/actions/v1</C>), which
+              needs no activation. The card is signed (JWS, <C>ES256</C>); the public keys are at{" "}
+              <C>GET /a2a/jwks.json</C>.
             </p>
           </Section>
 
@@ -443,7 +515,8 @@ export default function ApiDocsPage() {
             <p>
               This page describes v1: the A2A endpoint with its two schemas and the sign-in endpoints.
               From 0.2.101 on, changes within v1 only add: optional request fields, reply fields, reply types, error
-              codes and actions; a required request field may become optional. What is described here is not removed and keeps its meaning. So ignore fields you
+              codes and actions; a required request field may become optional, and a request that was refused may be
+              accepted. What is described here is not removed and keeps its meaning. So ignore fields you
               do not know, and treat an error code or reply type you do not know as a request that failed. A change
               that cannot be made this way gets new schema files and data type names (<C>v2</C>) and an entry in the
               table below; v1 then stays available for at least 6 more months. Not covered: the wording of text parts and error messages, and the limits.
@@ -451,7 +524,7 @@ export default function ApiDocsPage() {
             <Table
               head={["Version", "Changes"]}
               rows={[
-                [<C key="1">1.0.0</C>, <span key="2">First 1.x release of v1. <C>state</C> is now optional in <C>ask</C> and <C>troubleshoot</C> and in their follow-ups (<C>answer</C>, <C>report_result</C>), as the server already allowed; deployment and removal tasks still require it. <C>historyLength</C>, which <C>SendMessage</C> and <C>GetTask</C> already accepted, is documented. The state-file fields <C>gtt_gb</C>, <C>pci_slot</C>, <C>hip_index</C> and <C>user_groups</C>, and <C>label</C> and <C>footprint</C> in <C>deployments</C>, were accepted but not used until now; they take effect with this version. <C>null</C> in <C>kfd_access</C> or <C>unified_memory</C> now means unknown, not <C>false</C>.</span>],
+                [<C key="1">1.0.0</C>, <span key="2">First 1.x release of v1. A task can be opened in plain text: a first message with only a text part is a question (before, it returned <C>action_required</C>), and the same <C>contextId</C> without a <C>taskId</C> goes on with the conversation. Such a task is <C>TASK_STATE_COMPLETED</C> once answered, with the answer as its artifact, and <C>TASK_STATE_FAILED</C> when no answer could be produced; tasks opened with an action are unchanged. New: <C>SendStreamingMessage</C> and <C>SubscribeToTask</C>; the A2A 0.3 method names at the same address; the two schemas declared as an extension in the Agent Card. <C>SendMessage</C> without <C>returnImmediately</C> now returns after 90 seconds at the latest, with the task still working. The same message sent again while it is being worked on returns its task. <C>state</C> is now optional in <C>ask</C> and <C>troubleshoot</C> and in their follow-ups (<C>answer</C>, <C>report_result</C>), as the server already allowed; deployment and removal tasks still require it. <C>historyLength</C>, which <C>SendMessage</C> and <C>GetTask</C> already accepted, is documented. The state-file fields <C>gtt_gb</C>, <C>pci_slot</C>, <C>hip_index</C> and <C>user_groups</C>, and <C>label</C> and <C>footprint</C> in <C>deployments</C>, were accepted but not used until now; they take effect with this version. <C>null</C> in <C>kfd_access</C> or <C>unified_memory</C> now means unknown, not <C>false</C>.</span>],
                 [<C key="1">0.2.101</C>, <span key="2">The interface is fixed as v1; from here on, changes only add (see above). Removed: <C>POST /api/device/start</C> and <C>POST /api/device/token</C> (they return <C>410</C>; use device authorization), the request fields <C>profile</C> and <C>current_state</C> (without <C>state</C>, such a request returns <C>invalid_state</C>) and the undocumented action <C>revise</C>. A new task needs an <C>action</C>: a first message without one returns the new error code <C>action_required</C>; before, it was treated as <C>start</C>.</span>],
                 [<C key="1">0.2.98</C>, <span key="2">An <C>answer</C> to a question about a failed plan step (<C>radeonrun.need_info/v1</C> with <C>step_id</C>) continues the diagnosis of that step instead of rewriting the plan, and the diagnosis takes the fix given before into account. <C>escalate</C> counts fixes given for a plan step, not questions. <C>report_result</C> always records the outcome and completes the task; an off-topic <C>note</C> is left out. An unknown <C>action</C> in a new task is <C>TASK_STATE_REJECTED</C>. Reply schema: <C>reason</C> added to <C>radeonrun.error/v1</C>; <C>also_matched</C>, never sent, removed from <C>radeonrun.fix/v1</C>.</span>],
                 [<C key="1">0.2.97</C>, <span key="2">Malformed requests to <C>POST /oauth/device_authorization</C> and <C>POST /oauth/token</C> no longer count toward the per-address limits.</span>],

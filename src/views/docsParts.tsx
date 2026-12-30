@@ -115,10 +115,43 @@ curl -s https://radeon-arena.com/a2a \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {
         "message": {"messageId": "'"$MSG_ID"'", "role": "ROLE_USER",
-          "parts": [{"data": {"action": "ask", "language": "en",
-            "question": "How do I check that PyTorch can see my Radeon GPU on Ubuntu?"}}]},
+          "parts": [{"text": "How do I check that PyTorch can see my Radeon GPU on Ubuntu?"}]},
         "configuration": {"returnImmediately": true, "historyLength": 0}}}'
 # => result.task with its id, contextId and status`;
+
+// The same question with the official SDK. Checked against the service with a2a-sdk 1.2.3 and 1.4.1.
+export const SDK = `# pip install a2a-sdk httpx
+import asyncio, uuid
+import httpx
+from a2a.client import ClientConfig, create_client
+from a2a.types import Message, Part, Role, SendMessageRequest, TaskState
+
+TOKEN = "..."  # the access_token from step 1
+
+async def main():
+    http = httpx.AsyncClient(headers={"Authorization": f"Bearer {TOKEN}"})
+    client = await create_client("https://radeon-arena.com", ClientConfig(httpx_client=http))
+    message = Message(message_id=str(uuid.uuid4()), role=Role.ROLE_USER,
+                      parts=[Part(text="How do I check that PyTorch can see my Radeon GPU on Ubuntu?")])
+    async for event in client.send_message(SendMessageRequest(message=message)):
+        if event.HasField("artifact_update"):      # the answer: a text part, then the data part
+            print(event.artifact_update.artifact.parts[0].text)
+        elif event.HasField("status_update"):      # working, then completed (or input-required: the agent asks back)
+            print(TaskState.Name(event.status_update.status.state))
+    await client.close()
+
+asyncio.run(main())`;
+
+export const PLAIN = `{"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {
+  "message": {"messageId": "...", "role": "ROLE_USER",
+    "parts": [{"text": "Which quantization of Qwen3-30B-A3B fits this machine?"},
+              {"data": {"state": {...}, "language": "en"}}]},
+  "configuration": {"returnImmediately": true, "historyLength": 0}}}
+
+{"jsonrpc": "2.0", "id": 2, "method": "SendMessage", "params": {
+  "message": {"messageId": "...", "role": "ROLE_USER", "contextId": "CONTEXT_ID",
+    "parts": [{"text": "And how fast will it be?"}]},
+  "configuration": {"returnImmediately": true, "historyLength": 0}}}`;
 
 export const POLL = `curl -s https://radeon-arena.com/a2a \\
   -H "Authorization: Bearer $TOKEN" \\
@@ -287,6 +320,23 @@ export const TASK = `{
   "history": [...]
 }`;
 
+export const TASK_PLAIN = `{
+  "id": "TASK_ID",
+  "contextId": "CONTEXT_ID",
+  "status": {
+    "state": "TASK_STATE_COMPLETED",
+    "timestamp": "...",
+    "message": {
+      "messageId": "...", "role": "ROLE_AGENT", "taskId": "TASK_ID", "contextId": "CONTEXT_ID",
+      "parts": [{"text": "..."}, {"data": {"schema": "radeonrun.answer/v1", ...}}]
+    }
+  },
+  "artifacts": [
+    {"artifactId": "...", "name": "answer",
+     "parts": [{"text": "..."}, {"data": {"schema": "radeonrun.answer/v1", ...}}]}
+  ]
+}`;
+
 export const ERROR = `"parts": [
   {"text": "Send the question text."},
   {"data": {"schema": "radeonrun.error/v1", "error": "invalid_question"}}
@@ -312,6 +362,13 @@ export const DEVICE_ZH = DEVICE.replace(
   '# => 授权前返回 400 {"error": "authorization_pending"}，授权后返回',
 );
 export const FOLLOW_UP_ZH = FOLLOW_UP.replace("Use a smaller quantization.", "换个小一点的量化。");
+export const SDK_ZH = SDK.replace("How do I check that PyTorch can see my Radeon GPU on Ubuntu?", "在 Ubuntu 上怎么确认 PyTorch 能识别我的 Radeon 显卡？")
+  .replace("# the access_token from step 1", "# 第 1 步拿到的 access_token")
+  .replace("# the answer: a text part, then the data part", "# 回答：先是 text 部件，再是 data 部件")
+  .replace("# working, then completed (or input-required: the agent asks back)", "# 先是 working，再是 completed（助手反问时是 input-required）");
+export const PLAIN_ZH = PLAIN.replace("Which quantization of Qwen3-30B-A3B fits this machine?", "这台机器跑 Qwen3-30B-A3B 该用哪个量化？")
+  .replace("And how fast will it be?", "那能跑多快？")
+  .replace('"language": "en"', '"language": "zh"');
 export const VALIDATE_ZH = VALIDATE.replace("# task is the result of GetTask", "# task 是 GetTask 的返回结果").replace(
   "# raises ValidationError if the reply does not match",
   "# 回复不符合 Schema 时抛出 ValidationError",
